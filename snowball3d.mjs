@@ -722,7 +722,8 @@ function particles(kinds) {
   const systems = [];
   const dm = new THREE.Object3D();
   const col = new THREE.Color();
-  for (const k of kinds) {
+  for (const k0 of kinds) {
+    const k = { ...k0, size: k0.size * (k0.type === "bubble" ? 1.4 : 1.7) };
     const list = [];
     for (let i = 0; i < k.count; i++) {
       const a = rnd() * TAU;
@@ -1469,31 +1470,15 @@ function buildBeijing() {
   const sky = skyPanel(
     skyTex((c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, "#2b3a66");
-      gr.addColorStop(0.35, "#5f6595");
-      gr.addColorStop(0.6, "#c98f7c");
-      gr.addColorStop(0.82, "#f0b86e");
-      gr.addColorStop(1, "#f7d79a");
+      gr.addColorStop(0, "#3f86d6");
+      gr.addColorStop(0.45, "#72b4ec");
+      gr.addColorStop(0.8, "#b9e0f8");
+      gr.addColorStop(1, "#e2f3fc");
       c.fillStyle = gr;
       c.fillRect(0, 0, w, h);
-      clouds(c, w, h, 8, "rgba(255,226,200,0.4)", 0.45, 0.8, 1.2);
-      const mx = w * 0.5;
-      const my = h * 0.4;
-      const gl = c.createRadialGradient(mx, my, 10, mx, my, 150);
-      gl.addColorStop(0, "rgba(255,248,220,0.8)");
-      gl.addColorStop(1, "rgba(255,248,220,0)");
-      c.fillStyle = gl;
-      c.fillRect(mx - 160, my - 160, 320, 320);
-      c.fillStyle = "#fffbe8";
-      c.beginPath();
-      c.arc(mx, my, 34, 0, TAU);
-      c.fill();
-      for (let i = 0; i < 160; i++) {
-        c.fillStyle = `rgba(255,230,160,${rnd() * 0.8})`;
-        c.fillRect(rnd() * w, rnd() * h * 0.6, 2, 2);
-      }
+      clouds(c, w, h, 9, "rgba(255,255,255,0.85)", 0.35, 0.8, 1.2);
     }),
-    0xd9c39a,
+    0x6fa8d8,
   );
   const marble = ctex(512, 512, (c, w, h) => {
     c.fillStyle = "#f2efe8";
@@ -3457,6 +3442,13 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   const pt = particles(spec.particles);
   const sky = new THREE.Group();
   sky.add(spec.sky);
+  const skyMats = [];
+  spec.sky.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material.transparent = true;
+    o.renderOrder = o.material.isMeshBasicMaterial ? -11 : -10;
+    skyMats.push(o.material);
+  });
   root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style, spec.plate.body), basePlate());
   for (const [key, obj] of spec.pieces) root.add(GROW[id]?.[key] ? grow(obj, GROW[id][key]) : obj);
   glass.lip.visible = false;
@@ -3491,6 +3483,9 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     E.aim(pitch);
     root.rotation.y = yaw;
     sky.rotation.y = -yaw;
+    const fade = Math.min(1, Math.max(0, (pitch - 0.3) / 0.3));
+    sky.visible = fade < 1;
+    for (const m of skyMats) m.opacity = 1 - fade;
     lift.position.y = -1.52 - bob * (E.VIS_H / 600);
     lift.scale.set(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7);
     pt.step(dt, now / 1000);
