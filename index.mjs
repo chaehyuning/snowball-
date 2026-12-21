@@ -550,19 +550,33 @@ const ro3d = new ResizeObserver(place3d);
 ro3d.observe(canvas);
 ro3d.observe(canvas.parentElement);
 window.addEventListener("resize", place3d);
+let failed3d = false;
+const pending3d = () => !failed3d && HAS_3D.includes(scene?.id);
 function show3D(id) {
   if (want3d === id) return;
   want3d = id;
-  view3d?.dispose();
+  const old = view3d;
   view3d = null;
-  if (!HAS_3D.includes(id)) return;
+  if (!HAS_3D.includes(id) || failed3d) {
+    old?.dispose();
+    host3d.hidden = true;
+    return;
+  }
   place3d();
   import("./snowball3d.mjs")
     .then((m) => {
       if (want3d !== id) return;
-      view3d = m.mount3D(host3d, id, { paused: covered });
+      const next = m.mount3D(host3d, id, { paused: covered });
+      old?.dispose();
+      if (!next) failed3d = true;
+      host3d.hidden = !next;
+      view3d = next;
     })
-    .catch(() => {});
+    .catch(() => {
+      old?.dispose();
+      failed3d = true;
+      host3d.hidden = true;
+    });
 }
 
 function loadScene(id) {
@@ -1471,8 +1485,8 @@ function frame(t) {
   const accel = globeVel - prevGlobeVel;
   prevGlobeVel = globeVel;
 
-  if (view3d) {
-    view3d.pose(offset * VISUAL_SHAKE, squash);
+  if (view3d || pending3d()) {
+    view3d?.pose(offset * VISUAL_SHAKE, squash);
     ctx.clearRect(0, 0, W, H);
     fadeFrom = null;
     requestAnimationFrame(frame);
