@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
   const code = q.get("letter");
   const slug = (q.get("landmark") || "").toLowerCase();
   const place = PLACES[slug];
-  const image = SCENE[slug] ? `${origin}/og/${slug === "hongkong" ? "ximending" : slug}.jpg` : `${origin}/og/paris.jpg`;
+  const image = SCENE[slug] ? `${origin}/og/${slug === "hongkong" ? "ximending" : slug}.jpg` : `${origin}/og/${slug ? "namsan" : "paris"}.jpg`;
   let html = page;
   if (code) {
     const letter = readLetter(code);
@@ -90,7 +90,9 @@ module.exports = async (req, res) => {
       .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b);
   } else if (place) {
     const title = `${place} 스노우볼 — Snowball`;
-    html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b);
+    html = html
+      .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(`Snowball · ${place}`)}</title>`)
+      .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b);
   }
   html = html
     .replace(/(<meta property="og:image" content=")[^"]*(")/, (_, a, b) => a + esc(image) + b)

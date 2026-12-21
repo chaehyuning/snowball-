@@ -71,13 +71,14 @@ function buildUI() {
       <span class="cloud c4"></span><span class="cloud c5"></span><span class="cloud c6"></span>
     </div>
     <button type="button" class="picker-close" aria-label="닫기">×</button>
-    <p class="picker-title">SELECT YOUR SNOWBALL</p>
+    <p class="picker-title">스노우볼 고르기</p>
     <canvas class="picker-globe"></canvas>
     <div class="picker-card">
       <button type="button" class="picker-step" data-step="-1" aria-label="이전 나라">‹</button>
       <div class="picker-info">
         <div class="picker-icon" aria-hidden="true"></div>
-        <div>
+        <div class="picker-text">
+          <p class="picker-country"></p>
           <p class="picker-name"></p>
         </div>
       </div>
@@ -86,7 +87,7 @@ function buildUI() {
     <button type="button" class="picker-go">이 나라로</button>
     <p class="picker-where" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5Z" fill="currentColor" /></svg>
-      <span>Where to go?</span>
+      <span>어디로 갈까요?</span>
     </p>
   `;
   document.body.append(root);
@@ -95,6 +96,7 @@ function buildUI() {
     canvas: root.querySelector(".picker-globe"),
     icon: root.querySelector(".picker-icon"),
     name: root.querySelector(".picker-name"),
+    country: root.querySelector(".picker-country"),
     go: root.querySelector(".picker-go"),
     close: root.querySelector(".picker-close"),
   };
@@ -215,7 +217,9 @@ function setFocus(id) {
   const place = PLACES[id];
   state.target = { lon: place.lon, lat: Math.max(-MAX_TILT, Math.min(MAX_TILT, place.lat * 0.6)) };
   const scene = state.scenes.find((s) => s.id === id);
-  ui.name.textContent = scene.label;
+  const [country, ...rest] = scene.label.split(" · ");
+  ui.country.textContent = rest.length ? country : "";
+  ui.name.textContent = rest.length ? rest.join(" · ") : scene.label;
   const svg = document.querySelector(`.scenes [data-scene="${id}"] svg`);
   ui.icon.innerHTML = svg ? svg.outerHTML : "";
   ui.icon.style.setProperty("--accent", place.color);
@@ -410,11 +414,12 @@ function draw() {
     const y = cy - R * (cosP * Math.sin(phi) - sinP * Math.cos(phi) * Math.cos(dl));
     const focused = id === state.focus;
     const s = size / 340;
-    const pr = (focused ? 17 : 12) * s;
+    const pr = (focused ? 17 : 10) * s;
     const bx = x + p.dx * s;
     const by = y - p.stem * s;
 
-    g.globalAlpha = Math.min(1, cosc * 3);
+    const fade = focused ? 1 : 0.55;
+    g.globalAlpha = Math.min(1, cosc * 3) * fade;
     g.fillStyle = "rgba(0,0,0,0.35)";
     g.beginPath();
     g.ellipse(x, y, 3 * s, 1.5 * s, 0, 0, Math.PI * 2);
@@ -440,7 +445,7 @@ function draw() {
       g.beginPath();
       g.arc(bx, by, pr + k * 14 * s, 0, Math.PI * 2);
       g.stroke();
-      g.globalAlpha = Math.min(1, cosc * 3);
+      g.globalAlpha = Math.min(1, cosc * 3) * fade;
     }
     g.fillStyle = focused ? "#0d1730" : "rgba(13,23,48,0.85)";
     g.strokeStyle = focused ? p.color : "rgba(207,216,234,0.6)";

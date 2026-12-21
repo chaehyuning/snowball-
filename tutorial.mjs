@@ -141,6 +141,7 @@ function place() {
     width: `${r.width + pad * 2}px`,
     height: `${r.height + pad * 2}px`,
   });
+  ui.spot.style.setProperty("--feather", `${Math.round(Math.min(r.width, r.height) * 0.18)}px`);
   const b = ui.bubble.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;

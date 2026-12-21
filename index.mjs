@@ -1322,6 +1322,7 @@ if (letter?.plate && startId) platePin = { id: startId, text: letter.plate };
 loadScene(startId || "korea");
 // 편지 링크는 새로고침해도 다시 열리게 주소를 그대로 둠
 if (startId && !letter) showInUrl(startId);
+else if (!startId && (location.search.includes("landmark=") || location.hash.length > 1)) showInUrl("korea");
 setupLetters({ currentId: () => scene.id, slugOf: (id) => SLUGS[id] || id });
 
 // 소리 켜기/끄기
