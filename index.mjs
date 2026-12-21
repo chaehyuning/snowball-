@@ -802,6 +802,7 @@ canvas.addEventListener("pointerdown", (e) => {
   startX = e.clientX;
   startY = e.clientY;
   spinX = e.clientX;
+  spinY = e.clientY;
   dragMode = "";
   canvas.setPointerCapture(e.pointerId);
   sfx.chargeStart();
@@ -809,6 +810,7 @@ canvas.addEventListener("pointerdown", (e) => {
 
 let dragMode = "";
 let spinX = 0;
+let spinY = 0;
 canvas.addEventListener("pointermove", (e) => {
   if (!dragging) return;
   const mx = e.clientX - startX;
@@ -816,11 +818,12 @@ canvas.addEventListener("pointermove", (e) => {
   if (pressing && Math.hypot(mx, my) > 10) {
     pressing = false;
     sfx.chargeStop();
-    dragMode = view3d && Math.abs(mx) > Math.abs(my) ? "spin" : "shake";
+    dragMode = view3d ? "spin" : "shake";
   }
   if (dragMode === "spin") {
-    view3d?.spin(e.clientX - spinX);
+    view3d?.spin(e.clientX - spinX, e.clientY - spinY);
     spinX = e.clientX;
+    spinY = e.clientY;
     return;
   }
   if (dragMode !== "shake") return;

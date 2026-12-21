@@ -3180,7 +3180,13 @@ function getEngine(host) {
   }
   const VIS_H = 3.53;
   const CY = -0.235;
-  const PITCH = 0.1;
+  let dist = 7;
+  let pitch = 0.1;
+  const aim = (p = pitch) => {
+    pitch = p;
+    camera.position.set(0, CY + Math.sin(p) * dist, Math.cos(p) * dist);
+    camera.lookAt(0, CY, 0);
+  };
   const resize = () => {
     const r = host.getBoundingClientRect();
     const w = Math.max(1, r.width);
@@ -3190,9 +3196,8 @@ function getEngine(host) {
     composer?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const d = Math.max(VIS_H, 2.353 / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    camera.position.set(0, CY + Math.sin(PITCH) * d, Math.cos(PITCH) * d);
-    camera.lookAt(0, CY, 0);
+    dist = Math.max(VIS_H, 2.353 / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    aim();
   };
   new ResizeObserver(resize).observe(host);
   host.append(canvas);
@@ -3219,7 +3224,7 @@ function getEngine(host) {
     }
     canvas.classList.add("on");
   };
-  engine = { scene, draw, VIS_H };
+  engine = { scene, draw, aim, VIS_H };
   return engine;
 }
 
@@ -3259,6 +3264,8 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   E.scene.add(lift);
   let yaw = -0.4;
   let vyaw = 0;
+  let pitch = 0.1;
+  let vpitch = 0;
   let lastSpin = -1e9;
   let bob = 0;
   let squash = 0;
@@ -3272,10 +3279,17 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     last = now;
     if (paused()) return;
     if (now - lastSpin > 60) {
-      vyaw *= Math.pow(0.93, dt * 60);
+      const k = Math.pow(0.93, dt * 60);
+      vyaw *= k;
+      vpitch *= k;
       yaw += vyaw * dt * 60;
+      pitch = Math.max(-0.45, Math.min(1.35, pitch + vpitch * dt * 60));
     }
-    if (now - lastSpin > 2500) yaw += dt * 0.12;
+    if (now - lastSpin > 2500) {
+      yaw += dt * 0.12;
+      pitch += (0.1 - pitch) * Math.min(1, dt * 0.8);
+    }
+    E.aim(pitch);
     root.rotation.y = yaw;
     sky.rotation.y = -yaw;
     lift.position.y = -1.52 - bob * (E.VIS_H / 600);
@@ -3287,10 +3301,13 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   raf = requestAnimationFrame(frame);
   return {
     stir: (power) => pt.stir(power),
-    spin: (dx) => {
-      const d = dx * 0.012;
-      yaw += d;
-      vyaw = d;
+    spin: (dx, dy) => {
+      const a = dx * 0.012;
+      const b = dy * 0.008;
+      yaw += a;
+      vyaw = a;
+      pitch = Math.max(-0.45, Math.min(1.35, pitch + b));
+      vpitch = b;
       lastSpin = performance.now();
     },
     pose: (offsetPx, sq) => {
