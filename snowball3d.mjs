@@ -1,4 +1,5 @@
 import * as THREE from "./vendor/three.module.min.js";
+import { EffectComposer, RenderPass, GTAOPass, OutputPass } from "./vendor/three-post.mjs";
 
 const GY = -0.55;
 const DISC_R = 0.82;
@@ -262,28 +263,37 @@ function blobTree({ h, r, colors, trunk = 0x5a3a2a, n = 30, shape = "round", see
       const e = V(Math.cos(a) * r * 0.55, h * (0.62 + rnd() * 0.12), Math.sin(a) * r * 0.55);
       g.add(seg(s, e, h * 0.018, bark));
     }
-  const inst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std(0xffffff, { roughness: 0.85, flatShading: true }), n);
+  const count = Math.max(12, n * 11);
+  const inst = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std(0xffffff, { roughness: 0.9 }), count);
   const dm = new THREE.Object3D();
   const col = new THREE.Color();
-  for (let i = 0; i < n; i++) {
+  const clumps = [];
+  const nc = Math.max(3, Math.round(n / 8));
+  for (let c = 0; c < nc; c++) {
     const a = rnd() * TAU;
-    let rr;
-    let y;
     if (shape === "cone") {
-      y = h * (0.35 + rnd() * 0.62);
-      rr = r * (1 - (y / h - 0.35) / 0.7) * Math.sqrt(rnd());
+      const y = h * (0.38 + (c / nc) * 0.58);
+      const rr = r * (1 - (y / h - 0.38) / 0.65) * 0.55;
+      clumps.push([V(Math.cos(a) * rr, y, Math.sin(a) * rr), r * (0.55 - (c / nc) * 0.3)]);
     } else {
-      const ph = Math.acos(2 * rnd() - 1);
-      rr = r * Math.sin(ph) * (0.55 + rnd() * 0.45);
-      y = h * 0.72 + Math.cos(ph) * r * 0.55;
+      const ph = Math.acos(2 * rnd() - 1) * 0.8;
+      clumps.push([V(Math.cos(a) * Math.sin(ph) * r * 0.62, h * 0.72 + Math.cos(ph) * r * 0.45, Math.sin(a) * Math.sin(ph) * r * 0.62), r * (0.45 + rnd() * 0.15)]);
     }
-    dm.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr);
-    dm.scale.setScalar(r * (0.28 + rnd() * 0.22));
-    dm.scale.y *= 0.82;
+  }
+  for (let i = 0; i < count; i++) {
+    const [cp, cr] = clumps[i % clumps.length];
+    const u = rnd() * TAU;
+    const v = Math.acos(2 * rnd() - 1);
+    const d = cr * Math.cbrt(rnd());
+    const p = V(Math.cos(u) * Math.sin(v) * d, Math.cos(v) * d * 0.8, Math.sin(u) * Math.sin(v) * d).add(cp);
+    dm.position.copy(p);
+    dm.scale.setScalar(r * (0.055 + rnd() * 0.05));
     dm.rotation.set(rnd() * 3, rnd() * 3, 0);
     dm.updateMatrix();
     inst.setMatrixAt(i, dm.matrix);
-    inst.setColorAt(i, col.set(pick(colors)));
+    const up = (p.y - cp.y) / cr;
+    col.set(pick(colors)).multiplyScalar(0.82 + 0.25 * Math.max(-1, Math.min(1, up)) + rnd() * 0.08);
+    inst.setColorAt(i, col);
   }
   g.add(inst);
   return shade(g);
@@ -317,15 +327,17 @@ function envMap(renderer) {
   const env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 12), new THREE.MeshBasicMaterial({ color: 0xdedcd8, side: THREE.BackSide })));
   const panel = (x, y, z, w, h, c) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false }));
     m.position.set(x, y, z);
     m.lookAt(0, 0, 0);
     env.add(m);
   };
-  panel(-4, 5, 4, 6, 3, 0xffffff);
-  panel(5, 3, 2, 2.5, 5, 0xffffff);
-  panel(-5, 1, -3, 2, 4, 0xfff4e8);
-  panel(0, -7, 0, 9, 9, 0x6c6864);
+  const hot = (k) => new THREE.Color(1, 0.98, 0.95).multiplyScalar(k);
+  panel(-4, 5, 4, 5, 2.4, hot(6));
+  panel(5, 3, 2, 1.6, 5, hot(3));
+  panel(-5, 1, -3, 1.4, 4, hot(2));
+  panel(2, 6, -3, 3, 1.2, hot(4));
+  panel(0, -7, 0, 9, 9, 0x5a5652);
   const pm = new THREE.PMREMGenerator(renderer);
   const tex = pm.fromScene(env, 0.035).texture;
   pm.dispose();
@@ -337,21 +349,24 @@ function makeGlass() {
     new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       metalness: 0,
-      roughness: 0.02,
+      roughness: 0,
       transmission: 1,
-      thickness: 0.04,
-      ior: 1.45,
+      thickness: 0,
+      ior: 1.5,
       specularIntensity: 1,
-      envMapIntensity: 1.3,
+      envMapIntensity: 1.2,
       transparent: true,
+      depthWrite: false,
     });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48, 0, TAU, 0, Math.PI / 2), mat());
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 10, 128), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, transmission: 0.6, thickness: 0.02, transparent: true, opacity: 0 }));
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 10, 128), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, transmission: 0.6, thickness: 0.02, transparent: true, opacity: 0, depthWrite: false }));
   lip.rotation.x = Math.PI / 2;
   const domeGroup = new THREE.Group();
   domeGroup.add(dome, lip);
+  dome.userData.noAO = lip.userData.noAO = true;
   const lowMat = mat();
   const low = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 32, 0, TAU, Math.PI / 2, Math.acos(-0.79) - Math.PI / 2), lowMat);
+  low.userData.noAO = true;
   return { domeGroup, lip, low, lowMat };
 }
 
@@ -372,6 +387,7 @@ function skyPanel(tex, rim) {
   });
   for (const p of [meridian(Math.PI), meridian(TAU), bottom]) g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 48, 0.009, 6, false), edge));
   g.add(front, back);
+  g.traverse((o) => (o.userData.noAO = true));
   return g;
 }
 
@@ -540,6 +556,7 @@ function basePlate() {
   const floor = mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.2 }), 0, -1.521, 0);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.userData.noAO = true;
   g.add(floor);
   return g;
 }
@@ -628,7 +645,7 @@ function particles(kinds) {
     for (let i = 0; i < k.count; i++) {
       const a = rnd() * TAU;
       const r = Math.sqrt(rnd()) * 0.72;
-      list.push({ p: V(Math.cos(a) * r, k.rise ? GY + 0.05 + rnd() * 1.2 : GY + 0.03 + rnd() * 0.05, Math.sin(a) * r), v: V(), rot: new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3), spin: 1 + rnd() * 2, s: k.size * (0.6 + rnd() * 0.8) });
+      list.push({ p: V(Math.cos(a) * r, GY + 0.05 + rnd() * 1.25, Math.sin(a) * r), v: V(), rot: new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3), spin: 1 + rnd() * 2, s: k.size * (0.6 + rnd() * 0.8), ph: rnd() * TAU });
     }
     let obj;
     if (k.type === "points") {
@@ -651,6 +668,7 @@ function particles(kinds) {
       for (let i = 0; i < k.count; i++) obj.setColorAt(i, col.set(pick(k.colors)));
     }
     obj.frustumCulled = false;
+    obj.userData.noAO = true;
     g.add(obj);
     systems.push({ k, list, obj });
   }
@@ -658,19 +676,21 @@ function particles(kinds) {
     for (const s of systems)
       for (const q of s.list) {
         const f = power * (0.6 + rnd() * 0.8);
-        q.v.x += (rnd() - 0.5) * 1.6 * f;
-        q.v.z += (rnd() - 0.5) * 1.6 * f;
-        q.v.y += (s.k.rise ? 0.4 : 1.3 + rnd() * 1.4) * f;
+        q.v.x += (rnd() - 0.5) * 1.1 * f + -q.p.z * 0.8 * f;
+        q.v.z += (rnd() - 0.5) * 1.1 * f + q.p.x * 0.8 * f;
+        q.v.y += (s.k.rise ? 0.3 : 0.5 + rnd() * 1.1) * f;
       }
   };
   const step = (dt, t) => {
     for (const { k, list, obj } of systems) {
       for (const q of list) {
         if (k.rise) q.v.y += k.rise * dt;
-        else q.v.y -= (k.fall ?? 0.3) * dt;
-        q.v.x += -q.p.z * 0.4 * dt;
-        q.v.z += q.p.x * 0.4 * dt;
-        q.v.multiplyScalar(1 - 1.5 * dt);
+        else q.v.y -= (k.fall ?? 0.06) * dt;
+        const ft = t * 0.6 + q.ph;
+        q.v.x += (Math.sin(q.p.y * 4 + ft) * 0.06 - q.p.z * 0.18) * dt;
+        q.v.z += (Math.cos(q.p.x * 4 + ft * 1.3) * 0.06 + q.p.x * 0.18) * dt;
+        q.v.y += Math.sin(q.p.x * 3 + q.p.z * 3 + ft) * 0.03 * dt;
+        q.v.multiplyScalar(1 - 1.1 * dt);
         q.p.addScaledVector(q.v, dt);
         const floor = GY + 0.012 + (k.hover || 0);
         if (q.p.y < floor) {
@@ -712,7 +732,6 @@ function particles(kinds) {
       }
     }
   };
-  stir(0.7);
   return { group: g, stir, step };
 }
 
@@ -874,8 +893,8 @@ function buildFuji() {
     ],
     labels: { sky: "하늘 배경", particles: "눈·벚꽃잎" },
     particles: [
-      { type: "points", count: 150, size: 0.03 },
-      { type: "leaf", shape: "petal", count: 110, size: 0.04, fall: 0.12, colors: ["#f6a9c2", "#fbd0de", "#f48fb1", "#ffffff"] },
+      { type: "points", count: 160, size: 0.08, fall: 0.05 },
+      { type: "leaf", shape: "petal", count: 110, size: 0.055, fall: 0.04, colors: ["#f6a9c2", "#fbd0de", "#f48fb1", "#ffffff"] },
     ],
     off: { dome: 1.45, particles: 0.95, sky: 0.55, landmark: 0.22, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "富士山", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -1113,8 +1132,8 @@ function buildSeoul() {
     ],
     labels: { sky: "밤하늘 배경", particles: "눈·별빛" },
     particles: [
-      { type: "points", count: 120, size: 0.03 },
-      { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd98c", "#dfe8ff", "#ffffff"], fall: 0.05, hover: 0.12 },
+      { type: "points", count: 130, size: 0.08, fall: 0.05 },
+      { type: "points", count: 90, size: 0.09, star: true, additive: true, colors: ["#ffd98c", "#dfe8ff", "#ffffff"], fall: 0.02, hover: 0.12 },
     ],
     off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.45, hill: 0.12, ground: -0.2, ring: -0.55, pedestal: -0.85, plate: -1.15 },
     plate: { text: "N서울타워", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
@@ -1326,8 +1345,8 @@ function buildQuebec() {
     ],
     labels: { sky: "노을 하늘 배경", particles: "단풍잎·반짝이" },
     particles: [
-      { type: "leaf", shape: "maple", count: 110, size: 0.05, fall: 0.12, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
-      { type: "points", count: 70, size: 0.05, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.04, hover: 0.15 },
+      { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.04, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
+      { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.02, hover: 0.15 },
     ],
     off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.34, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "Château Frontenac", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -1530,8 +1549,8 @@ function buildBeijing() {
     ],
     labels: { sky: "하늘 배경", particles: "은행잎·골드 반짝이" },
     particles: [
-      { type: "leaf", shape: "ginkgo", count: 110, size: 0.045, fall: 0.12, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
-      { type: "points", count: 90, size: 0.05, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.04, hover: 0.15 },
+      { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.04, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
+      { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.02, hover: 0.15 },
     ],
     off: { dome: 1.55, particles: 1.05, sky: 0.65, landmark: 0.25, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -1732,7 +1751,7 @@ function buildSydney() {
       ["ground", ground, "시드니 하버·페리|모래 해변 지면", V(0.72, GY, 0.25)],
     ],
     labels: { sky: "하늘 배경", particles: "버블·물방울" },
-    particles: [{ type: "bubble", count: 70, size: 0.022, rise: 0.06 }],
+    particles: [{ type: "bubble", count: 80, size: 0.03, rise: 0.05 }],
     off: { dome: 1.7, particles: 1.2, sky: 0.8, bridge: 0.48, landmark: 0.2, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "Sydney Opera House", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
   };
@@ -1781,7 +1800,7 @@ export function open3D(id, title) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xeeedea);
   scene.environment = envMap(renderer);
@@ -1794,14 +1813,29 @@ export function open3D(id, title) {
   key.shadow.camera.left = key.shadow.camera.bottom = -3;
   key.shadow.camera.right = key.shadow.camera.top = 3;
   key.shadow.camera.far = 20;
-  key.shadow.bias = -0.0005;
-  key.shadow.normalBias = 0.015;
-  key.shadow.radius = 4;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.01;
+  key.shadow.radius = 10;
+  key.shadow.blurSamples = 20;
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
   fill.position.set(3, 2, -2);
   scene.add(key, fill);
   const root = new THREE.Group();
   scene.add(root);
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  const gtao = new GTAOPass(scene, camera, 1, 1);
+  gtao.updateGtaoMaterial({ radius: 0.09, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  gtao.blendIntensity = 0.85;
+  const baseOverride = gtao.overrideVisibility.bind(gtao);
+  gtao.overrideVisibility = () => {
+    baseOverride();
+    scene.traverse((o) => o.userData.noAO && (o.visible = false));
+  };
+  composer.addPass(gtao);
+  composer.addPass(new OutputPass());
   const glass = makeGlass();
   const pt = particles(spec.particles);
   const ped = pedestal(spec.plate.trim, spec.plate.text, spec.plate.style);
@@ -1844,6 +1878,7 @@ export function open3D(id, title) {
   let lastX = 0;
   let lastY = 0;
   let idle = 0;
+  let calm = 0;
   let w = 1;
   let h = 1;
   const resize = () => {
@@ -1851,6 +1886,8 @@ export function open3D(id, title) {
     w = Math.max(1, r.width);
     h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    composer.setSize(w, h);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     labelCanvas.width = w * dpr;
     labelCanvas.height = h * dpr;
@@ -1885,6 +1922,10 @@ export function open3D(id, title) {
     moved += Math.abs(dx) + Math.abs(dy);
     vyaw = dx * 0.008;
     yaw += vyaw;
+    if (Math.abs(vyaw) > 0.05) {
+      pt.stir(Math.min(0.5, Math.abs(vyaw) * 2));
+      calm = 0;
+    }
     pitch = Math.max(-0.2, Math.min(0.6, pitch + dy * 0.004));
     idle = 0;
   });
@@ -1892,7 +1933,8 @@ export function open3D(id, title) {
     if (!dragging) return;
     dragging = false;
     if (moved < 8) {
-      pt.stir(0.9);
+      pt.stir(1);
+      calm = 0;
       navigator.vibrate?.(10);
     }
   };
@@ -1959,6 +2001,8 @@ export function open3D(id, title) {
   };
   let raf = 0;
   let last = performance.now();
+  let frames = 0;
+  let cost = 0;
   let alive = true;
   const frame = (now) => {
     if (!alive) return;
@@ -1985,11 +2029,24 @@ export function open3D(id, title) {
     const { d, cy } = fit(ease(explode));
     camera.position.set(0, cy + Math.sin(pitch) * d, Math.cos(pitch) * d);
     camera.lookAt(0, cy, 0);
+    calm += dt;
+    if (calm > 7) {
+      pt.stir(0.45);
+      calm = 0;
+    }
     pt.step(dt, now / 1000);
-    renderer.render(scene, camera);
+    const t0 = performance.now();
+    if (gtao.enabled) composer.render();
+    else renderer.render(scene, camera);
+    if (frames < 40) {
+      frames++;
+      cost += performance.now() - t0;
+      if (frames === 40 && cost / 40 > 22) gtao.enabled = false;
+    }
     drawLabels(Math.max(0, (explode - 0.7) / 0.3));
     raf = requestAnimationFrame(frame);
   };
+  pt.stir(1.1);
   raf = requestAnimationFrame(frame);
   const close = () => {
     alive = false;
@@ -2004,6 +2061,8 @@ export function open3D(id, title) {
       }
     });
     scene.environment?.dispose();
+    composer.dispose();
+    target.dispose();
     renderer.dispose();
     shut();
   };
