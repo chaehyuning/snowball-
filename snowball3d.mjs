@@ -719,10 +719,10 @@ function particles(kinds) {
     for (const s of systems)
       for (const q of s.list) {
         const f = power * (0.6 + rnd() * 0.8);
-        const low = Math.max(0, 1 - (q.p.y - GY) / 1.2);
-        q.v.x += (rnd() - 0.5) * 0.5 * f - q.p.x * 0.3 * f;
-        q.v.z += (rnd() - 0.5) * 0.5 * f - q.p.z * 0.3 * f;
-        q.v.y += (s.k.rise ? 0.2 : (0.4 + rnd() * 1.2) * low) * f;
+        const low = Math.max(0.3, 1 - (q.p.y - GY) / 1.2);
+        q.v.x += (rnd() - 0.5) * 1.8 * f;
+        q.v.z += (rnd() - 0.5) * 1.8 * f;
+        q.v.y += (s.k.rise ? 0.2 : (0.5 + rnd() * 1.6) * low) * f;
       }
   };
   const step = (dt, t) => {
@@ -734,7 +734,7 @@ function particles(kinds) {
         const air = q.p.y > GY + 0.03 ? 1 : 0;
         q.v.x += Math.sin(ft * 2.2) * 0.09 * air * dt;
         q.v.z += Math.cos(ft * 1.7 + q.ph) * 0.09 * air * dt;
-        q.v.multiplyScalar(1 - 1.1 * dt);
+        q.v.multiplyScalar(1 - 0.85 * dt);
         q.p.addScaledVector(q.v, dt);
         const floor = GY + 0.012 + (k.hover || 0);
         if (q.p.y < floor) {
@@ -788,16 +788,19 @@ const skyTex = (draw) => ctex(2048, 1024, draw, { flip: true });
 function clouds(c, w, h, n, color, yMin, yMax, sz = 1) {
   c.save();
   c.filter = "blur(14px)";
+  c.fillStyle = color;
+  c.beginPath();
   for (let i = 0; i < n; i++) {
     const x = rnd() * w;
     const y = h * (yMin + rnd() * (yMax - yMin));
-    c.fillStyle = color;
     for (let k = 0; k < 5; k++) {
-      c.beginPath();
-      c.ellipse(x + k * 55 * sz, y + Math.sin(k * 1.7) * 14, 90 * sz, 30 * sz, 0, 0, TAU);
-      c.fill();
+      const cx = x + k * 55 * sz;
+      const cy = y + Math.sin(k * 1.7) * 14;
+      c.moveTo(cx + 90 * sz, cy);
+      c.ellipse(cx, cy, 90 * sz, 30 * sz, 0, 0, TAU);
     }
   }
+  c.fill("nonzero");
   c.restore();
 }
 
@@ -1910,7 +1913,6 @@ function buildFinland() {
         c.stroke();
         c.restore();
         c.save();
-        c.filter = "blur(6px)";
         for (let x = 0; x < w; x += 7) {
           const y = y0 + Math.sin(x * 0.004) * amp + Math.sin(x * 0.011 + 2) * amp * 0.4;
           const len = 60 + rnd() * 120;
@@ -1920,7 +1922,7 @@ function buildFinland() {
           lg.addColorStop(1, "rgba(0,0,0,0)");
           c.fillStyle = lg;
           c.globalAlpha = 0.25 + rnd() * 0.35;
-          c.fillRect(x, y - len * 0.2, 3, len);
+          c.fillRect(x, y - len * 0.2, 5, len);
         }
         c.restore();
       };
@@ -3125,20 +3127,16 @@ function buildBarcelona() {
 
 const BUILDERS = { turkey: buildIstanbul, france: buildParis, egypt: buildGiza, spain: buildBarcelona, finland: buildFinland, japan: buildFuji, korea: buildSeoul, canada: buildQuebec, china: buildBeijing, australia: buildSydney };
 
-export function mount3D(host, id, { paused = () => false } = {}) {
-  const spec = BUILDERS[id]?.();
-  if (!spec) return null;
-  const glCanvas = document.createElement("canvas");
-  glCanvas.className = "globe3d-gl";
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, premultipliedAlpha: true });
-  } catch {
-    return null;
-  }
-  host.append(glCanvas);
+let engine = null;
+
+function getEngine(host) {
+  if (engine) return engine;
+  const canvas = document.createElement("canvas");
+  canvas.className = "globe3d-gl";
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  const lite = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -3151,44 +3149,35 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
   key.position.set(-2.4, 4.2, 3.2);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  const sm = lite ? 1024 : 2048;
+  key.shadow.mapSize.set(sm, sm);
   key.shadow.camera.left = key.shadow.camera.bottom = -3;
   key.shadow.camera.right = key.shadow.camera.top = 3;
   key.shadow.camera.far = 20;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.01;
-  key.shadow.radius = 10;
-  key.shadow.blurSamples = 20;
+  key.shadow.radius = lite ? 6 : 10;
+  key.shadow.blurSamples = lite ? 10 : 20;
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
   fill.position.set(3, 2, -2);
   scene.add(key, fill);
-  const lift = new THREE.Group();
-  const root = new THREE.Group();
-  lift.position.y = -1.52;
-  root.position.y = 1.52;
-  lift.add(root);
-  scene.add(lift);
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const gtao = new GTAOPass(scene, camera, 1, 1);
-  gtao.updateGtaoMaterial({ radius: 0.09, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
-  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-  gtao.blendIntensity = 0.85;
-  const baseOverride = gtao.overrideVisibility.bind(gtao);
-  gtao.overrideVisibility = () => {
-    baseOverride();
-    scene.traverse((o) => o.userData.noAO && (o.visible = false));
-  };
-  composer.addPass(gtao);
-  composer.addPass(new OutputPass());
-  const glass = makeGlass();
-  const pt = particles(spec.particles);
-  const sky = new THREE.Group();
-  sky.add(spec.sky);
-  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style, spec.plate.body), basePlate());
-  for (const [, obj] of spec.pieces) root.add(obj);
-  glass.lip.visible = false;
+  let composer = null;
+  let gtao = null;
+  if (!lite) {
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    composer.addPass(new RenderPass(scene, camera));
+    gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.updateGtaoMaterial({ radius: 0.09, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    gtao.blendIntensity = 0.85;
+    const baseOverride = gtao.overrideVisibility.bind(gtao);
+    gtao.overrideVisibility = () => {
+      baseOverride();
+      scene.traverse((o) => o.userData.noAO && (o.visible = false));
+    };
+    composer.addPass(gtao);
+    composer.addPass(new OutputPass());
+  }
   const VIS_H = 3.53;
   const CY = -0.235;
   const PITCH = 0.1;
@@ -3197,24 +3186,73 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     const w = Math.max(1, r.width);
     const h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    composer.setSize(w, h);
+    composer?.setPixelRatio(renderer.getPixelRatio());
+    composer?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const d = Math.max(VIS_H, 2.353 / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.position.set(0, CY + Math.sin(PITCH) * d, Math.cos(PITCH) * d);
     camera.lookAt(0, CY, 0);
   };
-  const ro = new ResizeObserver(resize);
-  ro.observe(host);
+  new ResizeObserver(resize).observe(host);
+  host.append(canvas);
   resize();
+  let frames = 0;
+  let cost = 0;
+  const draw = () => {
+    const t0 = performance.now();
+    if (gtao?.enabled) composer.render();
+    else renderer.render(scene, camera);
+    if (gtao && frames < 40) {
+      frames++;
+      cost += performance.now() - t0;
+      if (frames === 40 && cost / 40 > 22) gtao.enabled = false;
+    }
+    canvas.classList.add("on");
+  };
+  engine = { scene, draw, VIS_H };
+  return engine;
+}
+
+const TEX_KEYS = ["map", "alphaMap", "emissiveMap"];
+
+function disposeTree(root) {
+  root.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      for (const k of TEX_KEYS) m[k]?.dispose();
+      m.dispose();
+    }
+  });
+}
+
+export function mount3D(host, id, { paused = () => false } = {}) {
+  if (!BUILDERS[id]) return null;
+  let E;
+  try {
+    E = getEngine(host);
+  } catch {
+    return null;
+  }
+  const spec = BUILDERS[id]();
+  const lift = new THREE.Group();
+  const root = new THREE.Group();
+  lift.position.y = -1.52;
+  root.position.y = 1.52;
+  lift.add(root);
+  const glass = makeGlass();
+  const pt = particles(spec.particles);
+  const sky = new THREE.Group();
+  sky.add(spec.sky);
+  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style, spec.plate.body), basePlate());
+  for (const [, obj] of spec.pieces) root.add(obj);
+  glass.lip.visible = false;
+  E.scene.add(lift);
   let yaw = -0.4;
   let bob = 0;
   let squash = 0;
   let raf = 0;
   let last = performance.now();
-  let frames = 0;
-  let cost = 0;
   let alive = true;
   const frame = (now) => {
     if (!alive) return;
@@ -3225,19 +3263,12 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     yaw += dt * 0.12;
     root.rotation.y = yaw;
     sky.rotation.y = -yaw;
-    lift.position.y = -1.52 - bob * (VIS_H / 600);
+    lift.position.y = -1.52 - bob * (E.VIS_H / 600);
     lift.scale.set(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7);
     pt.step(dt, now / 1000);
-    const t0 = performance.now();
-    if (gtao.enabled) composer.render();
-    else renderer.render(scene, camera);
-    if (frames < 40) {
-      frames++;
-      cost += performance.now() - t0;
-      if (frames === 40 && cost / 40 > 22) gtao.enabled = false;
-    }
+    E.draw();
   };
-  pt.stir(0.8);
+  pt.stir(0.9);
   raf = requestAnimationFrame(frame);
   return {
     stir: (power) => pt.stir(power),
@@ -3248,19 +3279,8 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     dispose: () => {
       alive = false;
       cancelAnimationFrame(raf);
-      ro.disconnect();
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
-          m.map?.dispose();
-          m.dispose();
-        }
-      });
-      scene.environment?.dispose();
-      composer.dispose();
-      target.dispose();
-      renderer.dispose();
-      glCanvas.remove();
+      E.scene.remove(lift);
+      disposeTree(lift);
     },
   };
 }
