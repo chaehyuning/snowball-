@@ -676,16 +676,17 @@ function particles(kinds) {
     for (const s of systems)
       for (const q of s.list) {
         const f = power * (0.6 + rnd() * 0.8);
-        q.v.x += (rnd() - 0.5) * 1.1 * f + -q.p.z * 0.8 * f;
-        q.v.z += (rnd() - 0.5) * 1.1 * f + q.p.x * 0.8 * f;
-        q.v.y += (s.k.rise ? 0.3 : 0.5 + rnd() * 1.1) * f;
+        const low = Math.max(0, 1 - (q.p.y - GY) / 1.2);
+        q.v.x += (rnd() - 0.5) * 1.2 * f - q.p.z * 1.2 * f;
+        q.v.z += (rnd() - 0.5) * 1.2 * f + q.p.x * 1.2 * f;
+        q.v.y += (s.k.rise ? 0.2 : (0.4 + rnd() * 1.2) * low) * f;
       }
   };
   const step = (dt, t) => {
     for (const { k, list, obj } of systems) {
       for (const q of list) {
         if (k.rise) q.v.y += k.rise * dt;
-        else q.v.y -= (k.fall ?? 0.06) * dt;
+        else q.v.y -= (k.fall ?? 0.12) * dt;
         const ft = t * 0.6 + q.ph;
         q.v.x += (Math.sin(q.p.y * 4 + ft) * 0.06 - q.p.z * 0.18) * dt;
         q.v.z += (Math.cos(q.p.x * 4 + ft * 1.3) * 0.06 + q.p.x * 0.18) * dt;
@@ -707,7 +708,11 @@ function particles(kinds) {
             const r = Math.sqrt(rnd()) * 0.6;
             q.p.set(Math.cos(a) * r, GY + 0.05, Math.sin(a) * r);
             q.v.set(0, 0, 0);
-          } else q.p.multiplyScalar(lim / d);
+          } else {
+            q.p.multiplyScalar(lim / d);
+            const n = q.v.dot(q.p) / (lim * lim);
+            if (n > 0) q.v.addScaledVector(q.p, -1.4 * n);
+          }
         }
       }
       if (k.type === "points") {
@@ -893,8 +898,8 @@ function buildFuji() {
     ],
     labels: { sky: "하늘 배경", particles: "눈·벚꽃잎" },
     particles: [
-      { type: "points", count: 160, size: 0.08, fall: 0.05 },
-      { type: "leaf", shape: "petal", count: 110, size: 0.055, fall: 0.04, colors: ["#f6a9c2", "#fbd0de", "#f48fb1", "#ffffff"] },
+      { type: "points", count: 160, size: 0.08, fall: 0.13 },
+      { type: "leaf", shape: "petal", count: 110, size: 0.055, fall: 0.1, colors: ["#f6a9c2", "#fbd0de", "#f48fb1", "#ffffff"] },
     ],
     off: { dome: 1.45, particles: 0.95, sky: 0.55, landmark: 0.22, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "富士山", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -1132,8 +1137,8 @@ function buildSeoul() {
     ],
     labels: { sky: "밤하늘 배경", particles: "눈·별빛" },
     particles: [
-      { type: "points", count: 130, size: 0.08, fall: 0.05 },
-      { type: "points", count: 90, size: 0.09, star: true, additive: true, colors: ["#ffd98c", "#dfe8ff", "#ffffff"], fall: 0.02, hover: 0.12 },
+      { type: "points", count: 130, size: 0.08, fall: 0.13 },
+      { type: "points", count: 90, size: 0.09, star: true, additive: true, colors: ["#ffd98c", "#dfe8ff", "#ffffff"], fall: 0.06, hover: 0.12 },
     ],
     off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.45, hill: 0.12, ground: -0.2, ring: -0.55, pedestal: -0.85, plate: -1.15 },
     plate: { text: "N서울타워", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
@@ -1345,8 +1350,8 @@ function buildQuebec() {
     ],
     labels: { sky: "노을 하늘 배경", particles: "단풍잎·반짝이" },
     particles: [
-      { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.04, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
-      { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.02, hover: 0.15 },
+      { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.1, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
+      { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.06, hover: 0.15 },
     ],
     off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.34, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "Château Frontenac", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -1549,8 +1554,8 @@ function buildBeijing() {
     ],
     labels: { sky: "하늘 배경", particles: "은행잎·골드 반짝이" },
     particles: [
-      { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.04, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
-      { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.02, hover: 0.15 },
+      { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.1, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
+      { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.06, hover: 0.15 },
     ],
     off: { dome: 1.55, particles: 1.05, sky: 0.65, landmark: 0.25, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -2026,6 +2031,7 @@ export function open3D(id, title) {
       yaw += vyaw + (idle > 2 ? dt * 0.16 : 0);
     }
     root.rotation.y = yaw;
+    groups.sky.rotation.y = -yaw;
     const { d, cy } = fit(ease(explode));
     camera.position.set(0, cy + Math.sin(pitch) * d, Math.cos(pitch) * d);
     camera.lookAt(0, cy, 0);
