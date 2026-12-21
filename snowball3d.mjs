@@ -2994,6 +2994,50 @@ function buildParis() {
   tower.add(mesh(new THREE.CylinderGeometry(0.0015, 0.003, 0.08, 6), solid, 0, 1.05, 0));
   tower.add(mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff2c0, emissive: 0xffd070, emissiveIntensity: 2 }), 0, 0.985, 0));
   shade(tower);
+  const sp = [];
+  const onFace = (y, side) => {
+    const h = side / 2 + 0.004;
+    const t = (rnd() - 0.5) * side;
+    const f = Math.floor(rnd() * 4);
+    return f === 0 ? V(h, y, t) : f === 1 ? V(-h, y, t) : f === 2 ? V(t, y, h) : V(t, y, -h);
+  };
+  for (let i = 0; i < 320; i++) {
+    const r = rnd();
+    if (r < 0.32) {
+      const sx = rnd() < 0.5 ? -1 : 1;
+      const sz = rnd() < 0.5 ? -1 : 1;
+      const k = rnd();
+      const p = V(sx * (0.17 - 0.085 * k), 0.24 * k, sz * (0.17 - 0.085 * k));
+      p.x += sx * (0.03 + (rnd() - 0.5) * 0.02);
+      p.z += sz * (0.03 + (rnd() - 0.5) * 0.02);
+      sp.push(p);
+    } else if (r < 0.62) {
+      const k = rnd();
+      sp.push(onFace(0.26 + k * 0.24, 0.2 - k * 0.09));
+    } else {
+      const k = Math.sqrt(rnd());
+      sp.push(onFace(0.51 + k * 0.44, 0.1 - k * 0.065));
+    }
+  }
+  const spGeo = new THREE.BufferGeometry().setFromPoints(sp);
+  const spCol = new Float32Array(sp.length * 3);
+  spGeo.setAttribute("color", new THREE.BufferAttribute(spCol, 3));
+  const phase = sp.map(() => [rnd() * TAU, 2.5 + rnd() * 4]);
+  const glitter = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: sprite(true), size: 0.06, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glitter.userData.noAO = true;
+  glitter.frustumCulled = false;
+  glitter.onBeforeRender = () => {
+    const t = performance.now() / 1000;
+    for (let i = 0; i < phase.length; i++) {
+      const [ph, rate] = phase[i];
+      const v = Math.max(0, Math.sin(t * rate + ph)) ** 6;
+      spCol[i * 3] = v;
+      spCol[i * 3 + 1] = v * 0.97;
+      spCol[i * 3 + 2] = v * 0.86;
+    }
+    spGeo.attributes.color.needsUpdate = true;
+  };
+  tower.add(glitter);
   tower.position.set(0, GY, -0.12);
   tower.scale.set(1.35, 1.12, 1.35);
   const ground = new THREE.Group();
@@ -3912,7 +3956,7 @@ function car({ body, glass = 0x26323e, rack = false, taxi = false }) {
   return shade(g);
 }
 
-function mirrored(objs, depth) {
+function mirrored(objs, depth, k = 0.58) {
   const lo = new THREE.Plane(V(0, 1, 0), -(GY - depth));
   const hi = new THREE.Plane(V(0, -1, 0), GY);
   const g = new THREE.Group();
@@ -3931,15 +3975,27 @@ function mirrored(objs, depth) {
     });
     g.add(c);
   }
-  g.scale.y = -0.58;
-  g.position.y = GY * 1.58;
+  g.scale.y = -k;
+  g.position.y = GY * (1 + k);
   g.traverse((o) => (o.userData.noAO = true));
   return g;
 }
 
+function throughTop(m) {
+  const R2 = (DISC_R * 0.99) ** 2;
+  m.customProgramCacheKey = () => "salt-mirror";
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = "varying vec3 vL;\nvarying vec3 vC;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvL = position;\nvC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;");
+    sh.fragmentShader =
+      "varying vec3 vL;\nvarying vec3 vC;\n" +
+      sh.fragmentShader.replace("void main() {", `void main() {\nif (vL.y > ${GY.toFixed(4)}) discard;\nfloat tt = (${GY.toFixed(4)} - vC.y) / (vL.y - vC.y);\nvec2 hp = mix(vC.xz, vL.xz, tt);\nif (dot(hp, hp) > ${R2.toFixed(5)}) discard;`);
+  };
+  return m;
+}
+
 function buildUyuni() {
   seed = 71;
-  const sky = skyPanel(
+  const skyUp = skyPanel(
     skyTex((c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h);
       gr.addColorStop(0, "#d4e6f6");
@@ -3959,11 +4015,63 @@ function buildUyuni() {
       c.fillRect(mx - 380, my - 380, 760, 760);
       clouds(c, w, h, 10, "rgba(255,255,255,0.9)", 0.3, 0.62, 1.1);
       clouds(c, w, h, 6, "rgba(252,236,242,0.7)", 0.5, 0.7, 0.8);
-      hillsLine(c, w, h, "rgba(206,198,220,0.8)", 0.885, 26);
-      hillsLine(c, w, h, "rgba(186,176,206,0.85)", 0.91, 14);
+      const ridge = (color, line, base, amp, ph) => {
+        const y = (x) => h * base - Math.sin(x * 0.004 + ph) * amp - Math.sin(x * 0.013 + 1 + ph) * amp * 0.4;
+        const g = c.createLinearGradient(0, h * base - amp * 1.6, 0, h);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(1, color);
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(0, h);
+        for (let x = 0; x <= w; x += 16) c.lineTo(x, y(x));
+        c.lineTo(w, h);
+        c.fill();
+        c.strokeStyle = line;
+        c.lineWidth = 2.5;
+        c.beginPath();
+        for (let x = 0; x <= w; x += 16) c.lineTo(x, y(x));
+        c.stroke();
+      };
+      ridge("#e9e6f1", "rgba(170,164,196,0.45)", 0.885, 26, 0);
+      ridge("#f3f1f8", "rgba(160,154,188,0.5)", 0.91, 14, 2);
+      c.fillStyle = "#fffaf3";
+      c.fillRect(0, h * 0.985, w, h * 0.015);
     }),
-    0xe6e0ee,
+    0xeeeaf4,
   );
+  const sky = new THREE.Group().add(skyUp);
+  const skyDown = skyUp.clone();
+  const flip = new THREE.Matrix4().makeTranslation(0, 2 * GY, 0).multiply(new THREE.Matrix4().makeScale(0.87, -1, 0.87));
+  skyDown.traverse((o) => {
+    if (!o.isMesh) return;
+    o.updateMatrix();
+    o.geometry = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(flip, o.matrix));
+    o.position.set(0, 0, 0);
+    o.rotation.set(0, 0, 0);
+    o.scale.set(1, 1, 1);
+    const m = o.material.clone();
+    m.side = THREE.DoubleSide;
+    if (m.color) m.color.multiplyScalar(0.94);
+    o.material = throughTop(m);
+  });
+  const floorTex = ctex(512, 512, (c, w, h) => {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, "#e4eef9");
+    g.addColorStop(0.7, "#eef0f9");
+    g.addColorStop(1, "#fbf6f4");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+  });
+  const deep = mesh(new THREE.CircleGeometry(0.8, 64), throughTop(new THREE.MeshBasicMaterial({ map: floorTex })), 0, GY - 0.09, 0);
+  deep.rotation.x = -Math.PI / 2;
+  deep.updateMatrix();
+  deep.geometry.applyMatrix4(deep.matrix);
+  deep.position.set(0, 0, 0);
+  deep.rotation.set(0, 0, 0);
+  deep.userData.noAO = true;
+  skyDown.position.set(0, 0, 0);
+  skyDown.scale.set(1, 1, 1);
+  sky.add(skyDown);
   const crust = ctex(1024, 1024, (c, w, h) => {
     c.clearRect(0, 0, w, h);
     const R = 34;
@@ -3996,48 +4104,12 @@ function buildUyuni() {
   });
   const ground = terrain(ctex(8, 8, (c) => ((c.fillStyle = "#fff"), c.fillRect(0, 0, 8, 8))), ["#f6f7fb", "#c9cfdc"]);
   ground.userData.top.visible = false;
-  const salt = mesh(new THREE.CircleGeometry(DISC_R, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, map: crust, transparent: true, roughness: 0.06, metalness: 0, envMapIntensity: 0.45, depthWrite: false }), 0, GY + 0.001, 0);
+  const salt = mesh(new THREE.CircleGeometry(DISC_R, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, map: crust, transparent: true, opacity: 0.75, depthWrite: false }), 0, GY + 0.001, 0);
   salt.rotation.x = -Math.PI / 2;
   salt.receiveShadow = true;
   salt.renderOrder = -5;
   salt.userData.noAO = true;
   ground.add(salt);
-  const mirrorTex = ctex(1024, 1024, (c, w, h) => {
-    const gr = c.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, "#fff6ec");
-    gr.addColorStop(0.18, "#fcedef");
-    gr.addColorStop(0.45, "#eeeaf7");
-    gr.addColorStop(0.75, "#e0ecf8");
-    gr.addColorStop(1, "#d0e4f5");
-    c.fillStyle = gr;
-    c.fillRect(0, 0, w, h);
-    const sun = c.createRadialGradient(w / 2, 0, 10, w / 2, 0, 330);
-    sun.addColorStop(0, "rgba(255,246,214,1)");
-    sun.addColorStop(1, "rgba(255,226,190,0)");
-    c.fillStyle = sun;
-    c.fillRect(0, 0, w, 340);
-    c.fillStyle = "rgba(196,186,214,0.7)";
-    c.beginPath();
-    c.moveTo(0, 0);
-    for (let x = 0; x <= w; x += 12) c.lineTo(x, 46 + Math.sin(x * 0.012) * 20 + Math.sin(x * 0.04 + 1) * 8);
-    c.lineTo(w, 0);
-    c.fill();
-    c.save();
-    c.filter = "blur(18px)";
-    c.fillStyle = "rgba(255,255,255,0.85)";
-    c.beginPath();
-    for (let i = 0; i < 12; i++) {
-      const x = rnd() * w;
-      const y = 140 + rnd() * (h - 260);
-      c.moveTo(x + 110, y);
-      c.ellipse(x, y, 110, 30, 0, 0, TAU);
-    }
-    c.fill();
-    c.restore();
-  });
-  const mirror = mesh(new THREE.CircleGeometry(DISC_R - 0.004, 96), new THREE.MeshBasicMaterial({ map: mirrorTex }), 0, GY - 0.098, 0);
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.userData.noAO = true;
   const jeep = car({ body: 0xe6dcc4, rack: true });
   jeep.scale.setScalar(1.6);
   jeep.position.set(-0.32, GY, 0.04);
@@ -4091,14 +4163,14 @@ function buildUyuni() {
   shade(hexes);
   return {
     sky,
-    still: [mirror],
+    still: [deep],
     pieces: [
       ["landmark", people],
       ["car", jeep],
       ["flags", flags],
       ["ground", ground],
       ["salt", hexes],
-      ["mirror", mirrored([people, jeep, flags], 0.098)],
+      ["mirror", mirrored([people, jeep, flags], 0.3, 1)],
     ],
     particles: [
       { type: "leaf", shape: "shard", count: 80, size: 0.032, fall: 0.08, colors: ["#ffffff", "#eef6ff", "#dbe9ff", "#f6eaff"], glow: 0.3 },
