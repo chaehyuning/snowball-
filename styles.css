@@ -2282,8 +2282,8 @@ html[data-daypart="night"] .daylight {
   align-items: center;
   gap: 8px;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 0 calc(16px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(ellipse 70% 60% at 50% 45%, #22222b, #0b0b0e 75%);
-  color: var(--ink);
+  background: #eeedea;
+  color: #1e1e22;
 }
 
 body.s3d-open > *:not(.s3d) {
@@ -2320,7 +2320,7 @@ body.s3d-open > *:not(.s3d) {
 
 .s3d-hint {
   font-size: 12px;
-  color: var(--ink-faint);
+  color: #6b6a70;
 }
 
 .s3d-actions {
@@ -2330,10 +2330,10 @@ body.s3d-open > *:not(.s3d) {
 
 .s3d-actions button {
   padding: 10px 20px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(30, 30, 34, 0.25);
   border-radius: 999px;
   background: transparent;
-  color: var(--ink);
+  color: #1e1e22;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -2341,8 +2341,8 @@ body.s3d-open > *:not(.s3d) {
 
 .s3d-actions .s3d-explode {
   border-color: transparent;
-  background: #c9a24e;
-  color: #1b1408;
+  background: #1e1e22;
+  color: #f4f2ec;
   font-weight: 700;
 }
 
