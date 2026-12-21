@@ -1233,6 +1233,31 @@ function buildSeoul() {
   dm.quaternion.identity();
   wSeg.castShadow = wSeg.receiveShadow = merl.castShadow = true;
   hill.add(wSeg, merl, wLit);
+  const ca = 1.05;
+  const st0 = V(HILL.x + Math.cos(ca) * 0.5, GY, HILL.z + Math.sin(ca) * 0.5);
+  const st1 = V(HILL.x + Math.cos(ca) * 0.15, 0, HILL.z + Math.sin(ca) * 0.15);
+  st1.y = GY + hillY(st1.x, st1.z);
+  const cab = std(0xdedad2, { roughness: 0.6 });
+  for (const st of [st0, st1]) {
+    const b = mesh(new THREE.BoxGeometry(0.05, 0.04, 0.04), cab, st.x, st.y + 0.02, st.z);
+    b.rotation.y = -ca;
+    hill.add(shade(b));
+  }
+  const top0 = st0.clone().setY(st0.y + 0.036);
+  const top1 = st1.clone().setY(st1.y + 0.036);
+  const wire = std(0x2a2a2e);
+  const side = V(-Math.sin(ca), 0, Math.cos(ca)).multiplyScalar(0.012);
+  for (const sg of [1, -1]) hill.add(seg(top0.clone().addScaledVector(side, sg), top1.clone().addScaledVector(side, sg), 0.0011, wire));
+  [0.35, 0.7].forEach((t, i) => {
+    const p = top0.clone().lerp(top1, t).addScaledVector(side, i ? -1 : 1);
+    const gd = new THREE.Group();
+    gd.add(mesh(new THREE.BoxGeometry(0.03, 0.022, 0.02), std(i ? 0xf2c94c : 0xd8382e, { roughness: 0.5 }), 0, -0.022, 0));
+    gd.add(mesh(new THREE.BoxGeometry(0.031, 0.008, 0.021), new THREE.MeshStandardMaterial({ color: 0xffe6b0, emissive: 0xffcf80, emissiveIntensity: 1.2 }), 0, -0.02, 0));
+    gd.add(mesh(new THREE.CylinderGeometry(0.0008, 0.0008, 0.012, 4), wire, 0, -0.006, 0));
+    gd.position.copy(p);
+    gd.rotation.y = -ca;
+    hill.add(shade(gd));
+  });
 
   const tower = new THREE.Group();
   const white = new THREE.MeshPhysicalMaterial({ color: 0xf1efe9, roughness: 0.35, clearcoat: 0.5 });
@@ -1255,7 +1280,67 @@ function buildSeoul() {
     [0.0001, 0.47],
   ].map(([x, y]) => new THREE.Vector2(x, y));
   tower.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 64), white));
-  tower.add(mesh(new THREE.CylinderGeometry(0.0645, 0.0645, 0.024, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a2e1c, emissive: 0xffc46b, emissiveIntensity: 1.8, side: THREE.DoubleSide }), 0, 0.389, 0));
+  const deckTex = ctex(512, 64, (c, w, h) => {
+    c.fillStyle = "#1c1812";
+    c.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 16) {
+      const lit = rnd() < 0.85;
+      const g = c.createLinearGradient(0, 6, 0, h - 6);
+      g.addColorStop(0, lit ? "#ffe2a4" : "#6a5a40");
+      g.addColorStop(1, lit ? "#ffb85a" : "#4a3c28");
+      c.fillStyle = g;
+      c.fillRect(x + 2, 6, 12, h - 12);
+      if (lit && rnd() < 0.35) {
+        c.fillStyle = "rgba(40,30,20,0.8)";
+        c.fillRect(x + 5, h - 26, 5, 18);
+      }
+    }
+  });
+  deckTex.wrapS = THREE.RepeatWrapping;
+  deckTex.repeat.x = 2;
+  const deckMat = new THREE.MeshStandardMaterial({ map: deckTex, emissiveMap: deckTex, emissive: 0xffffff, emissiveIntensity: 1.3, roughness: 0.3, side: THREE.DoubleSide });
+  tower.add(mesh(new THREE.CylinderGeometry(0.0645, 0.0645, 0.024, 64, 1, true), deckMat, 0, 0.389, 0));
+  tower.add(mesh(new THREE.CylinderGeometry(0.0545, 0.0645, 0.016, 64, 1, true), deckMat, 0, 0.36, 0));
+  for (const y of [0.377, 0.401]) tower.add(mesh(new THREE.TorusGeometry(0.0648, 0.0016, 6, 64), white, 0, y, 0).rotateX(Math.PI / 2));
+  tower.add(mesh(new THREE.CylinderGeometry(0.0368, 0.0368, 0.006, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x8fd0ff, emissive: 0x5aa8ff, emissiveIntensity: 2.2, side: THREE.DoubleSide }), 0, 0.3115, 0));
+  const shaftLed = new THREE.MeshStandardMaterial({ color: 0xcfe4ff, emissive: 0x6fb0ff, emissiveIntensity: 1.8 });
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * TAU + Math.PI / 4;
+    tower.add(mesh(new THREE.BoxGeometry(0.0025, 0.19, 0.0025), shaftLed, Math.cos(a) * 0.0228, 0.195, Math.sin(a) * 0.0228));
+  }
+  for (const y of [0.534, 0.598, 0.662]) tower.add(mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.003, 16), std(0xb8bcc4, { metalness: 0.6, roughness: 0.35 }), 0, y, 0));
+  const blink = new THREE.MeshStandardMaterial({ color: 0xff4a3a, emissive: 0xff2010, emissiveIntensity: 2.6 });
+  for (const y of [0.535, 0.6]) for (let k = 0; k < 3; k++) tower.add(mesh(new THREE.SphereGeometry(0.0028, 8, 6), blink, Math.cos((k / 3) * TAU) * 0.0135, y + 0.003, Math.sin((k / 3) * TAU) * 0.0135));
+  const plazaTex = ctex(512, 64, (c, w, h) => {
+    c.fillStyle = "#e9e6df";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#2a2f3a";
+    c.fillRect(0, h * 0.55, w, h * 0.3);
+    for (let x = 0; x < w; x += 12) {
+      c.fillStyle = rnd() < 0.8 ? "#ffd690" : "#9fc4e8";
+      c.fillRect(x + 2, h * 0.58, 8, h * 0.24);
+    }
+    c.fillStyle = "#cfcac0";
+    c.fillRect(0, 0, w, 6);
+  });
+  plazaTex.wrapS = THREE.RepeatWrapping;
+  plazaTex.repeat.x = 3;
+  tower.add(mesh(new THREE.CylinderGeometry(0.078, 0.084, 0.06, 64), new THREE.MeshStandardMaterial({ color: 0xb9b4aa, map: plazaTex, emissiveMap: plazaTex, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.6 }), 0, -0.022, 0));
+  const lockCols = [0xe8463a, 0xf2c94c, 0x3a8ee8, 0xf28ab8, 0x56c07a, 0xff8a3a, 0xb07ae8];
+  const locks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.005, 0.002), std(0xffffff, { metalness: 0.4, roughness: 0.4 }), 130);
+  const lm = new THREE.Object3D();
+  const lc = new THREE.Color();
+  for (let i = 0; i < 130; i++) {
+    const a = (i / 130) * TAU + rnd() * 0.02;
+    lm.position.set(Math.cos(a) * 0.076, 0.012 + rnd() * 0.01, Math.sin(a) * 0.076);
+    lm.rotation.set(0, -a + Math.PI / 2, (rnd() - 0.5) * 0.6);
+    lm.updateMatrix();
+    locks.setMatrixAt(i, lm.matrix);
+    locks.setColorAt(i, lc.set(pick(lockCols)));
+  }
+  tower.add(locks);
+  const fence = std(0x8a8f98, { metalness: 0.6, roughness: 0.35 });
+  for (const y of [0.01, 0.025]) tower.add(mesh(new THREE.TorusGeometry(0.0755, 0.0011, 4, 96), fence, 0, y, 0).rotateX(Math.PI / 2));
   for (let i = 0; i < 7; i++) tower.add(mesh(new THREE.CylinderGeometry(0.0062, 0.0072, 0.032, 12), i % 2 ? white : std(0xd23b32, { roughness: 0.4 }), 0, 0.47 + 0.016 + i * 0.032, 0));
   tower.add(mesh(new THREE.SphereGeometry(0.008, 12, 8), new THREE.MeshStandardMaterial({ color: 0xff3a3a, emissive: 0xff2020, emissiveIntensity: 2.5 }), 0, 0.7, 0));
   shade(tower);
@@ -1706,23 +1791,36 @@ function buildBeijing() {
   };
 }
 
-function operaShell(R, width, tileMat, mouthMat) {
+function operaShell(R, width, tileMat, mouthMat, ribMat) {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(R, 20, 16, -width / 2 - Math.PI / 2, width, 0, Math.PI / 2), tileMat));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(R, 28, 20, -width / 2 - Math.PI / 2, width, 0, Math.PI / 2), tileMat));
   const mer = (phi, th) => V(-R * Math.cos(phi) * Math.sin(th) * 0.55, R * Math.cos(th) * 0.92, R * Math.sin(phi) * Math.sin(th) * 0.55);
   const p1 = -width / 2 - Math.PI / 2;
   const p2 = width / 2 - Math.PI / 2;
   const pos = [];
+  const uv = [];
   const n = 16;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * (Math.PI / 2);
     const b = ((i + 1) / n) * (Math.PI / 2);
+    const va = 1 - i / n;
+    const vb = 1 - (i + 1) / n;
     pos.push(...mer(p1, a).toArray(), ...mer(p1, b).toArray(), ...mer(p2, a).toArray(), ...mer(p2, a).toArray(), ...mer(p1, b).toArray(), ...mer(p2, b).toArray());
+    uv.push(0, va, 0, vb, 1, va, 1, va, 0, vb, 1, vb);
   }
   const mg = new THREE.BufferGeometry();
   mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  mg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   mg.computeVertexNormals();
   g.add(new THREE.Mesh(mg, mouthMat));
+  if (ribMat) {
+    const edge = (phi, k = 1) => new THREE.CatmullRomCurve3(Array.from({ length: 17 }, (_, i) => {
+      const t = (i / 16) * (Math.PI / 2);
+      return V(-R * k * Math.cos(phi) * Math.sin(t), R * k * Math.cos(t), R * k * Math.sin(phi) * Math.sin(t));
+    }));
+    for (const ph of [p1, p2]) g.add(new THREE.Mesh(new THREE.TubeGeometry(edge(ph), 32, R * 0.035, 6, false), ribMat));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(edge(-Math.PI / 2, 1.004), 32, R * 0.018, 5, false), ribMat));
+  }
   return g;
 }
 
@@ -1837,39 +1935,126 @@ function buildSydney() {
   for (let k = 0; k < 4; k++) opera.add(mesh(new THREE.BoxGeometry(0.46, 0.015, 0.03), k % 2 ? stepMat : sMat, -0.06, 0.0075 + k * 0.015, 0.19 + 0.03 * (3 - k) + 0.015));
   opera.add(mesh(new THREE.BoxGeometry(0.668, 0.008, 0.388), std(0x7a5038, { roughness: 0.6 }), 0, 0.062, 0));
   for (const sx of [-0.29, 0.17]) opera.add(mesh(new THREE.BoxGeometry(0.012, 0.075, 0.13), sMat, sx, 0.0375, 0.255));
-  const tiles = ctex(256, 256, (c, w, h) => {
-    c.fillStyle = "#f4f1ea";
+  const tiles = ctex(512, 512, (c, w, h) => {
+    c.fillStyle = "#f6f3ec";
     c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(170,160,140,0.35)";
-    for (let x = -h; x < w; x += 10) {
+    const lane = 32;
+    for (let x = 0; x < w; x += lane) {
+      c.fillStyle = (x / lane) % 2 ? "#ece5d6" : "#f8f6f0";
+      c.fillRect(x, 0, lane, h);
+      c.strokeStyle = "rgba(150,138,115,0.45)";
+      c.lineWidth = 1.5;
+      for (let y = -lane; y < h; y += 12) {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + lane / 2, y + 8);
+        c.lineTo(x + lane, y);
+        c.stroke();
+      }
+      c.strokeStyle = "rgba(120,108,88,0.55)";
+      c.lineWidth = 2;
       c.beginPath();
       c.moveTo(x, 0);
-      c.lineTo(x + h * 0.6, h);
-      c.moveTo(x + h * 0.6, 0);
       c.lineTo(x, h);
       c.stroke();
     }
+    noise(c, w, h, 1200, ["rgba(0,0,0,0.035)", "rgba(255,255,255,0.25)"], 2);
   }, { repeat: true });
-  tiles.repeat.set(3, 3);
-  const tileMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: tiles, roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
-  const mouthMat = std(0x6e4a30, { roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide });
+  tiles.repeat.set(2, 1);
+  const tileMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: tiles, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
+  const glassTex = ctex(256, 256, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#8a5a32");
+    gr.addColorStop(1, "#c88a44");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) {
+      c.fillStyle = `rgba(255,${200 + rnd() * 40},130,${0.2 + rnd() * 0.4})`;
+      c.fillRect(rnd() * w, h * (0.4 + rnd() * 0.6), 6 + rnd() * 10, 4);
+    }
+    c.strokeStyle = "#3a2616";
+    c.lineWidth = 3;
+    for (let x = 0; x <= w; x += 16) {
+      c.beginPath();
+      c.moveTo(x, 0);
+      c.lineTo(x, h);
+      c.stroke();
+    }
+    c.lineWidth = 2;
+    for (let y = 0; y <= h; y += 22) {
+      c.beginPath();
+      c.moveTo(0, y);
+      c.lineTo(w, y);
+      c.stroke();
+    }
+  });
+  const mouthMat = new THREE.MeshStandardMaterial({ map: glassTex, emissiveMap: glassTex, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.35, side: THREE.DoubleSide });
+  const ribMat = new THREE.MeshPhysicalMaterial({ color: 0xe9e3d6, roughness: 0.4, clearcoat: 0.4 });
   for (const hall of [
     { z: -0.07, shells: [0.2, 0.17, 0.14, 0.1] },
     { z: 0.08, shells: [0.16, 0.135, 0.11, 0.08] },
   ]) {
     hall.shells.forEach((R, i) => {
-      const s = operaShell(R, 0.95, tileMat, mouthMat);
+      const s = operaShell(R, 0.95, tileMat, mouthMat, ribMat);
       s.position.set(-0.2 + i * 0.1, 0.06, hall.z);
       s.rotation.y = Math.PI + 0.15;
       s.scale.set(1, 1.4, 0.85);
       opera.add(s);
     });
-    const back = operaShell(hall.shells[0] * 0.55, 0.95, tileMat, mouthMat);
+    const back = operaShell(hall.shells[0] * 0.55, 0.95, tileMat, mouthMat, ribMat);
     back.position.set(0.24, 0.06, hall.z);
     back.rotation.y = 0.15;
     back.scale.set(1, 1.25, 0.85);
     opera.add(back);
   }
+  const bennelong = new THREE.Group();
+  [0.075, 0.055].forEach((R, i) => {
+    const sh = operaShell(R, 0.95, tileMat, mouthMat, ribMat);
+    sh.position.set(i * 0.045, 0, 0);
+    sh.rotation.y = Math.PI + 0.15;
+    sh.scale.set(1, 1.4, 0.85);
+    bennelong.add(sh);
+  });
+  bennelong.position.set(-0.27, 0.062, 0.115);
+  opera.add(bennelong);
+  const iron = std(0x2a2c30, { metalness: 0.5, roughness: 0.4 });
+  const railPts = [V(-0.33, 0, 0.19), V(0.33, 0, 0.19), V(0.33, 0, -0.19), V(-0.33, 0, -0.19)];
+  const posts = [];
+  for (let e = 0; e < 4; e++) {
+    const a = railPts[e];
+    const b = railPts[(e + 1) % 4];
+    if (e === 0) {
+      opera.add(seg(V(-0.33, 0.077, 0.19), V(-0.29, 0.077, 0.19), 0.0012, iron), seg(V(0.17, 0.077, 0.19), V(0.33, 0.077, 0.19), 0.0012, iron));
+    } else opera.add(seg(a.clone().setY(0.077), b.clone().setY(0.077), 0.0012, iron));
+    const len = a.distanceTo(b);
+    for (let i = 0; i <= Math.floor(len / 0.025); i++) {
+      const p = a.clone().lerp(b, (i * 0.025) / len);
+      if (e === 0 && p.x > -0.29 && p.x < 0.17) continue;
+      posts.push(p);
+    }
+  }
+  const postInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.001, 0.001, 0.015, 4), iron, posts.length);
+  const pm = new THREE.Object3D();
+  posts.forEach((p, i) => {
+    pm.position.set(p.x, 0.0695, p.z);
+    pm.updateMatrix();
+    postInst.setMatrixAt(i, pm.matrix);
+  });
+  opera.add(postInst);
+  for (const [x, z] of [[-0.31, 0.17], [0.31, 0.17], [0.31, -0.17], [-0.31, -0.17], [0.12, 0.17]]) {
+    const lp = lampPost(x, z, 0.04);
+    lp.position.y = 0.062;
+    lp.scale.setScalar(0.6);
+    opera.add(lp);
+  }
+  [[-0.2, 0.3, "up"], [0.05, 0.27, "cam"], [0.1, 0.16, ""], [-0.02, 0.15, ""], [0.25, 0.08, "up"], [-0.15, 0.22, ""]].forEach(([x, z, pose], i) => {
+    const f = figure(pose);
+    f.scale.setScalar(0.28);
+    const onStep = z > 0.19 ? 0.0075 + Math.max(0, Math.min(3, Math.round((0.31 - z) / 0.03))) * 0.015 + 0.0075 : 0.066;
+    f.position.set(x, onStep, z);
+    f.rotation.y = Math.PI + (i - 2) * 0.4;
+    opera.add(f);
+  });
   shade(opera);
   opera.position.set(-0.08, GY, 0.14);
   opera.rotation.y = -0.35;
