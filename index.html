@@ -44,11 +44,9 @@
       </defs>
       <g class="silk-drift-a">
         <path d="M-200 1050 C 300 900, 520 620, 820 480 S 1350 260, 1800 -80" stroke="url(#silk-a)" stroke-width="230" fill="none" filter="url(#silk-blur-lg)" />
-        <path d="M-200 1000 C 300 860, 540 600, 840 450 S 1360 230, 1800 -110" stroke="url(#silk-a)" stroke-width="5" fill="none" filter="url(#silk-blur-sm)" />
       </g>
       <g class="silk-drift-b">
         <path d="M480 980 C 260 760, 300 380, 640 250 S 1180 180, 1260 520 S 1040 980, 760 1000" stroke="url(#silk-b)" stroke-width="150" fill="none" filter="url(#silk-blur-lg)" />
-        <path d="M520 990 C 300 770, 340 400, 660 280 S 1160 210, 1230 520" stroke="url(#silk-b)" stroke-width="3" fill="none" filter="url(#silk-blur-sm)" />
       </g>
       <rect width="1600" height="1000" filter="url(#grain)" opacity="0.05" />
     </svg>
@@ -113,7 +111,7 @@
       <div class="stage">
         <p class="ghost" aria-hidden="true"></p>
         <canvas id="globe"></canvas>
-        <p class="scene-name" id="scene-name">Tap to shake</p>
+        <p class="scene-name" id="scene-name">눌러서 흔들기</p>
       </div>
       <nav class="scenes" aria-label="나라 선택">
         <div class="scene-grid">
@@ -154,9 +152,15 @@
           </svg>
         </button>
         <button type="button" data-scene="finland" aria-label="핀란드 · 산타클로스 마을" title="핀란드 · 산타클로스 마을">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e8f2ff" stroke-width="1.6" stroke-linecap="round">
-            <path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" />
-            <path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M3.6 13.6l3.4.9-.9 3.4M20.4 10.4l-3.4-.9.9-3.4" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="12" width="11" height="8.5" fill="#8a4f2a" />
+            <path d="M2 12.8 9 6l7 6.8Z" fill="#f4f8ff" />
+            <rect x="8" y="15" width="2.8" height="5.5" fill="#c8322a" />
+            <rect x="4.8" y="14.2" width="2.2" height="2.2" fill="#ffd27a" />
+            <rect x="11.6" y="14.2" width="2.2" height="2.2" fill="#ffd27a" />
+            <path d="M19 4.5 22 10h-1.6l2.1 4.5h-2l2 4.5h-9l2-4.5h-2l2.1-4.5H16Z" fill="#2f7a55" />
+            <rect x="18.4" y="19" width="1.2" height="1.8" fill="#6a3f22" />
+            <rect x="1.5" y="20.5" width="21" height="1.8" rx="0.9" fill="#e8f2ff" />
           </svg>
         </button>
         <button type="button" data-scene="china" aria-label="중국 · 자금성" title="중국 · 자금성">
@@ -241,15 +245,15 @@
         <p class="sheet-title"></p>
         <p class="meta-text"></p>
         <dl class="meta-list">
-          <dt>Landmark</dt><dd class="meta-landmark"></dd>
-          <dt>Best time</dt><dd class="meta-best"></dd>
-          <dt>Key symbol</dt><dd class="meta-symbol"></dd>
+          <dt>랜드마크</dt><dd class="meta-landmark"></dd>
+          <dt>추천 시기</dt><dd class="meta-best"></dd>
+          <dt>상징</dt><dd class="meta-symbol"></dd>
         </dl>
       </div>
     </aside>
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track"></div></div>
-    <p class="zen-hint" aria-hidden="true">tap anywhere to bring things back</p>
+    <p class="zen-hint" aria-hidden="true">아무 곳이나 누르면 돌아와요</p>
     <footer class="colophon">© 2026 SNOWBALL. ALL RIGHTS RESERVED.</footer>
 
     <script src="./index.mjs" type="module"></script>

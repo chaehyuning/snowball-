@@ -447,6 +447,7 @@ function terrain(topTex, side, h = 0.1) {
   bottom.rotation.x = Math.PI / 2;
   g.add(top, bottom);
   g.userData.top = top;
+  g.userData.isTerrain = true;
   return shade(g);
 }
 
@@ -4005,6 +4006,11 @@ function disposeTree(root) {
   });
 }
 
+const INNER = 0.92;
+const PITCH_MIN = 0;
+const PITCH_MAX = 0.6;
+const wrap = (a) => a - Math.round(a / TAU) * TAU;
+
 export function mount3D(host, id, { paused = () => false } = {}) {
   if (!BUILDERS[id]) return null;
   let E;
@@ -4034,10 +4040,26 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   const still = new THREE.Group();
   for (const o of spec.still || []) still.add(o);
   root.add(still);
-  for (const [key, obj] of spec.pieces) root.add(GROW[id]?.[key] ? grow(obj, GROW[id][key]) : obj);
+  const placed = spec.pieces.map(([key, obj]) => (GROW[id]?.[key] ? grow(obj, GROW[id][key]) : obj));
+  const content = new THREE.Group();
+  content.position.y = GY;
+  content.scale.setScalar(INNER);
+  const inner = new THREE.Group();
+  inner.position.y = -GY;
+  content.add(inner);
+  for (const obj of placed) {
+    root.add(obj);
+    const lands = [];
+    obj.traverse((o) => o.userData.isTerrain && lands.push(o));
+    root.updateMatrixWorld(true);
+    for (const t of lands) if (t !== obj) root.attach(t);
+    if (lands.includes(obj)) continue;
+    inner.add(obj);
+  }
+  root.add(content);
   glass.lip.visible = false;
   E.scene.add(lift);
-  let yaw = -0.4;
+  let yaw = 0;
   let vyaw = 0;
   let pitch = 0.1;
   let vpitch = 0;
@@ -4058,10 +4080,12 @@ export function mount3D(host, id, { paused = () => false } = {}) {
       vyaw *= k;
       vpitch *= k;
       yaw += vyaw * dt * 60;
-      pitch = Math.max(-0.45, Math.min(0.95, pitch + vpitch * dt * 60));
+      pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch + vpitch * dt * 60));
     }
     if (now - lastSpin > 2500) {
-      yaw += dt * 0.12;
+      yaw = wrap(yaw);
+      const sway = Math.sin(now / 4000) * 0.25;
+      yaw += (sway - yaw) * Math.min(1, dt * 0.6);
       pitch += (0.1 - pitch) * Math.min(1, dt * 0.8);
     }
     E.aim(pitch);
@@ -4085,7 +4109,7 @@ export function mount3D(host, id, { paused = () => false } = {}) {
       const b = dy * 0.008;
       yaw += a;
       vyaw = a;
-      pitch = Math.max(-0.45, Math.min(0.95, pitch + b));
+      pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch + b));
       vpitch = b;
       lastSpin = performance.now();
     },

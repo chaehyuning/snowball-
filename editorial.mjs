@@ -261,6 +261,7 @@ export function setupMetaToggle() {
     button.setAttribute("aria-expanded", String(open));
     button.querySelector(".meta-toggle-label").textContent = open ? "접기" : "자세히 보기";
     const sheet = open && narrow();
+    more.inert = !open;
     document.body.classList.toggle("sheet-open", sheet);
     backdrop.hidden = !sheet;
   };
