@@ -725,7 +725,7 @@ function particles(kinds) {
   const dm = new THREE.Object3D();
   const col = new THREE.Color();
   for (const k0 of kinds) {
-    const k = { ...k0, size: k0.size * (k0.type === "bubble" ? 1.4 : 1.7) };
+    const k = { ...k0, size: k0.size * (k0.type === "bubble" ? 1.4 : 1.7), count: Math.round(k0.count * (k0.type === "bubble" ? 1.3 : 1.8)) };
     const list = [];
     for (let i = 0; i < k.count; i++) {
       const a = rnd() * TAU;
@@ -762,9 +762,10 @@ function particles(kinds) {
       for (const q of s.list) {
         const f = power * (0.6 + rnd() * 0.8);
         const low = Math.max(0.3, 1 - (q.p.y - GY) / 1.2);
-        q.v.x += (rnd() - 0.5) * 1.8 * f;
-        q.v.z += (rnd() - 0.5) * 1.8 * f;
-        q.v.y += (s.k.rise ? 0.2 : (0.5 + rnd() * 1.6) * low) * f;
+        q.v.x += (rnd() - 0.5) * 2.4 * f;
+        q.v.z += (rnd() - 0.5) * 2.4 * f;
+        q.v.y += (s.k.rise ? 0.25 : (0.45 + rnd() * 1.6) * low) * f;
+        q.spin = 1 + rnd() * 3;
       }
   };
   const step = (dt, t) => {
@@ -774,16 +775,18 @@ function particles(kinds) {
         else q.v.y -= (k.fall ?? 0.12) * dt;
         const ft = t * 0.6 + q.ph;
         const air = q.p.y > GY + 0.03 ? 1 : 0;
-        q.v.x += Math.sin(ft * 2.2) * 0.09 * air * dt;
-        q.v.z += Math.cos(ft * 1.7 + q.ph) * 0.09 * air * dt;
-        q.v.multiplyScalar(1 - 0.85 * dt);
+        const gust = 0.2 + Math.min(1, q.v.lengthSq() * 4) * 0.25;
+        q.v.x += (Math.sin(ft * 2.2) * 0.6 + Math.sin(q.p.y * 6 + t * 1.3 + q.ph) * 0.4) * gust * air * dt;
+        q.v.z += (Math.cos(ft * 1.7 + q.ph) * 0.6 + Math.cos(q.p.x * 6 - t * 1.1) * 0.4) * gust * air * dt;
+        q.v.y += Math.sin(t * 1.9 + q.ph * 3) * 0.05 * air * dt;
+        q.v.multiplyScalar(1 - 0.62 * dt);
         q.p.addScaledVector(q.v, dt);
         const floor = GY + 0.012 + (k.hover || 0);
         if (q.p.y < floor) {
           q.p.y = floor;
-          q.v.y = Math.abs(q.v.y) * 0.1;
-          q.v.x *= 0.5;
-          q.v.z *= 0.5;
+          q.v.y = Math.abs(q.v.y) * 0.25;
+          q.v.x *= 0.6;
+          q.v.z *= 0.6;
         }
         const d = q.p.length();
         const lim = 0.88 - q.s;
@@ -808,8 +811,9 @@ function particles(kinds) {
       } else {
         list.forEach((q, i) => {
           if (k.type !== "bubble") {
-            q.rot.x += (q.v.length() * q.spin * 4 + 0.4) * dt;
-            q.rot.z += q.v.length() * q.spin * 3 * dt;
+            q.rot.x += (q.v.length() * q.spin * 6 + 0.6) * dt;
+            q.rot.y += q.v.length() * q.spin * 2 * dt;
+            q.rot.z += q.v.length() * q.spin * 4 * dt;
           }
           dm.position.copy(q.p);
           if (k.type !== "bubble" && q.p.y < GY + 0.02) dm.rotation.set(-Math.PI / 2, 0, q.rot.z);
