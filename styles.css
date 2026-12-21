@@ -3435,3 +3435,58 @@ body.tracking-open > *:not(.tracking-view) {
     display: inline;
   }
 }
+
+.explode-view {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d1d24, #0b0b0e 75%);
+  color: var(--ink);
+}
+
+body.explode-open > *:not(.explode-view) {
+  visibility: hidden;
+}
+
+.explode-title {
+  font-size: 17px;
+  font-weight: 800;
+  word-break: keep-all;
+  text-align: center;
+}
+
+.explode-canvas {
+  width: min(100%, calc((100vh - 150px) * 520 / 720), 620px);
+  aspect-ratio: 520 / 720;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.explode-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.explode-actions button {
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.explode-actions .explode-toggle-btn {
+  border-color: transparent;
+  background: #c9a24e;
+  color: #1b1408;
+  font-weight: 700;
+}

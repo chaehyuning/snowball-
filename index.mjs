@@ -16,6 +16,7 @@ import * as sfx from "./sound.mjs";
 import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
 import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
+import { openExploded } from "./explode.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
 
 const SCENES = [fuji, namsan, quebec, sydney, santa, forbidden, egypt, paris, istanbul, barcelona, uyuni, hongkong];
@@ -641,7 +642,20 @@ document.querySelector(".globe-open").addEventListener("click", () => openPicker
   toggle.addEventListener("click", () => setOpen(menu.hidden));
   document.addEventListener("pointerdown", (e) => !menu.hidden && !e.target.closest(".tools") && setOpen(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && !menu.hidden && setOpen(false));
-  for (const sel of [".shipments-toggle", ".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
+  for (const sel of [".explode-btn", ".shipments-toggle", ".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
+  menu.querySelector(".explode-btn").addEventListener("click", () =>
+    openExploded({
+      layers,
+      globe,
+      base,
+      groundAt,
+      particles,
+      particleKind: scene.particles,
+      landmark: PLACES[scene.id]?.landmark || "",
+      particleName: PLACES[scene.id]?.particle || "",
+      plate: scene.base?.plate || "",
+    }),
+  );
 }
 
 // 처음 방문이면 튜토리얼 (지구본 선택창이 떠 있으면 닫힌 뒤에)
