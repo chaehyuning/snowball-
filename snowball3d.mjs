@@ -764,7 +764,7 @@ function particles(kinds) {
         k.count,
       );
     } else {
-      obj = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: shapeTex(k.shape), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.7, emissive: k.glow ? new THREE.Color(k.colors[0]) : 0x000000, emissiveIntensity: k.glow || 0 }), k.count);
+      obj = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shapeTex(k.shape), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }), k.count);
       for (let i = 0; i < k.count; i++) obj.setColorAt(i, col.set(pick(k.colors)));
     }
     obj.frustumCulled = false;
