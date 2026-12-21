@@ -3136,7 +3136,7 @@ function getEngine(host) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   const lite = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 3 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -3199,14 +3199,23 @@ function getEngine(host) {
   resize();
   let frames = 0;
   let cost = 0;
+  let prev = 0;
   const draw = () => {
     const t0 = performance.now();
     if (gtao?.enabled) composer.render();
     else renderer.render(scene, camera);
-    if (gtao && frames < 40) {
+    const gap = t0 - prev;
+    prev = t0;
+    if (frames < 40 && gap < 250) {
       frames++;
-      cost += performance.now() - t0;
-      if (frames === 40 && cost / 40 > 22) gtao.enabled = false;
+      cost += gap;
+      if (frames === 40 && cost / 40 > 26) {
+        if (gtao) gtao.enabled = false;
+        else if (renderer.getPixelRatio() > 2) {
+          renderer.setPixelRatio(2);
+          resize();
+        }
+      }
     }
     canvas.classList.add("on");
   };
@@ -3249,6 +3258,8 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   glass.lip.visible = false;
   E.scene.add(lift);
   let yaw = -0.4;
+  let vyaw = 0;
+  let lastSpin = -1e9;
   let bob = 0;
   let squash = 0;
   let raf = 0;
@@ -3260,7 +3271,11 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (paused()) return;
-    yaw += dt * 0.12;
+    if (now - lastSpin > 60) {
+      vyaw *= Math.pow(0.93, dt * 60);
+      yaw += vyaw * dt * 60;
+    }
+    if (now - lastSpin > 2500) yaw += dt * 0.12;
     root.rotation.y = yaw;
     sky.rotation.y = -yaw;
     lift.position.y = -1.52 - bob * (E.VIS_H / 600);
@@ -3272,6 +3287,12 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   raf = requestAnimationFrame(frame);
   return {
     stir: (power) => pt.stir(power),
+    spin: (dx) => {
+      const d = dx * 0.012;
+      yaw += d;
+      vyaw = d;
+      lastSpin = performance.now();
+    },
     pose: (offsetPx, sq) => {
       bob = offsetPx;
       squash = sq;

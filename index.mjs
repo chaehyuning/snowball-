@@ -784,7 +784,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// 위아래로 끌면 흔들기, 좌우로 밀면 나라 바꾸기
 // 캔버스 안에서도 유리구·받침이 아닌 투명한 빈 자리인지 (빈 자리를 톡 치면 멍때리기 모드)
 function onSnowball(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -802,17 +801,29 @@ canvas.addEventListener("pointerdown", (e) => {
   pressPoint = toGlobe(e.clientX, e.clientY);
   startX = e.clientX;
   startY = e.clientY;
+  spinX = e.clientX;
+  dragMode = "";
   canvas.setPointerCapture(e.pointerId);
   sfx.chargeStart();
 });
 
+let dragMode = "";
+let spinX = 0;
 canvas.addEventListener("pointermove", (e) => {
   if (!dragging) return;
-  // 손가락이 움직이면 누르기가 아니라 밀기·끌기로 봄
-  if (pressing && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+  const mx = e.clientX - startX;
+  const my = e.clientY - startY;
+  if (pressing && Math.hypot(mx, my) > 10) {
     pressing = false;
     sfx.chargeStop();
+    dragMode = view3d && Math.abs(mx) > Math.abs(my) ? "spin" : "shake";
   }
+  if (dragMode === "spin") {
+    view3d?.spin(e.clientX - spinX);
+    spinX = e.clientX;
+    return;
+  }
+  if (dragMode !== "shake") return;
   const scale = H / canvas.getBoundingClientRect().height;
   const next = clamp((e.clientY - startY) * scale, -MAX_OFFSET, MAX_OFFSET);
   // 방향이 바뀔 때마다(흔드는 한 박자마다) 사르르 소리
@@ -833,14 +844,11 @@ function release() {
   pressing = false;
   target = 0;
 }
-canvas.addEventListener("pointerup", (e) => {
-  const dx = e.clientX - startX;
-  const dy = e.clientY - startY;
+canvas.addEventListener("pointerup", () => {
   const held = Math.min(1, (performance.now() - pressStart) / SQUEEZE_MS);
   const wasPress = pressing;
   release();
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) stepScene(dx < 0 ? 1 : -1);
-  else if (wasPress) pop(0.45 + 0.55 * held); // 오래 눌렀다 뗄수록 세게 터짐
+  if (wasPress) pop(0.45 + 0.55 * held);
   else sfx.chargeStop();
 });
 canvas.addEventListener("pointercancel", () => {
