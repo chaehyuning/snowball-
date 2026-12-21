@@ -468,6 +468,8 @@ const PLATES = {
   red: { stops: ["#d8434a", "#b3262e", "#b3262e", "#8a1a22"], line: "rgba(255,225,220,0.6)", ink: "#fff6f2", glow: "rgba(60,0,0,0.45)", edge: 0x8a1a22, font: "sans" },
   teal: { stops: ["#a8e6e2", "#4fb3b0", "#72cbc6", "#2e8a88"], line: "rgba(10,60,60,0.5)", ink: "#0d3533", glow: "rgba(255,255,255,0.45)", edge: 0x3a9a96, font: "sans" },
   copper: { stops: ["#f6cdbb", "#c98a72", "#e6ae96", "#a3624c"], line: "rgba(90,40,20,0.5)", ink: "#4a1e10", glow: "rgba(255,255,255,0.5)", edge: 0xb87358, font: "serif" },
+  rose: { stops: ["#fbe0e0", "#d9a3a8", "#efc4c6", "#b98088"], line: "rgba(90,40,50,0.5)", ink: "#4a1e26", glow: "rgba(255,255,255,0.5)", edge: 0xc08890, font: "serif" },
+  purple: { stops: ["#e0d2ff", "#8f6ad8", "#b49cf0", "#6a4ab8"], line: "rgba(30,10,70,0.5)", ink: "#1e0f44", glow: "rgba(255,255,255,0.45)", edge: 0x7a5ac8, font: "sans" },
   green: { stops: ["#c4e4cd", "#5f9e78", "#8cc39d", "#3f7a58"], line: "rgba(20,60,35,0.5)", ink: "#0f3520", glow: "rgba(255,255,255,0.45)", edge: 0x4f8a64, font: "serif" },
 };
 
@@ -2502,7 +2504,7 @@ function buildIstanbul() {
       ["court", court],
     ],
     particles: [
-      { type: "leaf", shape: "butterfly", count: 60, size: 0.07, fall: 0.05, colors: ["#5fe6e0", "#8ff2ea", "#3cc8d8", "#b8fff6"], glow: 0.6 },
+      { type: "leaf", shape: "butterfly", count: 60, size: 0.042, fall: 0.05, colors: ["#5fe6e0", "#8ff2ea", "#3cc8d8", "#b8fff6"], glow: 0.6 },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#bff8f2", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
     plate: { text: "Sultanahmet Camii", style: "teal", trim: 0x3aa6a0, ring: 0x2e7f7c, body: 0x170f0c },
@@ -2707,7 +2709,7 @@ function buildParis() {
       ["ground", ground],
     ],
     particles: [
-      { type: "leaf", shape: "petal", count: 120, size: 0.06, fall: 0.1, colors: ["#c8102e", "#e0334a", "#a50d26", "#f06a7a", "#ff8fa0"] },
+      { type: "leaf", shape: "petal", count: 120, size: 0.038, fall: 0.1, colors: ["#c8102e", "#e0334a", "#a50d26", "#f06a7a", "#ff8fa0"] },
       { type: "points", count: 50, size: 0.07, star: true, additive: true, colors: ["#ffe2b0", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
     plate: { text: "Tour Eiffel", style: "copper", trim: 0xc07a5a, ring: 0x8a5a44, body: 0x170f0c },
@@ -2837,37 +2839,73 @@ function buildGiza() {
   shade(pyr);
   pyr.position.y = GY;
   const sph = new THREE.Group();
-  const sm = std(0xc4975c, { roughness: 0.9 });
-  const body = new THREE.CapsuleGeometry(0.045, 0.16, 6, 14);
-  body.rotateX(Math.PI / 2);
-  const bm = mesh(body, sm, 0, 0.05, -0.03);
-  bm.scale.set(1, 0.85, 1);
-  sph.add(bm);
-  const haunch = mesh(new THREE.SphereGeometry(0.05, 16, 12), sm, 0, 0.045, -0.12);
-  haunch.scale.set(1.05, 0.9, 1);
-  sph.add(haunch);
-  for (const sx of [-1, 1]) sph.add(mesh(new THREE.BoxGeometry(0.022, 0.018, 0.11), sm, sx * 0.03, 0.009, 0.1));
-  sph.add(mesh(new THREE.BoxGeometry(0.07, 0.06, 0.05), sm, 0, 0.07, 0.07));
-  sph.add(mesh(new THREE.BoxGeometry(0.04, 0.05, 0.045), sm, 0, 0.12, 0.08));
-  const nemes = ctex(128, 128, (c, w, h) => {
-    c.fillStyle = "#d8b47a";
+  const sphTex = ctex(256, 256, (c, w, h) => {
+    c.fillStyle = "#cfa266";
+    c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 14) {
+      c.fillStyle = `rgba(${rnd() < 0.5 ? "120,80,40" : "255,235,190"},${0.1 + rnd() * 0.12})`;
+      c.fillRect(0, y, w, 5 + rnd() * 6);
+    }
+    noise(c, w, h, 1500, ["rgba(90,60,30,0.18)", "rgba(255,240,200,0.15)"], 3);
+  }, { repeat: true });
+  const sm = std(0xffffff, { map: sphTex, roughness: 0.92 });
+  const blob = (r, sx, sy, sz, x, y, z) => {
+    const m = mesh(new THREE.SphereGeometry(r, 28, 20), sm, x, y, z);
+    m.scale.set(sx, sy, sz);
+    return m;
+  };
+  sph.add(mesh(new THREE.BoxGeometry(0.17, 0.018, 0.37), std(0xb98d55, { roughness: 0.95 }), 0, 0.009, 0.01));
+  sph.add(blob(0.05, 1.05, 0.95, 2.6, 0, 0.068, -0.03));
+  for (const sx of [-1, 1]) {
+    sph.add(blob(0.042, 0.85, 1, 1.25, sx * 0.032, 0.058, -0.115));
+    sph.add(blob(0.016, 1, 0.8, 3, sx * 0.062, 0.03, -0.085));
+    const leg = new THREE.CapsuleGeometry(0.017, 0.1, 6, 12);
+    leg.rotateX(Math.PI / 2);
+    sph.add(mesh(leg, sm, sx * 0.032, 0.036, 0.15));
+    sph.add(blob(0.02, 1.1, 0.75, 1.3, sx * 0.032, 0.03, 0.215));
+  }
+  sph.add(blob(0.048, 1.1, 1.25, 0.95, 0, 0.085, 0.075));
+  sph.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.05, 20), sm, 0, 0.125, 0.085));
+  sph.add(blob(0.027, 1, 1.2, 1, 0, 0.17, 0.098));
+  const stripes = ctex(128, 128, (c, w, h) => {
+    c.fillStyle = "#dcb677";
     c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 12) {
-      c.fillStyle = "#b08a54";
+      c.fillStyle = "#9c7444";
       c.fillRect(0, y, w, 5);
     }
-  });
-  const nm = std(0xffffff, { map: nemes, roughness: 0.9 });
-  const hood = mesh(new THREE.CylinderGeometry(0.028, 0.045, 0.07, 4, 1), nm, 0, 0.115, 0.07);
-  hood.rotation.y = Math.PI / 4;
-  hood.scale.set(1, 1, 0.75);
-  sph.add(hood);
-  sph.add(mesh(new THREE.BoxGeometry(0.03, 0.035, 0.012), std(0xc79d63), 0, 0.12, 0.105));
-  sph.add(mesh(new THREE.BoxGeometry(0.024, 0.004, 0.004), std(0x6a4a2a), 0, 0.128, 0.112), mesh(new THREE.BoxGeometry(0.012, 0.003, 0.004), std(0x6a4a2a), 0, 0.112, 0.112));
+  }, { repeat: true });
+  stripes.repeat.set(10, 10);
+  const nm = std(0xffffff, { map: stripes, roughness: 0.85 });
+  const ns = new THREE.Shape();
+  ns.moveTo(-0.03, 0.205);
+  ns.lineTo(0.03, 0.205);
+  ns.lineTo(0.05, 0.16);
+  ns.lineTo(0.056, 0.115);
+  ns.lineTo(-0.056, 0.115);
+  ns.lineTo(-0.05, 0.16);
+  ns.closePath();
+  const hole = new THREE.Path();
+  hole.moveTo(-0.021, 0.193);
+  hole.lineTo(0.021, 0.193);
+  hole.lineTo(0.022, 0.135);
+  hole.lineTo(-0.022, 0.135);
+  hole.closePath();
+  ns.holes.push(hole);
+  const nemes = new THREE.ExtrudeGeometry(ns, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2, curveSegments: 4 });
+  sph.add(mesh(nemes, nm, 0, 0, 0.064));
+  for (const sx of [-1, 1]) {
+    sph.add(mesh(new THREE.BoxGeometry(0.02, 0.06, 0.012), nm, sx * 0.036, 0.122, 0.118));
+    sph.add(mesh(new THREE.BoxGeometry(0.009, 0.003, 0.004), std(0x4a3018), sx * 0.01, 0.178, 0.124));
+  }
+  sph.add(mesh(new THREE.BoxGeometry(0.008, 0.016, 0.012), sm, 0, 0.167, 0.125));
+  sph.add(mesh(new THREE.BoxGeometry(0.014, 0.002, 0.004), std(0x5a3a1e), 0, 0.152, 0.123));
+  sph.add(mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.014, 8), std(0xc79d63), 0, 0.2, 0.12));
+  sph.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.04, 0.03, -0.175), V(0.062, 0.02, -0.11), V(0.066, 0.014, -0.04)]), 16, 0.006, 6), sm));
   shade(sph);
   sph.position.set(0.26, GY, 0.24);
   sph.rotation.y = -0.5;
-  sph.scale.setScalar(2);
+  sph.scale.setScalar(1.7);
   const ground = new THREE.Group();
   ground.add(
     terrain(
@@ -2988,104 +3026,154 @@ function buildBarcelona() {
   seed = 47;
   const sky = skyPanel(
     skyTex((c, w, h) => {
-      const st = c.createLinearGradient(0, 0, 0, h);
-      st.addColorStop(0, "#6f6250");
-      st.addColorStop(1, "#a8977a");
-      c.fillStyle = st;
+      c.fillStyle = "#efe5d2";
       c.fillRect(0, 0, w, h);
-      noise(c, w, h, 3000, ["rgba(40,30,20,0.18)", "rgba(255,240,210,0.08)"], 4);
-      const warm = ["#ff5a2e", "#ff9a2a", "#ffd23a", "#ff6a8a", "#e8322a"];
-      const cool = ["#2f7cff", "#38c6ff", "#2fd07a", "#7a5cff", "#1e4fd0"];
-      const lancet = (x, y, ww, hh, pal) => {
-        const path = () => {
-          c.beginPath();
-          c.moveTo(x, y + hh);
-          c.lineTo(x, y + ww * 0.6);
-          c.quadraticCurveTo(x, y, x + ww / 2, y - ww * 0.35);
-          c.quadraticCurveTo(x + ww, y, x + ww, y + ww * 0.6);
-          c.lineTo(x + ww, y + hh);
-          c.closePath();
-        };
+      c.strokeStyle = "rgba(150,130,100,0.2)";
+      c.lineWidth = 2;
+      for (let y = 20; y < h; y += 34) {
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(w, y);
+        c.stroke();
+      }
+      noise(c, w, h, 2500, ["rgba(120,100,70,0.08)", "rgba(255,255,255,0.18)"], 4);
+      const bays = 8;
+      const bw = w / bays;
+      const hues = [0, 24, 46, 100, 160, 200, 222, 268];
+      const arch = (x, top, ww, bot) => {
+        c.beginPath();
+        c.moveTo(x, bot);
+        c.lineTo(x, top + ww * 0.5);
+        c.quadraticCurveTo(x, top, x + ww / 2, top - ww * 0.45);
+        c.quadraticCurveTo(x + ww, top, x + ww, top + ww * 0.5);
+        c.lineTo(x + ww, bot);
+        c.closePath();
+      };
+      const rose = (cx, cy, r, hue0, span) => {
+        c.fillStyle = "#e3d6bf";
+        c.beginPath();
+        c.arc(cx, cy, r + 12, 0, TAU);
+        c.fill();
+        for (let ring = 0; ring < 3; ring++) {
+          const rr = r * (1 - ring * 0.3);
+          for (let k = 0; k < 16; k++) {
+            c.fillStyle = `hsl(${hue0 + (k / 16) * span + ring * 20},88%,${55 + ring * 6}%)`;
+            c.beginPath();
+            c.moveTo(cx, cy);
+            c.arc(cx, cy, rr, (k / 16) * TAU, ((k + 1) / 16) * TAU);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = "#3a3026";
+            c.lineWidth = 2;
+            c.stroke();
+          }
+        }
+        c.fillStyle = "#fff3c4";
+        c.beginPath();
+        c.arc(cx, cy, r * 0.14, 0, TAU);
+        c.fill();
+        c.strokeStyle = "#d8cbb2";
+        c.lineWidth = 8;
+        c.beginPath();
+        c.arc(cx, cy, r + 4, 0, TAU);
+        c.stroke();
+      };
+      for (let i = 0; i < bays; i++) {
+        const x0 = i * bw;
+        const cx = x0 + bw / 2;
+        const hue = hues[i];
+        const pil = c.createLinearGradient(x0 - 14, 0, x0 + 14, 0);
+        pil.addColorStop(0, "rgba(150,130,100,0.3)");
+        pil.addColorStop(0.5, "rgba(255,255,255,0.6)");
+        pil.addColorStop(1, "rgba(150,130,100,0.25)");
+        c.fillStyle = pil;
+        c.fillRect(x0 - 14, h * 0.18, 28, h);
+        const ww = bw * 0.6;
+        const x = cx - ww / 2;
+        const top = h * 0.44;
+        const bot = h * 0.8;
         c.save();
-        path();
+        arch(x, top, ww, bot);
         c.clip();
-        const top = y - ww * 0.35;
-        const cell = ww / 4;
-        for (let yy = top; yy < y + hh; yy += cell)
+        const cell = 13;
+        for (let yy = top - ww * 0.5; yy < bot; yy += cell)
           for (let xx = x; xx < x + ww; xx += cell) {
-            const k = (yy - top) / (hh + ww * 0.35);
-            c.fillStyle = pal[Math.floor((k * 3 + rnd() * 2) % pal.length)];
+            const k = (yy - top) / (bot - top);
+            c.fillStyle = `hsl(${hue + (rnd() - 0.5) * 34},${80 + rnd() * 15}%,${62 - k * 18 + (rnd() - 0.5) * 12}%)`;
             c.fillRect(xx, yy, cell, cell);
           }
-        const sh = c.createLinearGradient(x, 0, x + ww, 0);
-        sh.addColorStop(0, "rgba(255,255,255,0)");
-        sh.addColorStop(0.5, "rgba(255,255,230,0.28)");
-        sh.addColorStop(1, "rgba(255,255,255,0)");
-        c.fillStyle = sh;
-        c.fillRect(x, top, ww, hh + ww);
-        c.strokeStyle = "#1e1812";
-        c.lineWidth = 3;
-        for (let yy = top; yy < y + hh; yy += cell) {
+        c.strokeStyle = "rgba(40,30,20,0.8)";
+        c.lineWidth = 2;
+        for (let yy = top - ww * 0.5; yy < bot; yy += cell) {
           c.beginPath();
           c.moveTo(x, yy);
           c.lineTo(x + ww, yy);
           c.stroke();
         }
-        for (let xx = x + cell; xx < x + ww; xx += cell) {
+        for (let xx = x; xx < x + ww; xx += cell) {
           c.beginPath();
-          c.moveTo(xx, top);
-          c.lineTo(xx, y + hh);
+          c.moveTo(xx, top - ww * 0.5);
+          c.lineTo(xx, bot);
           c.stroke();
         }
+        const sh = c.createLinearGradient(x, 0, x + ww, 0);
+        sh.addColorStop(0, "rgba(255,255,255,0)");
+        sh.addColorStop(0.45, "rgba(255,255,240,0.3)");
+        sh.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = sh;
+        c.fillRect(x, top - ww, ww, bot);
         c.restore();
-        path();
+        c.fillStyle = "#e6dac4";
+        c.fillRect(cx - 5, top + ww * 0.32, 10, bot - top);
+        c.strokeStyle = "#e6dac4";
         c.lineWidth = 7;
-        c.strokeStyle = "#cdbb98";
+        c.beginPath();
+        c.arc(cx, top + ww * 0.08, ww * 0.2, 0, TAU);
         c.stroke();
-      };
-      for (let i = 0; i < 9; i++) {
-        const x = 60 + i * 222;
-        const pal = x < w / 2 ? warm : cool;
-        lancet(x, h * 0.34, 72, h * 0.56, pal);
-        lancet(x + 96, h * 0.42, 44, h * 0.48, pal);
-        lancet(x + 152, h * 0.42, 44, h * 0.48, pal);
+        for (const dx of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(cx, top + ww * 0.32);
+          c.quadraticCurveTo(cx + dx * ww * 0.25, top + ww * 0.05, cx + dx * ww * 0.5, top + ww * 0.45);
+          c.stroke();
+        }
+        arch(x, top, ww, bot);
+        c.lineWidth = 14;
+        c.strokeStyle = "#d8cbb2";
+        c.stroke();
+        c.lineWidth = 3;
+        c.strokeStyle = "rgba(120,100,70,0.4)";
+        c.stroke();
+        if (i % 2 === 0) rose(cx + bw / 2, h * 0.3, bw * 0.24, i === 4 || i === 6 ? 190 : hue, i === 4 || i === 6 ? 60 : 300);
       }
-      for (const [cx, pal] of [
-        [w * 0.25, warm],
-        [w * 0.75, cool],
-      ]) {
-        const cy = h * 0.2;
-        c.fillStyle = "#cdbb98";
+      const by = h * 0.82;
+      c.fillStyle = "#dccfb7";
+      c.fillRect(0, by, w, h - by);
+      c.fillStyle = "#efe4cf";
+      c.fillRect(0, by, w, 14);
+      c.fillStyle = "rgba(90,70,40,0.25)";
+      c.fillRect(0, by + 14, w, 4);
+      for (let x = 6; x < w; x += 22) {
+        const g = c.createLinearGradient(x, 0, x + 12, 0);
+        g.addColorStop(0, "#c9bba0");
+        g.addColorStop(0.5, "#f3ead8");
+        g.addColorStop(1, "#bfb095");
+        c.fillStyle = g;
         c.beginPath();
-        c.arc(cx, cy, 98, 0, TAU);
-        c.fill();
-        for (let r = 88; r > 10; r -= 16)
-          for (let k = 0; k < 16; k++) {
-            c.fillStyle = pal[(k + r) % pal.length];
-            c.beginPath();
-            c.moveTo(cx, cy);
-            c.arc(cx, cy, r, (k / 16) * TAU, ((k + 1) / 16) * TAU);
-            c.closePath();
-            c.fill();
-            c.strokeStyle = "#1e1812";
-            c.lineWidth = 2.5;
-            c.stroke();
-          }
-        c.fillStyle = "#ffe9a0";
-        c.beginPath();
-        c.arc(cx, cy, 12, 0, TAU);
+        c.ellipse(x + 6, by + 44, 6, 24, 0, 0, TAU);
         c.fill();
       }
+      c.fillStyle = "#e9dec8";
+      c.fillRect(0, by + 66, w, 10);
     }),
-    0x8a7a62,
+    0xd9ccb4,
   );
   const ground = new THREE.Group();
   ground.add(
     terrain(
       ctex(1024, 1024, (c, w, h) => {
-        c.fillStyle = "#cdb995";
+        c.fillStyle = "#e2d4b8";
         c.fillRect(0, 0, w, h);
-        c.strokeStyle = "rgba(100,80,50,0.35)";
+        c.strokeStyle = "rgba(120,95,60,0.35)";
         c.lineWidth = 2;
         for (let r = 60; r < w; r += 60) {
           c.beginPath();
@@ -3108,6 +3196,20 @@ function buildBarcelona() {
           c.fill();
         }
         c.restore();
+        const conf = ["#e23a2a", "#f08a24", "#f6c230", "#2a6ad8", "#3ab0d8", "#2fb06a", "#9a59d0"];
+        for (let i = 0; i < 80; i++) {
+          c.save();
+          c.translate(rnd() * w, rnd() * h);
+          c.rotate(rnd() * 3);
+          c.fillStyle = pick(conf);
+          c.beginPath();
+          c.moveTo(0, -10);
+          c.lineTo(7, 0);
+          c.lineTo(0, 10);
+          c.lineTo(-7, 0);
+          c.fill();
+          c.restore();
+        }
       }),
       ["#d8cbb2", "#9c8c70"],
     ),
@@ -3164,7 +3266,7 @@ function buildBarcelona() {
     const k = 1 + 0.07 * Math.cos(a * 12) * r;
     vp.setX(i, x * k);
     vp.setZ(i, z * k);
-    vp.setY(i, vp.getY(i) - Math.max(0, Math.cos(a * 12)) * r * r * 0.035);
+    vp.setY(i, vp.getY(i) - Math.max(0, Math.cos(a * 12)) * r * r * 0.075);
   }
   vg.computeVertexNormals();
   const vaultTex = ctex(1024, 1024, (c, w, h) => {
@@ -3227,7 +3329,479 @@ function buildBarcelona() {
   };
 }
 
-const BUILDERS = { turkey: buildIstanbul, france: buildParis, egypt: buildGiza, spain: buildBarcelona, finland: buildFinland, japan: buildFuji, korea: buildSeoul, canada: buildQuebec, china: buildBeijing, australia: buildSydney };
+function figure(pose) {
+  const g = new THREE.Group();
+  const m = std(0x2b2a36, { roughness: 0.7 });
+  for (const sx of [-1, 1]) g.add(seg(V(sx * 0.008, 0, 0), V(sx * 0.006, 0.046, 0), 0.0055, m));
+  g.add(mesh(new THREE.CapsuleGeometry(0.011, 0.03, 4, 10), m, 0, 0.066, 0));
+  g.add(mesh(new THREE.SphereGeometry(0.009, 12, 10), m, 0, 0.1, 0));
+  for (const sx of [-1, 1]) {
+    if (pose === "up") g.add(seg(V(sx * 0.012, 0.08, 0), V(sx * 0.026, 0.118, 0), 0.0042, m));
+    else if (pose === "cam" && sx > 0) {
+      g.add(seg(V(0.012, 0.08, 0), V(0.008, 0.094, 0.02), 0.0042, m));
+      g.add(mesh(new THREE.BoxGeometry(0.014, 0.01, 0.01), std(0x111114), 0.002, 0.098, 0.024));
+    } else g.add(seg(V(sx * 0.013, 0.08, 0), V(sx * 0.017, 0.048, 0.004), 0.0042, m));
+  }
+  if (pose === "cam") g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.003, 14), m, 0, 0.107, 0), mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.008, 12), m, 0, 0.111, 0));
+  return shade(g);
+}
+
+function car({ body, glass = 0x26323e, rack = false, taxi = false }) {
+  const g = new THREE.Group();
+  const bm = std(body, { roughness: 0.35, metalness: 0.25 });
+  const dark = std(0x1c1c20, { roughness: 0.8 });
+  g.add(mesh(new THREE.BoxGeometry(0.16, 0.038, 0.076), bm, 0, 0.036, 0));
+  g.add(mesh(new THREE.BoxGeometry(0.1, 0.036, 0.07), std(glass, { roughness: 0.08, metalness: 0.4 }), -0.012, 0.073, 0));
+  g.add(mesh(new THREE.BoxGeometry(0.108, 0.007, 0.074), bm, -0.012, 0.094, 0));
+  for (const x of [-0.058, 0.034]) for (const z of [-0.034, 0.034]) g.add(mesh(new THREE.BoxGeometry(0.006, 0.036, 0.006), bm, x, 0.073, z));
+  for (const x of [-0.052, 0.052])
+    for (const z of [-0.039, 0.039]) {
+      const w = mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.014, 18), dark, x, 0.019, z);
+      w.rotation.x = Math.PI / 2;
+      const hub = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.015, 12), metal(0xc8c8cc), x, 0.019, z);
+      hub.rotation.x = Math.PI / 2;
+      g.add(w, hub);
+    }
+  const lamp = new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff0c0, emissiveIntensity: 1.6 });
+  for (const z of [-0.025, 0.025]) g.add(mesh(new THREE.BoxGeometry(0.004, 0.01, 0.014), lamp, 0.081, 0.042, z), mesh(new THREE.BoxGeometry(0.004, 0.008, 0.012), new THREE.MeshStandardMaterial({ color: 0xff3030, emissive: 0xff2020, emissiveIntensity: 1.2 }), -0.081, 0.042, z));
+  g.add(mesh(new THREE.BoxGeometry(0.008, 0.012, 0.08), dark, 0.082, 0.022, 0), mesh(new THREE.BoxGeometry(0.008, 0.012, 0.08), dark, -0.082, 0.022, 0));
+  if (rack) {
+    g.add(mesh(new THREE.BoxGeometry(0.09, 0.004, 0.062), dark, -0.012, 0.101, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.05, 0.016, 0.04), std(0x5a6a7a), -0.02, 0.11, 0));
+    const sp = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 16), dark, -0.087, 0.045, 0);
+    sp.rotation.z = Math.PI / 2;
+    g.add(sp);
+  }
+  if (taxi) {
+    g.add(mesh(new THREE.BoxGeometry(0.026, 0.012, 0.016), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2b0, emissiveIntensity: 0.8 }), -0.012, 0.104, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.16, 0.006, 0.077), std(0x1c1c20), 0, 0.03, 0));
+  }
+  return shade(g);
+}
+
+function mirrored(objs, depth) {
+  const lo = new THREE.Plane(V(0, 1, 0), -(GY - depth));
+  const hi = new THREE.Plane(V(0, -1, 0), GY);
+  const g = new THREE.Group();
+  for (const o of objs) {
+    const c = o.clone(true);
+    c.traverse((m) => {
+      if (!m.isMesh) return;
+      m.castShadow = m.receiveShadow = false;
+      m.material = (Array.isArray(m.material) ? m.material : [m.material]).map((x) => {
+        const y = x.clone();
+        y.clippingPlanes = [lo, hi];
+        if (y.color) y.color.multiplyScalar(0.85);
+        return y;
+      });
+      if (m.material.length === 1) m.material = m.material[0];
+    });
+    g.add(c);
+  }
+  g.scale.y = -0.58;
+  g.position.y = GY * 1.58;
+  g.traverse((o) => (o.userData.noAO = true));
+  return g;
+}
+
+function buildUyuni() {
+  seed = 71;
+  const sky = skyPanel(
+    skyTex((c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "#8fbde6");
+      gr.addColorStop(0.42, "#bcb6e6");
+      gr.addColorStop(0.66, "#f0bccc");
+      gr.addColorStop(0.82, "#fbd2b0");
+      gr.addColorStop(1, "#ffe6c2");
+      c.fillStyle = gr;
+      c.fillRect(0, 0, w, h);
+      const mx = w * 0.5;
+      const my = h * 0.86;
+      const sun = c.createRadialGradient(mx, my, 10, mx, my, 360);
+      sun.addColorStop(0, "rgba(255,246,214,1)");
+      sun.addColorStop(0.25, "rgba(255,226,170,0.7)");
+      sun.addColorStop(1, "rgba(255,210,170,0)");
+      c.fillStyle = sun;
+      c.fillRect(mx - 380, my - 380, 760, 760);
+      clouds(c, w, h, 10, "rgba(255,236,240,0.85)", 0.3, 0.62, 1.1);
+      clouds(c, w, h, 6, "rgba(246,196,214,0.7)", 0.5, 0.7, 0.8);
+      hillsLine(c, w, h, "rgba(168,138,178,0.85)", 0.885, 26);
+      hillsLine(c, w, h, "rgba(140,112,160,0.9)", 0.91, 14);
+    }),
+    0xc8b4d8,
+  );
+  const crust = ctex(1024, 1024, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    const R = 34;
+    const hx = R * Math.sqrt(3);
+    for (let row = -1; row * R * 1.5 < h + R; row++)
+      for (let col = -1; col * hx < w + hx; col++) {
+        const x = col * hx + (row % 2 ? hx / 2 : 0);
+        const y = row * R * 1.5;
+        const d = Math.hypot(x - w / 2, y - h / 2) / (w / 2);
+        const a = Math.min(1, Math.max(0, (d - 0.66) / 0.26));
+        if (a <= 0) continue;
+        c.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const an = Math.PI / 6 + (k / 6) * TAU;
+          c.lineTo(x + Math.cos(an) * (R - 3), y + Math.sin(an) * (R - 3));
+        }
+        c.closePath();
+        c.fillStyle = `rgba(244,247,252,${a * (0.55 + rnd() * 0.3)})`;
+        c.fill();
+        c.strokeStyle = `rgba(255,255,255,${0.4 + a * 0.6})`;
+        c.lineWidth = 5;
+        c.stroke();
+      }
+    const film = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    film.addColorStop(0, "rgba(255,255,255,0.04)");
+    film.addColorStop(0.6, "rgba(255,255,255,0.08)");
+    film.addColorStop(1, "rgba(255,255,255,0.35)");
+    c.fillStyle = film;
+    c.fillRect(0, 0, w, h);
+  });
+  const ground = terrain(ctex(8, 8, (c) => ((c.fillStyle = "#fff"), c.fillRect(0, 0, 8, 8))), ["#f6f7fb", "#c9cfdc"]);
+  ground.userData.top.visible = false;
+  const salt = mesh(new THREE.CircleGeometry(DISC_R, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, map: crust, transparent: true, roughness: 0.06, metalness: 0, envMapIntensity: 0.45, depthWrite: false }), 0, GY + 0.001, 0);
+  salt.rotation.x = -Math.PI / 2;
+  salt.receiveShadow = true;
+  salt.renderOrder = -5;
+  salt.userData.noAO = true;
+  ground.add(salt);
+  const mirrorTex = ctex(1024, 1024, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#ffe2bc");
+    gr.addColorStop(0.18, "#f8c8c4");
+    gr.addColorStop(0.45, "#d6bfe6");
+    gr.addColorStop(0.75, "#b4cdf0");
+    gr.addColorStop(1, "#98c4ea");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, w, h);
+    const sun = c.createRadialGradient(w / 2, 0, 10, w / 2, 0, 330);
+    sun.addColorStop(0, "rgba(255,246,214,1)");
+    sun.addColorStop(1, "rgba(255,226,190,0)");
+    c.fillStyle = sun;
+    c.fillRect(0, 0, w, 340);
+    c.fillStyle = "rgba(160,128,172,0.75)";
+    c.beginPath();
+    c.moveTo(0, 0);
+    for (let x = 0; x <= w; x += 12) c.lineTo(x, 46 + Math.sin(x * 0.012) * 20 + Math.sin(x * 0.04 + 1) * 8);
+    c.lineTo(w, 0);
+    c.fill();
+    c.save();
+    c.filter = "blur(18px)";
+    c.fillStyle = "rgba(255,240,244,0.75)";
+    c.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const x = rnd() * w;
+      const y = 140 + rnd() * (h - 260);
+      c.moveTo(x + 110, y);
+      c.ellipse(x, y, 110, 30, 0, 0, TAU);
+    }
+    c.fill();
+    c.restore();
+  });
+  const mirror = mesh(new THREE.CircleGeometry(DISC_R - 0.004, 96), new THREE.MeshBasicMaterial({ map: mirrorTex }), 0, GY - 0.098, 0);
+  mirror.rotation.x = -Math.PI / 2;
+  mirror.userData.noAO = true;
+  const jeep = car({ body: 0xe6dcc4, rack: true });
+  jeep.scale.setScalar(1.6);
+  jeep.position.set(-0.32, GY, 0.04);
+  jeep.rotation.y = 0.5;
+  const people = new THREE.Group();
+  for (const [x, z, pose, ry] of [
+    [0.0, 0.18, "", 0.2],
+    [0.11, 0.13, "up", 0],
+    [0.22, 0.19, "cam", -0.5],
+  ]) {
+    const f = figure(pose);
+    f.position.set(x, GY, z);
+    f.rotation.y = ry;
+    f.scale.setScalar(1.6);
+    people.add(f);
+  }
+  const flags = new THREE.Group();
+  const cols = [
+    ["#d52b1e", "#ffffff", "#2a7a3a"],
+    ["#f4c300", "#d21034", "#1a7a3a"],
+    ["#2a4aa6", "#ffffff", "#d52b1e"],
+    ["#e30a17", "#ffd200", "#0b6623"],
+    ["#1a3a8a", "#f6c200", "#c8102e"],
+  ];
+  cols.forEach((cc, i) => {
+    const x = 0.12 + i * 0.075;
+    const z = -0.42 + Math.sin(i * 1.3) * 0.05;
+    const mound = mesh(new THREE.ConeGeometry(0.034, 0.03, 20), std(0xf6f6f8, { roughness: 0.6 }), x, GY + 0.015, z);
+    flags.add(mound, mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.13, 6), metal(0xd8d8dc, 0.3), x, GY + 0.08, z));
+    const fg = new THREE.PlaneGeometry(0.05, 0.032, 10, 1);
+    const fp = fg.attributes.position;
+    for (let k = 0; k < fp.count; k++) fp.setZ(k, Math.sin((fp.getX(k) + 0.025) * 70) * 0.004);
+    fg.computeVertexNormals();
+    fg.translate(0.025, 0, 0);
+    const tex = ctex(96, 64, (c, w, h) => {
+      cc.forEach((col, k) => {
+        c.fillStyle = col;
+        c.fillRect(0, (k * h) / 3, w, h / 3 + 1);
+      });
+    });
+    const fl = mesh(fg, std(0xffffff, { map: tex, side: THREE.DoubleSide, roughness: 0.7 }), x + 0.003, GY + 0.128, z);
+    fl.rotation.y = -0.3;
+    flags.add(fl);
+  });
+  shade(flags);
+  const hexes = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const hb = mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.012, 6), std(0xf4f6fa, { roughness: 0.5 }), -0.45 + i * 0.07, GY + 0.006, 0.38 + (i % 2) * 0.05);
+    hexes.add(hb);
+  }
+  shade(hexes);
+  return {
+    sky,
+    still: [mirror],
+    pieces: [
+      ["landmark", people],
+      ["car", jeep],
+      ["flags", flags],
+      ["ground", ground],
+      ["salt", hexes],
+      ["mirror", mirrored([people, jeep, flags], 0.098)],
+    ],
+    particles: [
+      { type: "leaf", shape: "shard", count: 80, size: 0.032, fall: 0.08, colors: ["#ffffff", "#eef6ff", "#dbe9ff", "#f6eaff"], glow: 0.3 },
+      { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffffff", "#fff1e0", "#e6f0ff"], fall: 0.05, hover: 0.12 },
+    ],
+    plate: { text: "Salar de Uyuni", style: "rose", trim: 0xd8a2a6, ring: 0x8a5a5e, body: 0x1c1212 },
+  };
+}
+
+const NEON = ["#ff4fa8", "#4ff0ff", "#ffd23f", "#ff5a3c", "#b07cff", "#5cff9a"];
+const CJK = '"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+
+function neonTex(text, color, vertical) {
+  const n = [...text].length;
+  const W = vertical ? 128 : Math.max(256, n * 96 + 64);
+  const H = vertical ? n * 96 + 64 : 128;
+  return ctex(W, H, (c, w, h) => {
+    c.fillStyle = "#170c1c";
+    c.fillRect(0, 0, w, h);
+    c.shadowColor = color;
+    c.shadowBlur = 14;
+    c.strokeStyle = color;
+    c.lineWidth = 5;
+    c.strokeRect(10, 10, w - 20, h - 20);
+    c.fillStyle = "#fff6d0";
+    for (let x = 18; x < w - 12; x += 16) c.fillRect(x, 4, 4, 4), c.fillRect(x, h - 8, 4, 4);
+    for (let y = 18; y < h - 12; y += 16) c.fillRect(4, y, 4, 4), c.fillRect(w - 8, y, 4, 4);
+    c.fillStyle = color;
+    c.font = `900 80px ${CJK}`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    if (vertical) [...text].forEach((ch, i) => c.fillText(ch, w / 2, 32 + 48 + i * 96));
+    else c.fillText(text, w / 2, h / 2 + 4);
+    c.shadowBlur = 0;
+    c.fillStyle = "rgba(255,255,255,0.55)";
+    if (vertical) [...text].forEach((ch, i) => c.fillText(ch, w / 2, 32 + 48 + i * 96));
+    else c.fillText(text, w / 2, h / 2 + 4);
+  });
+}
+
+function neonSign(text, color, vertical, size) {
+  const tex = neonTex(text, color, vertical);
+  const ratio = tex.image.width / tex.image.height;
+  const hh = vertical ? size : size / ratio;
+  const ww = vertical ? size * ratio : size;
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  const a = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), mat);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), mat);
+  a.position.z = 0.003;
+  b.position.z = -0.003;
+  b.rotation.y = Math.PI;
+  g.add(a, b, mesh(new THREE.BoxGeometry(ww + 0.004, hh + 0.004, 0.005), std(0x1a1a20)));
+  g.userData.noAO = true;
+  return g;
+}
+
+function buildXimending() {
+  seed = 83;
+  const sky = skyPanel(
+    skyTex((c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "#160f33");
+      gr.addColorStop(0.45, "#33215e");
+      gr.addColorStop(0.75, "#8a3f86");
+      gr.addColorStop(1, "#f08aa8");
+      c.fillStyle = gr;
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 220; i++) {
+        c.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.7})`;
+        c.fillRect(rnd() * w, rnd() * h * 0.5, 2, 2);
+      }
+      const glow = c.createRadialGradient(w / 2, h, 20, w / 2, h, 500);
+      glow.addColorStop(0, "rgba(255,170,200,0.9)");
+      glow.addColorStop(1, "rgba(255,120,180,0)");
+      c.fillStyle = glow;
+      c.fillRect(0, h - 520, w, 520);
+      let x = 0;
+      while (x < w) {
+        const bw = 60 + rnd() * 90;
+        const top = h * (0.62 + rnd() * 0.2);
+        c.fillStyle = pick(["#241a3a", "#2c2246", "#1e1830", "#30264c"]);
+        c.fillRect(x, top, bw - 4, h - top);
+        for (let wy = top + 10; wy < h - 10; wy += 16)
+          for (let wx = x + 8; wx < x + bw - 12; wx += 14) {
+            c.fillStyle = rnd() < 0.55 ? pick(["#ffd98a", "#ffc070", "#ffe6b0"]) : "#3a3050";
+            c.fillRect(wx, wy, 7, 9);
+          }
+        if (rnd() < 0.6) {
+          const col = pick(NEON);
+          c.save();
+          c.shadowColor = col;
+          c.shadowBlur = 16;
+          c.strokeStyle = col;
+          c.lineWidth = 4;
+          c.strokeRect(x + bw * 0.3, top + 12, 18, 60 + rnd() * 50);
+          c.restore();
+        }
+        x += bw;
+      }
+      c.strokeStyle = "#2a1a1a";
+      c.lineWidth = 3;
+      for (const yy of [0.4]) {
+        const y0 = h * yy;
+        c.beginPath();
+        for (let px = 0; px <= w; px += 8) c.lineTo(px, y0 + Math.abs(Math.sin((px / w) * Math.PI * 6)) * 40);
+        c.stroke();
+        for (let px = 40; px < w; px += 85) {
+          const py = y0 + Math.abs(Math.sin((px / w) * Math.PI * 6)) * 40 + 16;
+          c.save();
+          c.shadowColor = "#ff5030";
+          c.shadowBlur = 18;
+          c.fillStyle = "#ff4a2a";
+          c.beginPath();
+          c.ellipse(px, py, 13, 17, 0, 0, TAU);
+          c.fill();
+          c.restore();
+          c.fillStyle = "#ffd060";
+          c.fillRect(px - 7, py - 19, 14, 4);
+          c.fillRect(px - 7, py + 15, 14, 4);
+        }
+      }
+    }),
+    0x3a2a5e,
+  );
+  const ground = terrain(
+    ctex(1024, 1024, (c, w, h) => {
+      c.fillStyle = "#8a8794";
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(60,58,70,0.5)";
+      c.lineWidth = 2;
+      for (let i = 0; i < w; i += 32) {
+        c.beginPath();
+        c.moveTo(i, 0);
+        c.lineTo(i, h);
+        c.moveTo(0, i);
+        c.lineTo(w, i);
+        c.stroke();
+      }
+      const rw = w * 0.24;
+      c.fillStyle = "#2a2a33";
+      c.fillRect(w / 2 - rw / 2, 0, rw, h);
+      c.fillStyle = "#c9c6d0";
+      c.fillRect(w / 2 - rw / 2 - 10, 0, 10, h);
+      c.fillRect(w / 2 + rw / 2, 0, 10, h);
+      c.save();
+      c.filter = "blur(10px)";
+      for (let i = 0; i < 26; i++) {
+        c.fillStyle = pick(NEON) + "66";
+        c.fillRect(w / 2 - rw / 2 + rnd() * rw, rnd() * h, 10 + rnd() * 14, 60 + rnd() * 90);
+      }
+      c.restore();
+      c.fillStyle = "#f4f2ea";
+      for (let y = 20; y < h; y += 70) c.fillRect(w / 2 - 4, y, 8, 38);
+      for (let k = 0; k < 7; k++) c.fillRect(w / 2 - rw / 2 + 12 + k * (rw / 7), h * 0.8, rw / 7 - 14, 50);
+      noise(c, w, h, 2500, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.12)"], 3);
+    }),
+    ["#3a3646", "#1c1a24"],
+  );
+  const town = new THREE.Group();
+  const signs = new THREE.Group();
+  const vText = ["西門町", "電影街", "牛肉麵", "當舖", "西門徒步區", "奶茶", "刺青", "唱片行", "小吃", "古著"];
+  const hText = ["西門町", "當舖", "牛肉麵", "珍珠奶茶", "KTV", "鞋店", "書店", "藥妝"];
+  let vi = 0;
+  let hi = 0;
+  for (const sx of [-1, 1])
+    for (let z = -0.62; z < 0.56; z += 0.19) {
+      const zc = z + 0.085;
+      const inner = 0.2;
+      const outer = Math.min(0.46, Math.sqrt(DISC_R * DISC_R - (Math.abs(zc) + 0.09) ** 2) - 0.03);
+      if (outer - inner < 0.08) continue;
+      const tall = 0.3 + rnd() * 0.22 + (zc < -0.2 ? 0.14 : 0) - (zc > 0.3 ? 0.08 : 0);
+      const base = pick(["#8a8fa8", "#b0a49a", "#7a8296", "#c2b8ae", "#9a8aa8", "#a8b0b8"]);
+      const tex = facadeTex({ base, mortar: "rgba(0,0,0,0.15)", win: "#2a3040", frame: "#4a4a58", cols: 3, rows: 3, lit: 0.7 });
+      const b = facadeBox(outer - inner, tall, 0.17, tex, 0.08, 0x3a3846);
+      b.position.set(sx * (inner + (outer - inner) / 2), b.position.y, zc);
+      town.add(b);
+      town.add(mesh(new THREE.BoxGeometry(0.004, 0.032, 0.15), new THREE.MeshBasicMaterial({ color: pick(["#ffe2a0", "#fff0d0", "#ffd0e0", "#d0f4ff"]), toneMapped: false }), sx * (inner - 0.002), 0.02, zc));
+      town.add(mesh(new THREE.BoxGeometry(0.03, 0.004, 0.16), std(pick([0xc83a3a, 0x2a6a9a, 0xe0a020, 0x3a8a5a])), sx * (inner - 0.015), 0.045, zc));
+      const vs = neonSign(vText[vi++ % vText.length], pick(NEON), true, 0.15 + rnd() * 0.08);
+      vs.position.set(sx * (inner - 0.035), Math.max(0.14, Math.min(tall - 0.08, 0.16 + rnd() * 0.1)), zc + (rnd() - 0.5) * 0.06);
+      signs.add(vs);
+      if (rnd() < 0.7) {
+        const hs = neonSign(hText[hi++ % hText.length], pick(NEON), false, 0.15);
+        hs.rotation.y = sx * -Math.PI / 2;
+        hs.position.set(sx * (inner - 0.004), Math.min(tall - 0.03, 0.08 + rnd() * 0.12), zc);
+        signs.add(hs);
+      }
+    }
+  const roof = neonSign("西門町", "#4ff0ff", false, 0.2);
+  roof.position.set(-0.32, 0.62, -0.42);
+  roof.rotation.y = 0.5;
+  signs.add(roof);
+  town.position.y = GY;
+  signs.position.y = GY;
+  shade(town);
+  const lanterns = new THREE.Group();
+  const lm = new THREE.MeshStandardMaterial({ color: 0xff3a22, emissive: 0xff3010, emissiveIntensity: 1.4, roughness: 0.4 });
+  const cm = std(0x2a1a1a);
+  for (const z of [-0.42, -0.12, 0.18]) {
+    const pts = Array.from({ length: 17 }, (_, i) => {
+      const t = i / 16;
+      return V(-0.2 + t * 0.4, 0.3 - Math.sin(t * Math.PI) * 0.045, z);
+    });
+    lanterns.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.0018, 4), cm));
+    for (let k = 1; k < 6; k++) {
+      const p = pts[Math.round((k / 6) * 16)];
+      const l = mesh(new THREE.SphereGeometry(0.013, 14, 10), lm, p.x, p.y - 0.018, p.z);
+      l.scale.y = 1.25;
+      lanterns.add(l, mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 10), metal(0xd8b040), p.x, p.y - 0.002, p.z));
+    }
+  }
+  lanterns.position.y = GY;
+  shade(lanterns, false);
+  const taxi = car({ body: 0xf4c21c, taxi: true });
+  taxi.scale.setScalar(1.15);
+  taxi.rotation.y = Math.PI / 2;
+  taxi.position.set(0.055, GY, 0.22);
+  return {
+    sky,
+    pieces: [
+      ["landmark", town],
+      ["signs", signs],
+      ["lanterns", lanterns],
+      ["taxi", taxi],
+      ["ground", ground],
+    ],
+    particles: [
+      { type: "points", count: 70, size: 0.09, additive: true, colors: ["#ff6ac1", "#6af0ff", "#ffd86a", "#b48cff", "#7cffb0"], fall: 0.04, hover: 0.1 },
+      { type: "points", count: 50, size: 0.06, star: true, additive: true, colors: ["#ffffff", "#ffd0f0"], fall: 0.05, hover: 0.12 },
+    ],
+    plate: { text: "Ximending", style: "purple", trim: 0x9a7ae0, ring: 0x5a4a8a, body: 0x141218 },
+  };
+}
+
+const BUILDERS = { bolivia: buildUyuni, taiwan: buildXimending, turkey: buildIstanbul, france: buildParis, egypt: buildGiza, spain: buildBarcelona, finland: buildFinland, japan: buildFuji, korea: buildSeoul, canada: buildQuebec, china: buildBeijing, australia: buildSydney };
 
 let engine = null;
 
@@ -3242,6 +3816,7 @@ function getEngine(host) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
+  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
   const scene = new THREE.Scene();
@@ -3341,6 +3916,8 @@ const GROW = {
   france: { landmark: 1.2 },
   egypt: { landmark: 1.35, sphinx: 1.1 },
   spain: {},
+  bolivia: {},
+  taiwan: {},
 };
 
 const _box = new THREE.Box3();
@@ -3450,6 +4027,9 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     skyMats.push(o.material);
   });
   root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style, spec.plate.body), basePlate());
+  const still = new THREE.Group();
+  for (const o of spec.still || []) still.add(o);
+  root.add(still);
   for (const [key, obj] of spec.pieces) root.add(GROW[id]?.[key] ? grow(obj, GROW[id][key]) : obj);
   glass.lip.visible = false;
   E.scene.add(lift);
@@ -3483,6 +4063,7 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     E.aim(pitch);
     root.rotation.y = yaw;
     sky.rotation.y = -yaw;
+    still.rotation.y = -yaw;
     const fade = Math.min(1, Math.max(0, (pitch - 0.3) / 0.3));
     sky.visible = fade < 1;
     for (const m of skyMats) m.opacity = 1 - fade;
