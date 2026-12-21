@@ -16,7 +16,6 @@ import * as sfx from "./sound.mjs";
 import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
 import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
-import { openExploded } from "./explode.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
 
 const SCENES = [fuji, namsan, quebec, sydney, santa, forbidden, egypt, paris, istanbul, barcelona, uyuni, hongkong];
@@ -642,19 +641,10 @@ document.querySelector(".globe-open").addEventListener("click", () => openPicker
   toggle.addEventListener("click", () => setOpen(menu.hidden));
   document.addEventListener("pointerdown", (e) => !menu.hidden && !e.target.closest(".tools") && setOpen(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && !menu.hidden && setOpen(false));
-  for (const sel of [".explode-btn", ".shipments-toggle", ".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
-  menu.querySelector(".explode-btn").addEventListener("click", () =>
-    openExploded({
-      layers,
-      globe,
-      base,
-      groundAt,
-      particles,
-      particleKind: scene.particles,
-      landmark: PLACES[scene.id]?.landmark || "",
-      particleName: PLACES[scene.id]?.particle || "",
-      plate: scene.base?.plate || "",
-    }),
+  for (const sel of [".view3d-btn", ".shipments-toggle", ".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
+  toggle.addEventListener("click", () => (menu.querySelector(".view3d-btn").hidden = !["japan", "korea"].includes(scene.id)));
+  menu.querySelector(".view3d-btn").addEventListener("click", () =>
+    import("./snowball3d.mjs").then((m) => m.open3D(scene.id, `${PLACES[scene.id]?.landmark || ""} 스노우볼 3D`)),
   );
 }
 

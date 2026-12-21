@@ -3436,45 +3436,63 @@ body.tracking-open > *:not(.tracking-view) {
   }
 }
 
-.explode-view {
+.s3d {
   position: fixed;
   inset: 0;
   z-index: 42;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d1d24, #0b0b0e 75%);
+  gap: 8px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 calc(16px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #22222b, #0b0b0e 75%);
   color: var(--ink);
 }
 
-body.explode-open > *:not(.explode-view) {
+body.s3d-open > *:not(.s3d) {
   visibility: hidden;
 }
 
-.explode-title {
+.s3d-title {
   font-size: 17px;
   font-weight: 800;
-  word-break: keep-all;
-  text-align: center;
 }
 
-.explode-canvas {
-  width: min(100%, calc((100vh - 150px) * 520 / 720), 620px);
-  aspect-ratio: 520 / 720;
-  max-width: 100%;
-  cursor: pointer;
+.s3d-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
 }
 
-.explode-actions {
+.s3d-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.s3d-gl {
+  touch-action: none;
+  cursor: grab;
+}
+
+.s3d-labels {
+  pointer-events: none;
+}
+
+.s3d-hint {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.s3d-actions {
   display: flex;
   gap: 8px;
 }
 
-.explode-actions button {
-  padding: 9px 18px;
+.s3d-actions button {
+  padding: 10px 20px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
@@ -3484,7 +3502,7 @@ body.explode-open > *:not(.explode-view) {
   cursor: pointer;
 }
 
-.explode-actions .explode-toggle-btn {
+.s3d-actions .s3d-explode {
   border-color: transparent;
   background: #c9a24e;
   color: #1b1408;
