@@ -1,32 +1,57 @@
+import { tr, EN } from "./i18n.mjs";
 // 처음 방문할 때만 나오는 단계별 튜토리얼과, ? 버튼으로 여는 도움말 창
 
 const DONE_KEY = "snowball-tutorial-done";
+
+const HELP = EN
+  ? [
+      ["Tap", "Particles rise and scatter."],
+      ["Press and hold", "The longer you hold, the harder they burst."],
+      ["Shake your phone", "Shake the phone itself and the particles swirl."],
+      ["Letter", "Put a letter in this snowball and send it as a link. The recipient opens the envelope first."],
+      ["Postcard", "Engrave the plate and save or share this scene as an image."],
+      ["Drag", "3D snowballs turn up, down and around. 2D snowballs wobble."],
+      ["Country icons", "Jump straight to a country. Tap the globe to spin and choose."],
+      ["Sound · Music", "Turn sound effects and music on or off separately."],
+      ["Keyboard", "← → change country, Space to burst."],
+    ]
+  : [
+      ["누르기", "입자가 솟아올라 흩날려요."],
+      ["꾸욱 눌렀다 떼기", "오래 누를수록 세게 튕겨 나가요."],
+      ["폰 흔들기", "휴대폰을 직접 흔들면 입자가 소용돌이쳐요."],
+      ["편지", "지금 스노우볼에 편지를 담아 링크로 보내요. 받는 사람은 봉투부터 열어요."],
+      ["엽서", "명판에 문구를 새겨 지금 장면을 이미지로 저장하거나 공유해요."],
+      ["끌기", "3D 스노우볼은 위아래·좌우로 돌아가고, 2D 스노우볼은 흔들려요."],
+      ["오른쪽 기호", "나라를 바로 골라요. 지구본을 누르면 돌려 가며 고르기."],
+      ["소리 · 음악", "효과음과 배경음악을 따로 켜고 꺼요."],
+      ["키보드", "← → 나라 바꾸기, Space 팡."],
+    ];
 
 // 각 단계: 비출 대상, 말풍선 문구, 사용자가 실제로 해 보면 넘어가는 이벤트
 const STEPS = [
   {
     target: "#globe",
-    title: "스노우볼을 눌러 보세요",
-    text: "한 번 누르면 입자가 흩날려요.",
+    title: tr("스노우볼을 눌러 보세요", "Tap the snowball"),
+    text: tr("한 번 누르면 입자가 흩날려요.", "One tap sends the particles flying."),
     waitFor: "snowball:pop",
   },
   {
     target: "#globe",
-    title: "이번엔 꾸욱 눌렀다 떼 보세요",
-    text: "오래 누를수록 세게 튕겨 나가요.",
+    title: tr("이번엔 꾸욱 눌렀다 떼 보세요", "Now press, hold and let go"),
+    text: tr("오래 누를수록 세게 튕겨 나가요.", "The longer you hold, the harder they burst."),
     waitFor: "snowball:pop",
     // 충분히 오래 눌러서 세게 터졌을 때만 다음 단계로
     accept: (e) => (e.detail?.power ?? 0) >= 0.85,
   },
   {
     target: ".scenes",
-    title: "여기서 나라를 골라요",
-    text: "지구본을 누르면 다른 나라로 가요. 스노우볼은 끌어서 이리저리 돌려 보세요.",
+    title: tr("여기서 나라를 골라요", "Pick a country here"),
+    text: tr("지구본을 누르면 다른 나라로 가요. 스노우볼은 끌어서 이리저리 돌려 보세요.", "Tap the globe to travel. Drag the snowball to turn it around."),
   },
   {
     target: ".tools-more-toggle",
-    title: "설명은 언제든 여기서",
-    text: "···를 누르면 소리, 엽서, 조작법이 있어요.",
+    title: tr("설명은 언제든 여기서", "Help is always here"),
+    text: tr("···를 누르면 소리, 엽서, 조작법이 있어요.", "Tap ··· for sound, postcards and controls."),
   },
 ];
 
@@ -60,8 +85,8 @@ function build() {
     <p class="tour-title"></p>
     <p class="tour-text"></p>
     <div class="tour-actions">
-      <button type="button" class="tour-skip">건너뛰기</button>
-      <button type="button" class="tour-next">다음</button>
+      <button type="button" class="tour-skip">${tr("건너뛰기", "Skip")}</button>
+      <button type="button" class="tour-next">${tr("다음", "Next")}</button>
     </div>
   `;
   document.body.append(spot, bubble);
@@ -95,7 +120,7 @@ function show() {
   ui.step.textContent = `${index + 1} / ${STEPS.length}`;
   ui.title.textContent = s.title;
   ui.text.textContent = s.text;
-  ui.next.textContent = index === STEPS.length - 1 ? "시작하기" : "다음";
+  ui.next.textContent = index === STEPS.length - 1 ? tr("시작하기", "Start") : tr("다음", "Next");
   if (s.waitFor) {
     // 직접 해 보면 잠깐 뒤 다음 단계로
     const handler = (e) => {
@@ -181,24 +206,16 @@ export function openHelp() {
     help.hidden = true;
     help.setAttribute("role", "dialog");
     help.setAttribute("aria-modal", "true");
-    help.setAttribute("aria-label", "조작법");
+    help.setAttribute("aria-label", tr("조작법", "How to play"));
     help.innerHTML = `
       <div class="help-card">
-        <p class="help-title">이렇게 즐겨요</p>
+        <p class="help-title">${tr("이렇게 즐겨요", "How to play")}</p>
         <dl class="help-list">
-          <dt>누르기</dt><dd>입자가 솟아올라 흩날려요.</dd>
-          <dt>꾸욱 눌렀다 떼기</dt><dd>오래 누를수록 세게 튕겨 나가요.</dd>
-          <dt>폰 흔들기</dt><dd>휴대폰을 직접 흔들면 입자가 소용돌이쳐요.</dd>
-          <dt>편지</dt><dd>지금 스노우볼에 편지를 담아 링크로 보내요. 받는 사람은 봉투부터 열어요.</dd>
-          <dt>엽서</dt><dd>명판에 문구를 새겨 지금 장면을 이미지로 저장하거나 공유해요.</dd>
-          <dt>끌기</dt><dd>3D 스노우볼은 위아래·좌우로 돌아가고, 2D 스노우볼은 흔들려요.</dd>
-          <dt>오른쪽 기호</dt><dd>나라를 바로 골라요. 지구본을 누르면 돌려 가며 고르기.</dd>
-          <dt>소리 · 음악</dt><dd>효과음과 배경음악을 따로 켜고 꺼요.</dd>
-          <dt>키보드</dt><dd>← → 나라 바꾸기, Space 팡.</dd>
+          ${HELP.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join("")}
         </dl>
         <div class="help-actions">
-          <button type="button" class="help-replay">튜토리얼 다시 보기</button>
-          <button type="button" class="help-close">닫기</button>
+          <button type="button" class="help-replay">${tr("튜토리얼 다시 보기", "Replay tutorial")}</button>
+          <button type="button" class="help-close">${tr("닫기", "Close")}</button>
         </div>
       </div>
     `;

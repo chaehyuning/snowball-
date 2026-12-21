@@ -1,3 +1,4 @@
+import { tr } from "./i18n.mjs";
 // 랜선 여행 기념품: 엽서 저장
 import { sceneInfo } from "./editorial.mjs";
 
@@ -109,25 +110,25 @@ function openPostcard() {
     postcard.hidden = true;
     postcard.setAttribute("role", "dialog");
     postcard.setAttribute("aria-modal", "true");
-    postcard.setAttribute("aria-label", "랜선 여행 엽서");
+    postcard.setAttribute("aria-label", tr("랜선 여행 엽서", "Snowball postcard"));
     postcard.innerHTML = `
       <div class="help-card postcard-card">
         <p class="postcard-kicker">POSTCARD</p>
-        <p class="help-title">랜선 여행 엽서</p>
-        <p class="postcard-sub">인스타 스토리 크기로 만들어요. 명판 문구와 서명을 적어 보세요.</p>
+        <p class="help-title">${tr("랜선 여행 엽서", "Snowball postcard")}</p>
+        <p class="postcard-sub">${tr("인스타 스토리 크기로 만들어요. 명판 문구와 서명을 적어 보세요.", "Made in story size. Add a plate line and your signature.")}</p>
         <label class="postcard-field">
-          <span>명판 문구</span>
-          <input name="plate" type="text" maxlength="20" placeholder="예: 지은의 첫 겨울" />
+          <span>${tr("명판 문구", "Plate text")}</span>
+          <input name="plate" type="text" maxlength="20" placeholder="${tr("예: 지은의 첫 겨울", "e.g. Our first winter")}" />
         </label>
         <label class="postcard-field">
-          <span>서명</span>
-          <input name="from" type="text" maxlength="16" placeholder="예: 채현" />
+          <span>${tr("서명", "Signature")}</span>
+          <input name="from" type="text" maxlength="16" placeholder="${tr("예: 채현", "e.g. Alex")}" />
         </label>
         <div class="postcard-preview"></div>
         <div class="help-actions">
-          <button type="button" class="help-replay postcard-make">미리 보기</button>
-          <button type="button" class="help-replay postcard-share">공유</button>
-          <button type="button" class="help-close postcard-save" disabled>저장</button>
+          <button type="button" class="help-replay postcard-make">${tr("미리 보기", "Preview")}</button>
+          <button type="button" class="help-replay postcard-share">${tr("공유", "Share")}</button>
+          <button type="button" class="help-close postcard-save" disabled>${tr("저장", "Save")}</button>
         </div>
       </div>`;
     document.body.append(postcard);
@@ -144,13 +145,13 @@ function openPostcard() {
       save.disabled = true;
       makeBtn.disabled = true;
       try {
-        preview.textContent = "엽서를 만드는 중…";
+        preview.textContent = tr("엽서를 만드는 중…", "Making your postcard…");
         lastBlob = await composePostcard(plate.value, from.value);
         const url = URL.createObjectURL(lastBlob);
         preview.innerHTML = "";
         const img = document.createElement("img");
         img.src = url;
-        img.alt = "만든 엽서 미리 보기";
+        img.alt = tr("만든 엽서 미리 보기", "Postcard preview");
         preview.append(img);
         save.disabled = false;
       } finally {
@@ -182,7 +183,7 @@ function openPostcard() {
       const file = new File([lastBlob], fileName(), { type: lastBlob.type });
       const tries = [];
       if (navigator.canShare?.({ files: [file] })) tries.push({ files: [file] });
-      if (navigator.share) tries.push({ text: "내 스노우볼 엽서", url: link });
+      if (navigator.share) tries.push({ text: tr("내 스노우볼 엽서", "My snowball postcard"), url: link });
       for (const data of tries) {
         try {
           await navigator.share(data);
@@ -193,10 +194,10 @@ function openPostcard() {
       }
       try {
         await navigator.clipboard.writeText(link);
-        share.textContent = "링크 복사됨";
-        setTimeout(() => (share.textContent = "공유"), 1600);
+        share.textContent = tr("링크 복사됨", "Link copied");
+        setTimeout(() => (share.textContent = tr("공유", "Share")), 1600);
       } catch {
-        window.prompt("이 주소를 복사하세요", link);
+        window.prompt(tr("이 주소를 복사하세요", "Copy this link"), link);
       }
     });
     const close = () => !busy && (postcard.hidden = true);

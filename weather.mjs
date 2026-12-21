@@ -1,3 +1,4 @@
+import { EN } from "./i18n.mjs";
 // 지금 그 도시의 날씨: Open-Meteo(무료, 키 없음)에서 12곳의 현재 날씨를 한 번에 받아
 // 유리구 안에 비·눈·안개·흐림·밤을 덧그리고, 아래 띠에 "비 · 14°"처럼 적음.
 // 못 받으면 아무것도 덧그리지 않음 (원래 그림 그대로)
@@ -39,7 +40,7 @@ function kindOf(code) {
   if (code === 3) return "cloud";
   return "clear";
 }
-const WORD = { clear: "맑음", cloud: "흐림", fog: "안개", rain: "비", snow: "눈", storm: "뇌우" };
+const WORD = EN ? { clear: "Clear", cloud: "Cloudy", fog: "Fog", rain: "Rain", snow: "Snow", storm: "Storm" } : { clear: "맑음", cloud: "흐림", fog: "안개", rain: "비", snow: "눈", storm: "뇌우" };
 
 function readCache() {
   try {
@@ -102,7 +103,7 @@ export const weatherFor = (id) => now[id] || null;
 export function weatherLabel(id) {
   const w = now[id];
   if (!w) return "";
-  return `${w.isDay ? "" : "밤 · "}${WORD[w.kind]} ${w.temp}°`;
+  return `${w.isDay ? "" : EN ? "Night · " : "밤 · "}${WORD[w.kind]} ${w.temp}°`;
 }
 
 // 비·눈 알갱이는 따로 기억하지 않고 시간과 번호로 자리를 정함 (매 프레임 계산만, 메모리 없음)
