@@ -677,8 +677,8 @@ function particles(kinds) {
       for (const q of s.list) {
         const f = power * (0.6 + rnd() * 0.8);
         const low = Math.max(0, 1 - (q.p.y - GY) / 1.2);
-        q.v.x += (rnd() - 0.5) * 1.2 * f - q.p.z * 1.2 * f;
-        q.v.z += (rnd() - 0.5) * 1.2 * f + q.p.x * 1.2 * f;
+        q.v.x += (rnd() - 0.5) * 0.5 * f - q.p.x * 0.3 * f;
+        q.v.z += (rnd() - 0.5) * 0.5 * f - q.p.z * 0.3 * f;
         q.v.y += (s.k.rise ? 0.2 : (0.4 + rnd() * 1.2) * low) * f;
       }
   };
@@ -688,9 +688,9 @@ function particles(kinds) {
         if (k.rise) q.v.y += k.rise * dt;
         else q.v.y -= (k.fall ?? 0.12) * dt;
         const ft = t * 0.6 + q.ph;
-        q.v.x += (Math.sin(q.p.y * 4 + ft) * 0.06 - q.p.z * 0.18) * dt;
-        q.v.z += (Math.cos(q.p.x * 4 + ft * 1.3) * 0.06 + q.p.x * 0.18) * dt;
-        q.v.y += Math.sin(q.p.x * 3 + q.p.z * 3 + ft) * 0.03 * dt;
+        const air = q.p.y > GY + 0.03 ? 1 : 0;
+        q.v.x += Math.sin(ft * 2.2) * 0.09 * air * dt;
+        q.v.z += Math.cos(ft * 1.7 + q.ph) * 0.09 * air * dt;
         q.v.multiplyScalar(1 - 1.1 * dt);
         q.p.addScaledVector(q.v, dt);
         const floor = GY + 0.012 + (k.hover || 0);
@@ -1883,7 +1883,6 @@ export function open3D(id, title) {
   let lastX = 0;
   let lastY = 0;
   let idle = 0;
-  let calm = 0;
   let w = 1;
   let h = 1;
   const resize = () => {
@@ -1927,10 +1926,6 @@ export function open3D(id, title) {
     moved += Math.abs(dx) + Math.abs(dy);
     vyaw = dx * 0.008;
     yaw += vyaw;
-    if (Math.abs(vyaw) > 0.05) {
-      pt.stir(Math.min(0.5, Math.abs(vyaw) * 2));
-      calm = 0;
-    }
     pitch = Math.max(-0.2, Math.min(0.6, pitch + dy * 0.004));
     idle = 0;
   });
@@ -1939,7 +1934,6 @@ export function open3D(id, title) {
     dragging = false;
     if (moved < 8) {
       pt.stir(1);
-      calm = 0;
       navigator.vibrate?.(10);
     }
   };
@@ -2035,11 +2029,6 @@ export function open3D(id, title) {
     const { d, cy } = fit(ease(explode));
     camera.position.set(0, cy + Math.sin(pitch) * d, Math.cos(pitch) * d);
     camera.lookAt(0, cy, 0);
-    calm += dt;
-    if (calm > 7) {
-      pt.stir(0.45);
-      calm = 0;
-    }
     pt.step(dt, now / 1000);
     const t0 = performance.now();
     if (gtao.enabled) composer.render();
