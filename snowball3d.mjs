@@ -760,7 +760,20 @@ function particles(kinds) {
     } else if (k.type === "bubble") {
       obj = new THREE.InstancedMesh(
         new THREE.SphereGeometry(1, 20, 14),
-        new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, metalness: 0, transparent: true, opacity: 0.32, iridescence: 1, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 600], envMapIntensity: 2.5, depthWrite: false }),
+        new THREE.MeshMatcapMaterial({
+          matcap: ctex(128, 128, (c, w, h) => {
+            const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+            gr.addColorStop(0, "#9fc8e6");
+            gr.addColorStop(0.78, "#b4d6ee");
+            gr.addColorStop(0.92, "#ffffff");
+            gr.addColorStop(1, "#ffffff");
+            c.fillStyle = gr;
+            c.fillRect(0, 0, w, h);
+          }),
+          transparent: true,
+          opacity: 0.45,
+          depthWrite: false,
+        }),
         k.count,
       );
     } else {
@@ -3929,11 +3942,11 @@ function buildUyuni() {
   const sky = skyPanel(
     skyTex((c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, "#8fbde6");
-      gr.addColorStop(0.42, "#bcb6e6");
-      gr.addColorStop(0.66, "#f0bccc");
-      gr.addColorStop(0.82, "#fbd2b0");
-      gr.addColorStop(1, "#ffe6c2");
+      gr.addColorStop(0, "#d4e6f6");
+      gr.addColorStop(0.42, "#ebe8f6");
+      gr.addColorStop(0.66, "#faeef2");
+      gr.addColorStop(0.82, "#fff3ea");
+      gr.addColorStop(1, "#fffaf3");
       c.fillStyle = gr;
       c.fillRect(0, 0, w, h);
       const mx = w * 0.5;
@@ -3944,12 +3957,12 @@ function buildUyuni() {
       sun.addColorStop(1, "rgba(255,210,170,0)");
       c.fillStyle = sun;
       c.fillRect(mx - 380, my - 380, 760, 760);
-      clouds(c, w, h, 10, "rgba(255,236,240,0.85)", 0.3, 0.62, 1.1);
-      clouds(c, w, h, 6, "rgba(246,196,214,0.7)", 0.5, 0.7, 0.8);
-      hillsLine(c, w, h, "rgba(168,138,178,0.85)", 0.885, 26);
-      hillsLine(c, w, h, "rgba(140,112,160,0.9)", 0.91, 14);
+      clouds(c, w, h, 10, "rgba(255,255,255,0.9)", 0.3, 0.62, 1.1);
+      clouds(c, w, h, 6, "rgba(252,236,242,0.7)", 0.5, 0.7, 0.8);
+      hillsLine(c, w, h, "rgba(206,198,220,0.8)", 0.885, 26);
+      hillsLine(c, w, h, "rgba(186,176,206,0.85)", 0.91, 14);
     }),
-    0xc8b4d8,
+    0xe6e0ee,
   );
   const crust = ctex(1024, 1024, (c, w, h) => {
     c.clearRect(0, 0, w, h);
@@ -3991,11 +4004,11 @@ function buildUyuni() {
   ground.add(salt);
   const mirrorTex = ctex(1024, 1024, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, "#ffe2bc");
-    gr.addColorStop(0.18, "#f8c8c4");
-    gr.addColorStop(0.45, "#d6bfe6");
-    gr.addColorStop(0.75, "#b4cdf0");
-    gr.addColorStop(1, "#98c4ea");
+    gr.addColorStop(0, "#fff6ec");
+    gr.addColorStop(0.18, "#fcedef");
+    gr.addColorStop(0.45, "#eeeaf7");
+    gr.addColorStop(0.75, "#e0ecf8");
+    gr.addColorStop(1, "#d0e4f5");
     c.fillStyle = gr;
     c.fillRect(0, 0, w, h);
     const sun = c.createRadialGradient(w / 2, 0, 10, w / 2, 0, 330);
@@ -4003,7 +4016,7 @@ function buildUyuni() {
     sun.addColorStop(1, "rgba(255,226,190,0)");
     c.fillStyle = sun;
     c.fillRect(0, 0, w, 340);
-    c.fillStyle = "rgba(160,128,172,0.75)";
+    c.fillStyle = "rgba(196,186,214,0.7)";
     c.beginPath();
     c.moveTo(0, 0);
     for (let x = 0; x <= w; x += 12) c.lineTo(x, 46 + Math.sin(x * 0.012) * 20 + Math.sin(x * 0.04 + 1) * 8);
@@ -4011,7 +4024,7 @@ function buildUyuni() {
     c.fill();
     c.save();
     c.filter = "blur(18px)";
-    c.fillStyle = "rgba(255,240,244,0.75)";
+    c.fillStyle = "rgba(255,255,255,0.85)";
     c.beginPath();
     for (let i = 0; i < 12; i++) {
       const x = rnd() * w;
