@@ -534,7 +534,7 @@ window.addEventListener("snowball:focus", (e) => {
   if (target && scene && !layerCache.has(target.id)) warmNeighbours(target);
 });
 
-const HAS_3D = ["japan", "korea", "canada", "china", "australia"];
+const HAS_3D = ["japan", "korea", "canada", "china", "australia", "finland", "turkey", "france", "egypt", "spain"];
 let view3d = null;
 let want3d = "";
 const host3d = document.createElement("div");
