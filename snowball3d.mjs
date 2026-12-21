@@ -324,7 +324,21 @@ function litter(n, rMin, rMax, colors, size, yOf = () => 0, filter = () => true)
 
 function envMap(renderer) {
   const env = new THREE.Scene();
-  env.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 12), new THREE.MeshBasicMaterial({ color: 0xdedcd8, side: THREE.BackSide })));
+  const sg = new THREE.SphereGeometry(10, 32, 16);
+  const sp = sg.attributes.position;
+  const cols = [];
+  const top = new THREE.Color(0xd6d3ce);
+  const mid = new THREE.Color(0x8c8884);
+  const low = new THREE.Color(0x2e2b29);
+  const cc = new THREE.Color();
+  for (let i = 0; i < sp.count; i++) {
+    const y = sp.getY(i) / 10;
+    if (y >= 0) cc.copy(mid).lerp(top, Math.pow(y, 0.7));
+    else cc.copy(mid).lerp(low, Math.min(1, -y * 2.2));
+    cols.push(cc.r, cc.g, cc.b);
+  }
+  sg.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+  env.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const panel = (x, y, z, w, h, c) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false }));
     m.position.set(x, y, z);
@@ -4328,21 +4342,21 @@ function getEngine(host) {
   const scene = new THREE.Scene();
   scene.environment = envMap(renderer);
   const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 80);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2aa, 1.0));
-  const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
-  key.position.set(-2.4, 4.2, 3.2);
+  scene.add(new THREE.HemisphereLight(0xfff4e8, 0x4a4440, 0.6));
+  const key = new THREE.DirectionalLight(0xfff0dc, 3.3);
+  key.position.set(-2.9, 4.0, 2.5);
   key.castShadow = true;
   const sm = lite ? 1024 : 2048;
   key.shadow.mapSize.set(sm, sm);
-  key.shadow.camera.left = key.shadow.camera.bottom = -3;
-  key.shadow.camera.right = key.shadow.camera.top = 3;
+  key.shadow.camera.left = key.shadow.camera.bottom = -1.7;
+  key.shadow.camera.right = key.shadow.camera.top = 1.7;
   key.shadow.camera.far = 20;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.01;
-  key.shadow.radius = lite ? 6 : 10;
-  key.shadow.blurSamples = lite ? 10 : 20;
-  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
-  fill.position.set(3, 2, -2);
+  key.shadow.radius = lite ? 4 : 5;
+  key.shadow.blurSamples = lite ? 8 : 12;
+  const fill = new THREE.DirectionalLight(0xd4e2ff, 1.0);
+  fill.position.set(2.8, 1.8, -2.8);
   scene.add(key, fill);
   let composer = null;
   let gtao = null;
@@ -4350,9 +4364,9 @@ function getEngine(host) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, 1, 1);
-    gtao.updateGtaoMaterial({ radius: 0.09, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 16 });
+    gtao.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1, scale: 1.4, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-    gtao.blendIntensity = 0.85;
+    gtao.blendIntensity = 1;
     const baseOverride = gtao.overrideVisibility.bind(gtao);
     gtao.overrideVisibility = () => {
       baseOverride();
