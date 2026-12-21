@@ -3001,7 +3001,7 @@ function buildParis() {
     const f = Math.floor(rnd() * 4);
     return f === 0 ? V(h, y, t) : f === 1 ? V(-h, y, t) : f === 2 ? V(t, y, h) : V(t, y, -h);
   };
-  for (let i = 0; i < 320; i++) {
+  for (let i = 0; i < 600; i++) {
     const r = rnd();
     if (r < 0.32) {
       const sx = rnd() < 0.5 ? -1 : 1;
@@ -3022,15 +3022,15 @@ function buildParis() {
   const spGeo = new THREE.BufferGeometry().setFromPoints(sp);
   const spCol = new Float32Array(sp.length * 3);
   spGeo.setAttribute("color", new THREE.BufferAttribute(spCol, 3));
-  const phase = sp.map(() => [rnd() * TAU, 2.5 + rnd() * 4]);
-  const glitter = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: sprite(true), size: 0.06, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const phase = sp.map(() => [rnd() * TAU, 4 + rnd() * 6]);
+  const glitter = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: sprite(true), size: 0.17, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   glitter.userData.noAO = true;
   glitter.frustumCulled = false;
   glitter.onBeforeRender = () => {
     const t = performance.now() / 1000;
     for (let i = 0; i < phase.length; i++) {
       const [ph, rate] = phase[i];
-      const v = Math.max(0, Math.sin(t * rate + ph)) ** 6;
+      const v = 0.1 + 1.5 * Math.max(0, Math.sin(t * rate + ph)) ** 3;
       spCol[i * 3] = v;
       spCol[i * 3 + 1] = v * 0.97;
       spCol[i * 3 + 2] = v * 0.86;
