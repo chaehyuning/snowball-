@@ -262,10 +262,10 @@ body {
 }
 
 .meta-now-label {
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-dim);
 }
 
 .meta-time {
@@ -1390,7 +1390,27 @@ body.picker-open .zen-hint {
   width: min(420px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  border-color: rgba(60, 40, 20, 0.12);
   background: #f8f3e8;
+  color: #2a2130;
+}
+
+.keep-modal .help-title {
+  color: #2a2130;
+}
+
+.keep-modal .help-replay {
+  color: #6a5e6c;
+}
+
+.keep-modal .help-close {
+  background: #2a2130;
+  color: #f8f3e8;
+}
+
+.keep-modal .help-close:disabled {
+  background: #cfc6b8;
+  color: #6a5e6c;
 }
 
 .postcard-kicker {
@@ -2542,5 +2562,94 @@ body,
 
   .scene-grid .globe-open .globe-label {
     display: inline;
+  }
+}
+
+.touch-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.touch-fx span {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.fx-orb {
+  width: 130px;
+  height: 130px;
+  background: radial-gradient(circle, rgba(255, 252, 240, 0.9) 0, color-mix(in srgb, var(--accent, #fff) 55%, transparent) 26%, transparent 66%);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  scale: 0.22;
+  transition: scale var(--hold, 600ms) cubic-bezier(0.2, 0.7, 0.3, 1), opacity var(--hold, 600ms);
+}
+
+.fx-orb.on {
+  opacity: 1;
+  scale: 1;
+}
+
+.fx-ring {
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent, #fff) 70%, transparent), inset 0 0 10px color-mix(in srgb, var(--accent, #fff) 50%, transparent);
+  animation: fx-ring 0.7s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+.fx-ring2 {
+  border-width: 1px;
+  animation-duration: 0.9s;
+  animation-delay: 0.08s;
+  opacity: 0;
+}
+
+.fx-spark {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent, #fff) 80%, transparent);
+  animation: fx-spark 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.fx-trail {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0, color-mix(in srgb, var(--accent, #fff) 55%, transparent) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: fx-trail 0.55s ease-out forwards;
+}
+
+@keyframes fx-ring {
+  from {
+    opacity: 1;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: var(--s, 6);
+  }
+}
+
+@keyframes fx-spark {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+
+@keyframes fx-trail {
+  to {
+    opacity: 0;
+    scale: 0.2;
   }
 }

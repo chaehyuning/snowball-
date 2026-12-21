@@ -1,3 +1,4 @@
+import { tr, EN } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
 import { sealCrack } from "./sound.mjs";
@@ -86,23 +87,23 @@ function openWriter(prefill = {}) {
     writer.hidden = true;
     writer.setAttribute("role", "dialog");
     writer.setAttribute("aria-modal", "true");
-    writer.setAttribute("aria-label", "스노우볼 편지 보내기");
+    writer.setAttribute("aria-label", tr("스노우볼 편지 보내기", "Send a snowball letter"));
     writer.innerHTML = `
       <div class="help-card postcard-card letter-card">
         <p class="airmail-strip" aria-hidden="true"></p>
         <p class="postcard-kicker">A LETTER FOR YOU</p>
-        <p class="help-title">스노우볼 편지 보내기</p>
+        <p class="help-title">${tr("스노우볼 편지 보내기", "Send a snowball letter")}</p>
         <p class="postcard-sub letter-where"></p>
-        <label class="postcard-field"><span>받는 사람</span><input name="to" type="text" maxlength="20" placeholder="지은" /></label>
-        <label class="postcard-field"><span>편지</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" placeholder="따뜻한 한마디를 적어 보세요"></textarea><small class="letter-count"></small></label>
-        <label class="postcard-field"><span>보내는 사람</span><input name="from" type="text" maxlength="20" placeholder="민지" /></label>
-        <label class="postcard-field"><span>명판 <em>(선택)</em></span><input name="plate" type="text" maxlength="20" placeholder="우리의 첫 여행" /></label>
+        <label class="postcard-field"><span>${tr("받는 사람", "To")}</span><input name="to" type="text" maxlength="20" placeholder="${tr("지은", "Jamie")}" /></label>
+        <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" placeholder="${tr("따뜻한 한마디를 적어 보세요", "Write a few warm words")}"></textarea><small class="letter-count"></small></label>
+        <label class="postcard-field"><span>${tr("보내는 사람", "From")}</span><input name="from" type="text" maxlength="20" placeholder="${tr("민지", "Alex")}" /></label>
+        <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("우리의 첫 여행", "Our first trip")}" /></label>
         <p class="letter-done" hidden></p>
         <div class="letter-flight" hidden></div>
         <div class="help-actions">
-          <button type="button" class="help-replay letter-cancel">닫기</button>
-          <button type="button" class="help-close letter-send">봉하고 보내기</button>
-          <button type="button" class="help-close letter-share" hidden>링크 보내기</button>
+          <button type="button" class="help-replay letter-cancel">${tr("닫기", "Close")}</button>
+          <button type="button" class="help-close letter-send">${tr("봉하고 보내기", "Seal and send")}</button>
+          <button type="button" class="help-close letter-share" hidden>${tr("링크 보내기", "Send link")}</button>
         </div>
       </div>`;
     document.body.append(writer);
@@ -130,14 +131,14 @@ function openWriter(prefill = {}) {
         return;
       }
       const id = opts.currentId();
-      const url = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}&letter=${encode(data)}`;
+      const url = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`;
       const text = `A snowball letter from ${data.f || "a friend"}`;
       const done = writer.querySelector(".letter-done");
       const share = async () => {
         if (navigator.share) {
           try {
             await navigator.share({ text, url });
-            done.textContent = "편지를 보냈어요";
+            done.textContent = tr("편지를 보냈어요", "Letter sent");
             done.hidden = false;
             return;
           } catch (e) {
@@ -146,14 +147,14 @@ function openWriter(prefill = {}) {
         }
         try {
           await navigator.clipboard.writeText(`${text}\n${url}`);
-          done.textContent = "링크를 복사했어요. 카톡이나 DM에 붙여 넣으세요.";
+          done.textContent = tr("링크를 복사했어요. 카톡이나 DM에 붙여 넣으세요.", "Link copied. Paste it into a chat or DM.");
         } catch {
           done.textContent = url;
         }
         done.hidden = false;
       };
       writer.querySelector(".letter-card").classList.add("sealed");
-      writer.querySelector(".letter-where").textContent = `봉했어요. ${cityName(id)}에서 편지가 날아가요.`;
+      writer.querySelector(".letter-where").textContent = tr(`봉했어요. ${cityName(id)}에서 편지가 날아가요.`, `Sealed. Your letter is flying from ${cityName(id)}.`);
       const sendBtn = writer.querySelector(".letter-send");
       const shareBtn = writer.querySelector(".letter-share");
       sendBtn.hidden = true;
@@ -170,7 +171,7 @@ function openWriter(prefill = {}) {
   writer.querySelector(".letter-card").classList.remove("sealed");
   writer.querySelector(".letter-send").hidden = false;
   writer.querySelector(".letter-share").hidden = true;
-  writer.querySelector(".letter-where").textContent = `${cityName(opts.currentId())} 스노우볼에 편지를 담아 보내요.`;
+  writer.querySelector(".letter-where").textContent = tr(`${cityName(opts.currentId())} 스노우볼에 편지를 담아 보내요.`, `Put a letter in the ${cityName(opts.currentId())} snowball.`);
   for (const [name, value] of Object.entries(prefill)) writer.querySelector(`[name="${name}"]`).value = value;
   writer.querySelector(".letter-count").textContent = `${writer.querySelector('[name="message"]').value.length} / ${MAX_MESSAGE}`;
   writer.querySelector(".letter-done").hidden = true;

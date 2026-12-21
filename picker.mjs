@@ -1,3 +1,4 @@
+import { tr, sceneLabel } from "./i18n.mjs";
 // 지구본 선택창: 지구본을 돌려 나라를 고르는 캐릭터 선택 화면
 // 육지 윤곽은 Natural Earth 1:110m (world-atlas, 퍼블릭 도메인)을 0.5도 단위로 줄인 land.json
 
@@ -64,17 +65,17 @@ function buildUI() {
   root.hidden = true;
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-modal", "true");
-  root.setAttribute("aria-label", "지구본에서 나라 고르기");
+  root.setAttribute("aria-label", tr("지구본에서 나라 고르기", "Choose a country on the globe"));
   root.innerHTML = `
     <div class="picker-sky" aria-hidden="true">
       <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
       <span class="cloud c4"></span><span class="cloud c5"></span><span class="cloud c6"></span>
     </div>
-    <button type="button" class="picker-close" aria-label="닫기">×</button>
-    <p class="picker-title">스노우볼 고르기</p>
+    <button type="button" class="picker-close" aria-label="${tr("닫기", "Close")}">×</button>
+    <p class="picker-title">${tr("스노우볼 고르기", "Choose a snowball")}</p>
     <canvas class="picker-globe"></canvas>
     <div class="picker-card">
-      <button type="button" class="picker-step" data-step="-1" aria-label="이전 나라">‹</button>
+      <button type="button" class="picker-step" data-step="-1" aria-label="${tr("이전 나라", "Previous country")}">‹</button>
       <div class="picker-info">
         <div class="picker-icon" aria-hidden="true"></div>
         <div class="picker-text">
@@ -82,12 +83,12 @@ function buildUI() {
           <p class="picker-name"></p>
         </div>
       </div>
-      <button type="button" class="picker-step" data-step="1" aria-label="다음 나라">›</button>
+      <button type="button" class="picker-step" data-step="1" aria-label="${tr("다음 나라", "Next country")}">›</button>
     </div>
-    <button type="button" class="picker-go">이 나라로</button>
+    <button type="button" class="picker-go">${tr("이 나라로", "Go here")}</button>
     <p class="picker-where" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5Z" fill="currentColor" /></svg>
-      <span>어디로 갈까요?</span>
+      <span>${tr("어디로 갈까요?", "Where to?")}</span>
     </p>
   `;
   document.body.append(root);
@@ -217,9 +218,10 @@ function setFocus(id) {
   const place = PLACES[id];
   state.target = { lon: place.lon, lat: Math.max(-MAX_TILT, Math.min(MAX_TILT, place.lat * 0.6)) };
   const scene = state.scenes.find((s) => s.id === id);
-  const [country, ...rest] = scene.label.split(" · ");
+  const label = sceneLabel(scene);
+  const [country, ...rest] = label.split(" · ");
   ui.country.textContent = rest.length ? country : "";
-  ui.name.textContent = rest.length ? rest.join(" · ") : scene.label;
+  ui.name.textContent = rest.length ? rest.join(" · ") : label;
   const svg = document.querySelector(`.scenes [data-scene="${id}"] svg`);
   ui.icon.innerHTML = svg ? svg.outerHTML : "";
   ui.icon.style.setProperty("--accent", place.color);

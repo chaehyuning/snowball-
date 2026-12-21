@@ -63,15 +63,15 @@
 
     <div id="app">
       <!-- 도구: 편지 보내기만 꺼내 두고, 소리·음악·엽서·도움말은 ··· 메뉴 안에 -->
-      <div class="tools" aria-label="설정">
-        <button type="button" class="letter-toggle tool-primary" aria-label="스노우볼 편지 보내기" title="편지 보내기">
+      <div class="tools" aria-label="설정" data-en-label="Settings">
+        <button type="button" class="letter-toggle tool-primary" aria-label="스노우볼 편지 보내기" title="편지 보내기" data-en-label="Send a snowball letter" data-en-title="Send a letter">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.6" stroke-linejoin="round">
             <rect x="3" y="6" width="18" height="13" rx="2" />
             <path d="m3.5 7 8.5 6.5L20.5 7" />
           </svg>
-          <span class="tool-label">편지 보내기</span>
+          <span class="tool-label" data-en="Send a letter">편지 보내기</span>
         </button>
-        <button type="button" class="tools-more-toggle" aria-label="더 보기" aria-expanded="false" aria-controls="tools-menu" title="더 보기">
+        <button type="button" class="tools-more-toggle" aria-label="더 보기" aria-expanded="false" aria-controls="tools-menu" title="더 보기" data-en-label="More">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="#ecebe8"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg>
         </button>
         <div class="tools-menu" id="tools-menu" hidden>
@@ -81,7 +81,7 @@
             <path class="sound-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
             <path class="sound-off" d="m16 9.5 5 5M21 9.5l-5 5" />
           </svg>
-          <span class="tool-label">소리</span>
+          <span class="tool-label" data-en="Sound">소리</span>
         </button>
         <button type="button" class="music-toggle" aria-label="배경음악 끄기" title="배경음악 끄기">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.8" stroke-linecap="round">
@@ -90,38 +90,45 @@
             <circle cx="16.5" cy="15" r="2.5" fill="#ecebe8" />
             <path class="music-off" d="M3 3l18 18" stroke="#ff8a8a" />
           </svg>
-          <span class="tool-label">음악</span>
+          <span class="tool-label" data-en="Music">음악</span>
         </button>
-        <button type="button" class="postcard-toggle" aria-label="랜선 여행 엽서 저장" title="엽서 저장">
+        <button type="button" class="postcard-toggle" aria-label="랜선 여행 엽서 저장" title="엽서 저장" data-en-label="Save a postcard" data-en-title="Save postcard">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.6" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="14" rx="2" />
             <path d="M12 8v8M15 9h3v3h-3zM5.5 10h4M5.5 13h4M5.5 16h4" />
           </svg>
-          <span class="tool-label">엽서</span>
+          <span class="tool-label" data-en="Postcard">엽서</span>
         </button>
-        <button type="button" class="help-toggle" aria-label="조작법 보기" title="조작법 보기">
+        <button type="button" class="help-toggle" aria-label="조작법 보기" title="조작법 보기" data-en-label="How to play">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.8" stroke-linecap="round">
             <path d="M9.2 9a3 3 0 1 1 4.2 2.7c-.9.4-1.4 1.1-1.4 2v.6" />
             <circle cx="12" cy="17.6" r="0.6" fill="#ecebe8" />
           </svg>
-          <span class="tool-label">도움말</span>
+          <span class="tool-label" data-en="Help">도움말</span>
+        </button>
+        <button type="button" class="lang-toggle" aria-label="English" title="English" data-en-label="한국어">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" />
+          </svg>
+          <span class="tool-label" data-en="한국어">English</span>
         </button>
         </div>
       </div>
       <div class="stage">
         <p class="ghost" aria-hidden="true"></p>
         <canvas id="globe"></canvas>
-        <p class="scene-name" id="scene-name">눌러서 흔들기</p>
+        <p class="scene-name" id="scene-name" data-en="Tap to shake">눌러서 흔들기</p>
       </div>
-      <nav class="scenes" aria-label="나라 선택">
+      <nav class="scenes" aria-label="나라 선택" data-en-label="Choose a country">
         <div class="scene-grid">
-        <button type="button" class="globe-open" aria-label="지구본에서 나라 고르기" title="지구본에서 고르기">
+        <button type="button" class="globe-open" aria-label="지구본에서 나라 고르기" title="지구본에서 고르기" data-en-label="Choose a country on the globe" data-en-title="Choose on the globe">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#cfe6ff" stroke-width="1.5">
             <circle cx="12" cy="12" r="9.5" fill="#1c5aa0" />
             <path d="M6 7.5c2 .5 3 2 2.5 3.5S10 14 9 16.5M14 4c-1 2 .5 3 2 3.5s3 2 2 4M13 15c1.5 0 3 1 3.5 3" stroke="#7fd08a" stroke-width="2" stroke-linecap="round" />
             <circle cx="12" cy="12" r="9.5" />
           </svg>
-          <span class="globe-label">지구본에서 고르기</span>
+          <span class="globe-label" data-en="Choose on the globe">지구본에서 고르기</span>
         </button>
         <button type="button" data-scene="japan" aria-label="일본 · 후지산" title="일본 · 후지산">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -229,31 +236,31 @@
       </nav>
     </div>
 
-    <aside class="meta" aria-label="랜드마크 소개">
+    <aside class="meta" aria-label="랜드마크 소개" data-en-label="About this landmark">
       <p class="meta-num"><span class="meta-index"></span><span class="meta-total"></span></p>
       <p class="meta-thisis">This is</p>
       <h2 class="meta-city"></h2>
       <p class="meta-tagline"></p>
-      <p class="meta-now"><span class="meta-now-label">현지 시각</span> <span class="meta-time"></span> <span class="meta-place"></span> <span class="meta-weather" hidden></span></p>
+      <p class="meta-now"><span class="meta-now-label" data-en="Local time">현지 시각</span> <span class="meta-time"></span> <span class="meta-place"></span> <span class="meta-weather" hidden></span></p>
       <button type="button" class="meta-toggle" aria-controls="meta-more" aria-expanded="false">
-        <span class="meta-toggle-label">자세히 보기</span>
+        <span class="meta-toggle-label" data-en="More">자세히 보기</span>
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
       </button>
       <div class="meta-more" id="meta-more">
         <span class="sheet-grip" aria-hidden="true"></span>
-        <button type="button" class="sheet-close" aria-label="닫기">×</button>
+        <button type="button" class="sheet-close" aria-label="닫기" data-en-label="Close">×</button>
         <p class="sheet-title"></p>
         <p class="meta-text"></p>
         <dl class="meta-list">
-          <dt>랜드마크</dt><dd class="meta-landmark"></dd>
-          <dt>추천 시기</dt><dd class="meta-best"></dd>
-          <dt>상징</dt><dd class="meta-symbol"></dd>
+          <dt data-en="Landmark">랜드마크</dt><dd class="meta-landmark"></dd>
+          <dt data-en="Best time">추천 시기</dt><dd class="meta-best"></dd>
+          <dt data-en="Symbol">상징</dt><dd class="meta-symbol"></dd>
         </dl>
       </div>
     </aside>
 
     <div class="ticker" aria-hidden="true"><div class="ticker-track"></div></div>
-    <p class="zen-hint" aria-hidden="true">아무 곳이나 누르면 돌아와요</p>
+    <p class="zen-hint" aria-hidden="true" data-en="Tap anywhere to come back">아무 곳이나 누르면 돌아와요</p>
     <footer class="colophon">© 2026 SNOWBALL. ALL RIGHTS RESERVED.</footer>
 
     <script src="./index.mjs" type="module"></script>

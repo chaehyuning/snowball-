@@ -1,0 +1,61 @@
+const KEY = "snowball-lang";
+const pickLang = () => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "ko") {
+    try {
+      localStorage.setItem(KEY, q);
+    } catch {}
+    return q;
+  }
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "en" || saved === "ko") return saved;
+  } catch {}
+  return (navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en";
+};
+
+export const LANG = pickLang();
+export const EN = LANG === "en";
+export const tr = (ko, en) => (EN ? en : ko);
+
+export const LABEL_EN = {
+  japan: "Japan · Mount Fuji",
+  korea: "Korea · N Seoul Tower",
+  canada: "Canada · Château Frontenac",
+  australia: "Australia · Sydney Opera House",
+  finland: "Finland · Santa Claus Village",
+  china: "China · Forbidden City",
+  egypt: "Egypt · Pyramids of Giza",
+  france: "France · Eiffel Tower",
+  turkey: "Türkiye · Blue Mosque",
+  spain: "Spain · Sagrada Família",
+  bolivia: "Bolivia · Salar de Uyuni",
+  taiwan: "Taiwan · Ximending",
+};
+
+export const sceneLabel = (scene) => (EN && LABEL_EN[scene.id]) || scene.label;
+
+export function setLang(lang) {
+  try {
+    localStorage.setItem(KEY, lang);
+  } catch {}
+  const u = new URL(location.href);
+  u.searchParams.delete("lang");
+  location.replace(u.toString());
+}
+
+export function applyStatic(root = document) {
+  document.documentElement.lang = LANG;
+  if (!EN) return;
+  for (const el of root.querySelectorAll("[data-en]")) el.textContent = el.dataset.en;
+  for (const el of root.querySelectorAll("[data-en-label]")) {
+    el.setAttribute("aria-label", el.dataset.enLabel);
+    if (el.hasAttribute("title")) el.title = el.dataset.enTitle || el.dataset.enLabel;
+  }
+  for (const el of root.querySelectorAll("[data-scene]")) {
+    const label = LABEL_EN[el.dataset.scene];
+    if (!label) continue;
+    el.setAttribute("aria-label", label);
+    if (el.hasAttribute("title")) el.title = label;
+  }
+}

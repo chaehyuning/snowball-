@@ -1,6 +1,22 @@
 const fs = require("fs");
 const path = require("path");
 
+const PLACES_EN = {
+  fuji: "Mount Fuji",
+  namsan: "N Seoul Tower",
+  quebec: "Château Frontenac",
+  sydney: "Sydney Opera House",
+  rovaniemi: "Santa Claus Village",
+  beijing: "Forbidden City",
+  giza: "Pyramids of Giza",
+  paris: "Eiffel Tower",
+  istanbul: "Blue Mosque",
+  barcelona: "Sagrada Família",
+  uyuni: "Salar de Uyuni",
+  ximending: "Ximending",
+  hongkong: "Ximending",
+};
+
 const PLACES = {
   fuji: "후지산",
   namsan: "N서울타워",
@@ -75,21 +91,25 @@ module.exports = async (req, res) => {
   }
   const code = q.get("letter");
   const slug = (q.get("landmark") || "").toLowerCase();
-  const place = PLACES[slug];
+  const en = q.get("lang") === "en";
+  const place = (en ? PLACES_EN : PLACES)[slug];
   const image = SCENE[slug] ? `${origin}/og/${slug === "hongkong" ? "ximending" : slug}.jpg` : `${origin}/og/${slug ? "namsan" : "paris"}.jpg`;
   let html = page;
   if (code) {
     const letter = readLetter(code);
     const from = (q.get("from") || letter.from || "").slice(0, 20);
     const to = (q.get("to") || letter.to || "").slice(0, 20);
-    const title = `${from ? `${from}님이 보낸 ` : ""}${place ? `${place} ` : ""}스노우볼 편지가 도착했어요`;
-    const desc = `${to ? `To. ${to} · ` : ""}봉투의 밀랍 도장을 떼고 편지를 열어 보세요`;
+    const title = en
+      ? `${from ? `${from} sent you` : "You got"} ${place && /^[AEIOUÉ]/.test(place) ? "an" : "a"} ${place ? `${place} ` : ""}snowball letter`
+      : `${from ? `${from}님이 보낸 ` : ""}${place ? `${place} ` : ""}스노우볼 편지가 도착했어요`;
+    const desc = en ? `${to ? `To ${to} · ` : ""}Peel the wax seal to open your letter` : `${to ? `To. ${to} · ` : ""}봉투의 밀랍 도장을 떼고 편지를 열어 보세요`;
     html = html
       .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
       .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b)
       .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b);
   } else if (place) {
-    const title = `${place} 스노우볼 — Snowball`;
+    const title = en ? `${place} snowball — Snowball` : `${place} 스노우볼 — Snowball`;
+    if (en) html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + "Shake a world landmark snow globe and send it as a letter." + b);
     html = html
       .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(`Snowball · ${place}`)}</title>`)
       .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b);

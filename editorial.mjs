@@ -1,3 +1,4 @@
+import { tr, EN } from "./i18n.mjs";
 // 디자인 포트폴리오처럼 화면 가장자리에 장면 정보를 싣는 부분
 import { PLACES } from "./picker.mjs";
 
@@ -154,6 +155,69 @@ const TRAVEL = {
   }
 };
 
+const TRAVEL_EN = {
+  japan: {
+    best: "Early mornings, late March to mid-April · clouds often hide it by afternoon",
+    symbol: "Cherry petals — a spring that blooms and falls fast",
+    story: "On an early April morning, climb the 398 steps of Arakurayama Park and the view opens up just as you run out of breath. Pink blossoms and the red five-story pagoda stand in front of snow-capped Fuji like a postcard. One gust of wind and the petals drift across the mountain.",
+  },
+  korea: {
+    best: "Blue hour just after sunset · as the city lights come on",
+    symbol: "Twinkling lights — a city that never sleeps",
+    story: "When the sun goes down, the tower on Namsan in the middle of Seoul lights up. Walk the trail slowly to the top and the lights of downtown and the Han River spread out below, while love locks on every railing rattle in the wind.",
+  },
+  canada: {
+    best: "Sunset in early to mid October · when the maples are reddest",
+    symbol: "Maple leaf — the leaf on Canada's flag",
+    story: "In October all of Québec turns red and gold. Sit under a maple on the hill and look toward the river: in the golden sunset, the green roofs of Château Frontenac stand like a fairy tale. This is the same hillside seen in the drama Goblin.",
+  },
+  australia: {
+    best: "Sunset · when the roofs turn pink from Circular Quay",
+    symbol: "Water drops — spray across the harbour",
+    story: "In 1957 a sketch by Danish architect Jørn Utzon won an international competition. The roof, like seashells or sails full of wind, was so hard to build that it was redesigned more than a dozen times, until in 1962 every curve was cut from one sphere 75 m across. Over 1.05 million white tiles cover it. Next to the steel arch of the Harbour Bridge, the straight bridge and the round sails complete the harbour together.",
+  },
+  finland: {
+    best: "Clear nights in late Sept–Oct and late Feb–Mar · when auroras are most frequent",
+    symbol: "Snowflakes — winter in the Arctic Circle",
+    story: "Step over the white line in the middle of Santa Claus Village and you are inside the Arctic Circle. Mail a postcard at Santa's post office, walk back out, and green auroras sway overhead like curtains while the snow crunches underfoot.",
+  },
+  china: {
+    best: "Afternoons, around Oct 20 – Nov 10 · when the ginkgo leaves turn gold",
+    symbol: "Ginkgo leaves and red lanterns — the palace in autumn",
+    story: "Climb Jingshan Park to the north in the late afternoon and the yellow roof tiles of the Forbidden City stretch out like a golden sea. Ginkgo leaves pour between red walls that housed emperors for nearly 500 years, and red lanterns under the eaves light up one by one.",
+  },
+  egypt: {
+    best: "Sunrise and sunset · away from the midday heat",
+    symbol: "Grains of sand — 4,500 years of time",
+    story: "As the sun touches the horizon on the Giza plateau, 4,500-year-old stone slowly turns from pink to gold. Desert wind lifts the sand, and the Sphinx keeps facing the same way it always has.",
+  },
+  france: {
+    best: "On the hour after dark · it sparkles for 5 minutes",
+    symbol: "Rose petals — the city of love",
+    story: "After sunset, on the hour, the whole tower sparkles with 20,000 bulbs for five minutes. Sit on the steps of Trocadéro and wait beyond the fountains, and you will hear everyone around you gasp at once.",
+  },
+  turkey: {
+    best: "After evening prayer when the lights come on · limited entry during prayers",
+    symbol: "Butterflies — wings over a garden of blue tiles",
+    story: "When the call to prayer rings from the six minarets, the square goes quiet for a moment. Inside, more than 20,000 blue İznik tiles glow softly under the domes, and butterflies rise over the tulips in the garden.",
+  },
+  spain: {
+    best: "Late afternoon · when the west windows fill the nave with red light",
+    symbol: "Stained glass shards — pictures painted with light",
+    story: "In the morning a calm blue fills the basilica; in the late afternoon, a burning red. Stand in that light and you feel why Gaudí raised columns like a forest. Still under construction and aiming for 2035, it is a church that time is building too.",
+  },
+  bolivia: {
+    best: "Sunrise in the Dec–Apr rainy season · shallow water and no wind",
+    symbol: "Salt crystals — salt that grows in cubes",
+    story: "Drive into the middle of the white plain before dawn and a second sky opens over ankle-deep water. The moment the wind stops, the horizon disappears and clouds drift under your feet. Where the water has dried, the salt crust cracks into hexagons that run on forever.",
+  },
+  taiwan: {
+    best: "Weekend nights after rain · when the streets fill with people",
+    symbol: "Neon raindrops — rain that holds the glow of the signs",
+    story: "Walk into Ximending on a night after rain and pink, sky-blue and amber signs jut out overhead, while red lanterns sway on lines across the street. Light streaks across the wet asphalt and a yellow taxi cuts through it. Even the drops falling from the rooftops are tinted neon.",
+  },
+};
+
 const pad = (n) => String(n).padStart(2, "0");
 
 // 현지 시각: 1분마다 다시 씀
@@ -188,7 +252,7 @@ export function showSceneInfo(id, index, total) {
   set(".edition-coord", info.coord);
   set(".meta-index", pad(index + 1));
   set(".meta-total", `/ ${pad(total)}`);
-  const travel = TRAVEL[id] || {};
+  const travel = { ...(TRAVEL[id] || {}), ...(EN ? TRAVEL_EN[id] : {}) };
   // 띠 제목은 언제나 도시 이름, 랜드마크 이름은 자세히 보기를 열어야 나옴
   set(".meta-city", info.city);
   set(".sheet-title", info.landmark);
@@ -259,7 +323,7 @@ export function setupMetaToggle() {
   const apply = () => {
     meta.dataset.open = String(open);
     button.setAttribute("aria-expanded", String(open));
-    button.querySelector(".meta-toggle-label").textContent = open ? "접기" : "자세히 보기";
+    button.querySelector(".meta-toggle-label").textContent = open ? tr("접기", "Less") : tr("자세히 보기", "More");
     const sheet = open && narrow();
     more.inert = !open;
     document.body.classList.toggle("sheet-open", sheet);
@@ -284,6 +348,6 @@ export function setupMetaToggle() {
 // 엽서·여권에서 쓰는 장면 정보
 export function sceneInfo(id) {
   const info = INFO[id] || {};
-  const travel = TRAVEL[id] || {};
+  const travel = { ...(TRAVEL[id] || {}), ...(EN ? TRAVEL_EN[id] : {}) };
   return { ...info, ...travel, color: PLACES[id]?.color };
 }

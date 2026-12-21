@@ -17,6 +17,10 @@ import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
 import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
+import { applyStatic, tr, EN, setLang } from "./i18n.mjs";
+
+applyStatic();
+document.querySelector(".lang-toggle")?.addEventListener("click", () => setLang(EN ? "ko" : "en"));
 
 const SCENES = [fuji, namsan, quebec, sydney, santa, forbidden, egypt, paris, istanbul, barcelona, uyuni, hongkong];
 
@@ -793,8 +797,55 @@ function onSnowball(clientX, clientY) {
   return y > globe.y && y < base.bottom + 6 && Math.abs(x - globe.x) < 160;
 }
 
+const fx = document.createElement("div");
+fx.className = "touch-fx";
+fx.setAttribute("aria-hidden", "true");
+document.body.append(fx);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let orb = null;
+let lastTrail = 0;
+const fxDot = (cls, x, y, vars = {}) => {
+  const d = document.createElement("span");
+  d.className = cls;
+  d.style.left = `${x}px`;
+  d.style.top = `${y}px`;
+  for (const [k, v] of Object.entries(vars)) d.style.setProperty(k, v);
+  d.addEventListener("animationend", () => d.remove());
+  fx.append(d);
+  return d;
+};
+function fxCharge(x, y) {
+  orb?.remove();
+  orb = fxDot("fx-orb", x, y, { "--hold": `${SQUEEZE_MS}ms` });
+  const o = orb;
+  requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+}
+function fxEnd() {
+  orb?.remove();
+  orb = null;
+}
+function fxPop(x, y, power) {
+  fxEnd();
+  fxDot("fx-ring", x, y, { "--s": String(4 + power * 5) });
+  if (calm.matches) return;
+  fxDot("fx-ring fx-ring2", x, y, { "--s": String(3 + power * 3) });
+  const n = Math.round(8 + power * 10);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+    const r = 36 + power * 60 + Math.random() * 30;
+    fxDot("fx-spark", x, y, { "--dx": `${Math.cos(a) * r}px`, "--dy": `${Math.sin(a) * r}px` });
+  }
+}
+function fxTrail(x, y) {
+  const now = performance.now();
+  if (calm.matches || now - lastTrail < 24) return;
+  lastTrail = now;
+  fxDot("fx-trail", x, y);
+}
+
 canvas.addEventListener("pointerdown", (e) => {
   if (!onSnowball(e.clientX, e.clientY)) return;
+  fxCharge(e.clientX, e.clientY);
   dragging = true;
   pressing = true;
   pressStart = performance.now();
@@ -818,8 +869,10 @@ canvas.addEventListener("pointermove", (e) => {
   if (pressing && Math.hypot(mx, my) > 10) {
     pressing = false;
     sfx.chargeStop();
+    fxEnd();
     dragMode = view3d ? "spin" : "shake";
   }
+  if (dragMode) fxTrail(e.clientX, e.clientY);
   if (dragMode === "spin") {
     view3d?.spin(e.clientX - spinX, e.clientY - spinY);
     spinX = e.clientX;
@@ -847,15 +900,19 @@ function release() {
   pressing = false;
   target = 0;
 }
-canvas.addEventListener("pointerup", () => {
+canvas.addEventListener("pointerup", (e) => {
   const held = Math.min(1, (performance.now() - pressStart) / SQUEEZE_MS);
   const wasPress = pressing;
   release();
-  if (wasPress) pop(0.45 + 0.55 * held);
-  else sfx.chargeStop();
+  if (wasPress) {
+    fxPop(e.clientX, e.clientY, 0.45 + 0.55 * held);
+    pop(0.45 + 0.55 * held);
+  } else sfx.chargeStop();
+  fxEnd();
 });
 canvas.addEventListener("pointercancel", () => {
   release();
+  fxEnd();
   sfx.chargeStop();
 });
 
@@ -1330,8 +1387,9 @@ const soundButton = document.querySelector(".sound-toggle");
 function showSound() {
   const off = sfx.isMuted();
   soundButton.dataset.muted = String(off);
-  soundButton.setAttribute("aria-label", off ? "소리 켜기" : "소리 끄기");
-  soundButton.title = off ? "소리 켜기" : "소리 끄기";
+  const t = off ? tr("소리 켜기", "Turn sound on") : tr("소리 끄기", "Turn sound off");
+  soundButton.setAttribute("aria-label", t);
+  soundButton.title = t;
 }
 soundButton.addEventListener("click", () => {
   sfx.setMuted(!sfx.isMuted());
@@ -1343,8 +1401,9 @@ const musicButton = document.querySelector(".music-toggle");
 function showMusic() {
   const on = sfx.isMusicOn();
   musicButton.dataset.off = String(!on);
-  musicButton.setAttribute("aria-label", on ? "배경음악 끄기" : "배경음악 켜기");
-  musicButton.title = on ? "배경음악 끄기" : "배경음악 켜기";
+  const t = on ? tr("배경음악 끄기", "Turn music off") : tr("배경음악 켜기", "Turn music on");
+  musicButton.setAttribute("aria-label", t);
+  musicButton.title = t;
 }
 musicButton.addEventListener("click", () => {
   sfx.setMusic(!sfx.isMusicOn());
