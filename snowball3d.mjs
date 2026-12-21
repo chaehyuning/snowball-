@@ -10,7 +10,6 @@ let seed = 1;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function ctex(w, h, draw, { flip = false, repeat = false } = {}) {
   const c = document.createElement("canvas");
@@ -354,7 +353,7 @@ function makeGlass() {
       thickness: 0,
       ior: 1.5,
       specularIntensity: 1,
-      envMapIntensity: 1.2,
+      envMapIntensity: 0.8,
       transparent: true,
       depthWrite: false,
     });
@@ -896,12 +895,10 @@ function buildFuji() {
       ["landmark", mountain, "후지산", V(-0.22, -0.1, -0.3)],
       ["ground", ground, "벚나무·5층 목조탑|지면", V(-0.75, GY, 0.1)],
     ],
-    labels: { sky: "하늘 배경", particles: "눈·벚꽃잎" },
     particles: [
       { type: "points", count: 160, size: 0.08, fall: 0.13 },
       { type: "leaf", shape: "petal", count: 110, size: 0.055, fall: 0.1, colors: ["#f6a9c2", "#fbd0de", "#f48fb1", "#ffffff"] },
     ],
-    off: { dome: 1.45, particles: 0.95, sky: 0.55, landmark: 0.22, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "富士山", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
   };
 }
@@ -1135,12 +1132,10 @@ function buildSeoul() {
       ["hill", hill, "남산·팔각정", V(-0.36, GY + 0.06, 0.05)],
       ["ground", city, "서울 야경|한강 지면", V(0.76, GY - 0.02, 0.3)],
     ],
-    labels: { sky: "밤하늘 배경", particles: "눈·별빛" },
     particles: [
       { type: "points", count: 130, size: 0.08, fall: 0.13 },
       { type: "points", count: 90, size: 0.09, star: true, additive: true, colors: ["#ffd98c", "#dfe8ff", "#ffffff"], fall: 0.06, hover: 0.12 },
     ],
-    off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.45, hill: 0.12, ground: -0.2, ring: -0.55, pedestal: -0.85, plate: -1.15 },
     plate: { text: "N서울타워", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
   };
 }
@@ -1348,12 +1343,10 @@ function buildQuebec() {
       ["landmark", ch, "샤토 프롱트낙", V(-0.15, 0.0, -0.14)],
       ["ground", groundG, "단풍나무·언덕|오솔길·낙엽", V(-0.76, GY, 0.05)],
     ],
-    labels: { sky: "노을 하늘 배경", particles: "단풍잎·반짝이" },
     particles: [
       { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.1, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.06, hover: 0.15 },
     ],
-    off: { dome: 1.6, particles: 1.1, sky: 0.7, landmark: 0.34, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "Château Frontenac", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
   };
 }
@@ -1552,12 +1545,10 @@ function buildBeijing() {
       ["landmark", palace, "자금성 전각|대리석 기단·홍등", V(-0.36, GY + 0.1, 0.2)],
       ["ground", ground, "은행나무|대리석 지면", V(-0.76, GY, 0.1)],
     ],
-    labels: { sky: "하늘 배경", particles: "은행잎·골드 반짝이" },
     particles: [
       { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.1, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
       { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.06, hover: 0.15 },
     ],
-    off: { dome: 1.55, particles: 1.05, sky: 0.65, landmark: 0.25, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
   };
 }
@@ -1755,51 +1746,26 @@ function buildSydney() {
       ["landmark", opera, "시드니 오페라하우스", V(0.1, GY + 0.14, 0.12)],
       ["ground", ground, "시드니 하버·페리|모래 해변 지면", V(0.72, GY, 0.25)],
     ],
-    labels: { sky: "하늘 배경", particles: "버블·물방울" },
     particles: [{ type: "bubble", count: 80, size: 0.03, rise: 0.05 }],
-    off: { dome: 1.7, particles: 1.2, sky: 0.8, bridge: 0.48, landmark: 0.2, ground: 0, ring: -0.42, pedestal: -0.72, plate: -1.02 },
     plate: { text: "Sydney Opera House", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
   };
 }
 
 const BUILDERS = { japan: buildFuji, korea: buildSeoul, canada: buildQuebec, china: buildBeijing, australia: buildSydney };
-export const has3D = (id) => Boolean(BUILDERS[id]);
 
-export function open3D(id, title) {
+export function mount3D(host, id, { paused = () => false } = {}) {
   const spec = BUILDERS[id]?.();
-  if (!spec) return;
-  const el = document.createElement("div");
-  el.className = "s3d";
-  el.setAttribute("role", "dialog");
-  el.setAttribute("aria-modal", "true");
-  el.setAttribute("aria-label", title);
-  el.innerHTML = `
-    <p class="s3d-title"></p>
-    <div class="s3d-stage"><canvas class="s3d-gl"></canvas><canvas class="s3d-labels"></canvas></div>
-    <p class="s3d-hint">끌어서 돌리고, 누르면 흔들려요</p>
-    <div class="s3d-actions">
-      <button type="button" class="s3d-explode">분해해 보기</button>
-      <button type="button" class="s3d-close">닫기</button>
-    </div>`;
-  el.querySelector(".s3d-title").textContent = title;
-  document.body.append(el);
-  document.body.classList.add("letter-open", "s3d-open");
-  const stage = el.querySelector(".s3d-stage");
-  const glCanvas = el.querySelector(".s3d-gl");
-  const labelCanvas = el.querySelector(".s3d-labels");
-  const lg = labelCanvas.getContext("2d");
-  const shut = () => {
-    el.remove();
-    document.body.classList.remove("letter-open", "s3d-open");
-  };
+  if (!spec) return null;
+  const glCanvas = document.createElement("canvas");
+  glCanvas.className = "globe3d-gl";
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, premultipliedAlpha: true });
   } catch {
-    el.querySelector(".s3d-hint").textContent = "이 기기에서는 3D를 열 수 없어요.";
-    el.querySelector(".s3d-close").addEventListener("click", shut);
-    return;
+    return null;
   }
+  host.append(glCanvas);
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1807,9 +1773,8 @@ export function open3D(id, title) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeeedea);
   scene.environment = envMap(renderer);
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 80);
+  const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 80);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2aa, 1.0));
   const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
   key.position.set(-2.4, 4.2, 3.2);
@@ -1825,8 +1790,12 @@ export function open3D(id, title) {
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
   fill.position.set(3, 2, -2);
   scene.add(key, fill);
+  const lift = new THREE.Group();
   const root = new THREE.Group();
-  scene.add(root);
+  lift.position.y = -1.52;
+  root.position.y = 1.52;
+  lift.add(root);
+  scene.add(lift);
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
@@ -1843,161 +1812,33 @@ export function open3D(id, title) {
   composer.addPass(new OutputPass());
   const glass = makeGlass();
   const pt = particles(spec.particles);
-  const ped = pedestal(spec.plate.trim, spec.plate.text, spec.plate.style);
-  const groups = {};
-  const add = (k, obj) => {
-    const wrap = new THREE.Group();
-    wrap.add(obj);
-    root.add(wrap);
-    groups[k] = wrap;
-  };
-  add("dome", glass.domeGroup);
-  add("particles", pt.group);
-  add("sky", spec.sky);
-  for (const [k, obj] of spec.pieces) add(k, obj);
-  add("low", glass.low);
-  add("ring", mountRing(spec.plate.ring));
-  add("pedestal", ped);
-  add("plate", basePlate());
-  const OFF = spec.off;
-  const ORDER = Object.keys(OFF);
-  const LABELS = [
-    ["dome", "유리 돔", V(0.6, 0.65, 0.3)],
-    ["particles", spec.labels.particles, V(0.72, 0.2, 0.25)],
-    ["sky", spec.labels.sky, V(-0.86, 0.2, -0.3)],
-    ...spec.pieces.map(([k, , label, anchor]) => [k, label, anchor]),
-    ["ring", "고정 링", V(-0.62, -0.8, 0)],
-    ["pedestal", "받침대", V(0.8, -1.2, 0.2)],
-    ["pedestal", `명판|${spec.plate.text}`, ped.userData.plateAnchor.clone().add(V(-0.12, 0, 0))],
-    ["plate", "바닥판", V(0.97, -1.49, 0)],
-  ];
-  let explode = 0;
-  let exFrom = 0;
-  let exTo = 0;
-  let exStart = 0;
-  let yaw = -0.4;
-  let pitch = 0.1;
-  let vyaw = 0;
-  let dragging = false;
-  let moved = 0;
-  let lastX = 0;
-  let lastY = 0;
-  let idle = 0;
-  let w = 1;
-  let h = 1;
+  const sky = new THREE.Group();
+  sky.add(spec.sky);
+  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style), basePlate());
+  for (const [, obj] of spec.pieces) root.add(obj);
+  glass.lip.visible = false;
+  const VIS_H = 3.53;
+  const CY = -0.235;
+  const PITCH = 0.1;
   const resize = () => {
-    const r = stage.getBoundingClientRect();
-    w = Math.max(1, r.width);
-    h = Math.max(1, r.height);
+    const r = host.getBoundingClientRect();
+    const w = Math.max(1, r.width);
+    const h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     composer.setSize(w, h);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    labelCanvas.width = w * dpr;
-    labelCanvas.height = h * dpr;
-    lg.setTransform(dpr, 0, 0, dpr, 0, 0);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const d = Math.max(VIS_H, 2.353 / camera.aspect) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    camera.position.set(0, CY + Math.sin(PITCH) * d, Math.cos(PITCH) * d);
+    camera.lookAt(0, CY, 0);
   };
   const ro = new ResizeObserver(resize);
-  ro.observe(stage);
+  ro.observe(host);
   resize();
-  const fit = (e) => {
-    const top = lerp(1.05, 1.05 + OFF.dome, e);
-    const bottom = lerp(-1.52, -1.52 + OFF.plate, e);
-    const height = top - bottom + 0.6;
-    const width = e > 0.05 ? 2.4 + 1.9 * e : 2.45;
-    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    return { d: Math.max(height / (2 * t), width / (2 * t * camera.aspect)), cy: (top + bottom) / 2 };
-  };
-  glCanvas.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    moved = 0;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    glCanvas.setPointerCapture(e.pointerId);
-  });
-  glCanvas.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    vyaw = dx * 0.008;
-    yaw += vyaw;
-    pitch = Math.max(-0.2, Math.min(0.6, pitch + dy * 0.004));
-    idle = 0;
-  });
-  const release = () => {
-    if (!dragging) return;
-    dragging = false;
-    if (moved < 8) {
-      pt.stir(1);
-      navigator.vibrate?.(10);
-    }
-  };
-  glCanvas.addEventListener("pointerup", release);
-  glCanvas.addEventListener("pointercancel", release);
-  const btn = el.querySelector(".s3d-explode");
-  btn.addEventListener("click", () => {
-    exFrom = explode;
-    exTo = exTo ? 0 : 1;
-    exStart = performance.now();
-    btn.textContent = exTo ? "다시 합치기" : "분해해 보기";
-    if (exTo) pt.stir(0.4);
-  });
-  const tmp = new THREE.Vector3();
-  const drawLabels = (alpha) => {
-    lg.clearRect(0, 0, w, h);
-    if (alpha <= 0) return;
-    lg.save();
-    lg.globalAlpha = alpha;
-    lg.strokeStyle = "rgba(40,40,45,0.35)";
-    lg.setLineDash([5, 5]);
-    lg.beginPath();
-    lg.moveTo(w / 2, 6);
-    lg.lineTo(w / 2, h - 6);
-    lg.stroke();
-    lg.setLineDash([]);
-    lg.textBaseline = "middle";
-    const used = { left: [], right: [] };
-    const colW = Math.min(150, w * 0.26);
-    for (const [k, text, anchor] of LABELS) {
-      tmp.copy(anchor);
-      groups[k].localToWorld(tmp);
-      tmp.project(camera);
-      const ax = (tmp.x * 0.5 + 0.5) * w;
-      const ay = (-tmp.y * 0.5 + 0.5) * h;
-      const side = ax < w / 2 ? "left" : "right";
-      let y = ay;
-      for (const u of used[side]) if (Math.abs(u - y) < 34) y = u + (y < u ? -34 : 34);
-      used[side].push(y);
-      const tx = side === "left" ? 8 : w - 8;
-      const ex = side === "left" ? colW : w - colW;
-      lg.strokeStyle = "rgba(30,30,35,0.7)";
-      lg.lineWidth = 1;
-      lg.beginPath();
-      lg.moveTo(ax, ay);
-      lg.lineTo(side === "left" ? Math.min(ax - 10, ex + 18) : Math.max(ax + 10, ex - 18), y);
-      lg.lineTo(ex, y);
-      lg.stroke();
-      lg.fillStyle = "#1e1e22";
-      lg.beginPath();
-      lg.arc(ax, ay, 3, 0, TAU);
-      lg.fill();
-      lg.textAlign = side === "left" ? "left" : "right";
-      const [a, ...b] = text.split("|");
-      lg.font = "700 14px Pretendard, sans-serif";
-      lg.fillText(a, tx, y - (b.length ? 9 : 0), colW - 12);
-      if (b.length) {
-        lg.font = "500 12px Pretendard, sans-serif";
-        lg.fillStyle = "rgba(30,30,35,0.7)";
-        lg.fillText(b.join(" "), tx, y + 9, colW - 12);
-      }
-    }
-    lg.restore();
-  };
+  let yaw = -0.4;
+  let bob = 0;
+  let squash = 0;
   let raf = 0;
   let last = performance.now();
   let frames = 0;
@@ -2005,30 +1846,15 @@ export function open3D(id, title) {
   let alive = true;
   const frame = (now) => {
     if (!alive) return;
+    raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (exStart) {
-      const f = Math.min(1, (now - exStart) / 1500);
-      explode = lerp(exFrom, exTo, f);
-      if (f >= 1) exStart = 0;
-    }
-    ORDER.forEach((k, i) => {
-      const e = ease(Math.min(1, Math.max(0, explode * (1 + ORDER.length * 0.035) - i * 0.035)));
-      groups[k].position.y = OFF[k] * e;
-    });
-    glass.low.visible = explode < 0.5;
-    glass.lowMat.opacity = 1 - Math.min(1, explode * 2);
-    glass.lip.material.opacity = Math.min(1, explode * 2);
-    if (!dragging) {
-      idle += dt;
-      vyaw *= 0.94;
-      yaw += vyaw + (idle > 2 ? dt * 0.16 : 0);
-    }
+    if (paused()) return;
+    yaw += dt * 0.12;
     root.rotation.y = yaw;
-    groups.sky.rotation.y = -yaw;
-    const { d, cy } = fit(ease(explode));
-    camera.position.set(0, cy + Math.sin(pitch) * d, Math.cos(pitch) * d);
-    camera.lookAt(0, cy, 0);
+    sky.rotation.y = -yaw;
+    lift.position.y = -1.52 - bob * (VIS_H / 600);
+    lift.scale.set(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7);
     pt.step(dt, now / 1000);
     const t0 = performance.now();
     if (gtao.enabled) composer.render();
@@ -2038,30 +1864,31 @@ export function open3D(id, title) {
       cost += performance.now() - t0;
       if (frames === 40 && cost / 40 > 22) gtao.enabled = false;
     }
-    drawLabels(Math.max(0, (explode - 0.7) / 0.3));
-    raf = requestAnimationFrame(frame);
   };
-  pt.stir(1.1);
+  pt.stir(0.8);
   raf = requestAnimationFrame(frame);
-  const close = () => {
-    alive = false;
-    cancelAnimationFrame(raf);
-    ro.disconnect();
-    document.removeEventListener("keydown", onKey);
-    scene.traverse((o) => {
-      o.geometry?.dispose();
-      for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
-        m.map?.dispose();
-        m.dispose();
-      }
-    });
-    scene.environment?.dispose();
-    composer.dispose();
-    target.dispose();
-    renderer.dispose();
-    shut();
+  return {
+    stir: (power) => pt.stir(power),
+    pose: (offsetPx, sq) => {
+      bob = offsetPx;
+      squash = sq;
+    },
+    dispose: () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+          m.map?.dispose();
+          m.dispose();
+        }
+      });
+      scene.environment?.dispose();
+      composer.dispose();
+      target.dispose();
+      renderer.dispose();
+      glCanvas.remove();
+    },
   };
-  const onKey = (e) => e.key === "Escape" && close();
-  document.addEventListener("keydown", onKey);
-  el.querySelector(".s3d-close").addEventListener("click", close);
 }

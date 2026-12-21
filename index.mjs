@@ -121,18 +121,30 @@ function toGlobe(clientX, clientY) {
 
 // 손끝 햅틱: 입자가 팍 흩어지거나 흔들 때 폰이 짧게 "통" 울림 (진동을 지원하는 폰만, 너무 잦지 않게)
 let lastBuzz = 0;
+let tick = null;
 function buzz(pattern) {
-  if (!navigator.vibrate) return;
   const now = performance.now();
   if (now - lastBuzz < 70) return;
   lastBuzz = now;
-  try {
-    navigator.vibrate(pattern);
-  } catch {}
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch {}
+    return;
+  }
+  if (!tick) {
+    tick = document.createElement("label");
+    tick.className = "haptic-tick";
+    tick.setAttribute("aria-hidden", "true");
+    tick.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+    document.body.append(tick);
+  }
+  tick.click();
 }
 
 function pop(power) {
   burst(pressPoint.x, pressPoint.y, power);
+  view3d?.stir(0.55 + 0.6 * power);
   // 세게 터뜨리면 "통-톡" 두 번, 살짝 탭하면 짧게 한 번
   buzz(power > 0.8 ? [20, 40, 12] : Math.round(10 + power * 8));
   startAutoShake(power);
@@ -378,6 +390,7 @@ export function motionShake(power, dirX = 0, dirY = 0) {
     }
   }
   stir = Math.min(5, stir + 2 * k);
+  view3d?.stir(0.5 + 0.5 * k);
   startAutoShake(0.4 + 0.4 * k);
   sfx.shake(k, scene.id);
   buzz(Math.round(10 + 12 * k));
@@ -521,8 +534,40 @@ window.addEventListener("snowball:focus", (e) => {
   if (target && scene && !layerCache.has(target.id)) warmNeighbours(target);
 });
 
+const HAS_3D = ["japan", "korea", "canada", "china", "australia"];
+let view3d = null;
+let want3d = "";
+const host3d = document.createElement("div");
+host3d.className = "globe3d";
+canvas.after(host3d);
+const place3d = () => {
+  host3d.style.left = `${canvas.offsetLeft}px`;
+  host3d.style.top = `${canvas.offsetTop}px`;
+  host3d.style.width = `${canvas.offsetWidth}px`;
+  host3d.style.height = `${canvas.offsetHeight}px`;
+};
+const ro3d = new ResizeObserver(place3d);
+ro3d.observe(canvas);
+ro3d.observe(canvas.parentElement);
+window.addEventListener("resize", place3d);
+function show3D(id) {
+  if (want3d === id) return;
+  want3d = id;
+  view3d?.dispose();
+  view3d = null;
+  if (!HAS_3D.includes(id)) return;
+  place3d();
+  import("./snowball3d.mjs")
+    .then((m) => {
+      if (want3d !== id) return;
+      view3d = m.mount3D(host3d, id, { paused: covered });
+    })
+    .catch(() => {});
+}
+
 function loadScene(id) {
   scene = SCENES.find((s) => s.id === id) || SCENES[0];
+  show3D(scene.id);
   layers = layersFor(scene);
   warmNeighbours();
   particles = Array.from({ length: scene.particles.count }, () => {
@@ -641,11 +686,7 @@ document.querySelector(".globe-open").addEventListener("click", () => openPicker
   toggle.addEventListener("click", () => setOpen(menu.hidden));
   document.addEventListener("pointerdown", (e) => !menu.hidden && !e.target.closest(".tools") && setOpen(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && !menu.hidden && setOpen(false));
-  for (const sel of [".view3d-btn", ".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
-  toggle.addEventListener("click", () => (menu.querySelector(".view3d-btn").hidden = !["japan", "korea", "canada", "china", "australia"].includes(scene.id)));
-  menu.querySelector(".view3d-btn").addEventListener("click", () =>
-    import("./snowball3d.mjs").then((m) => m.open3D(scene.id, `${PLACES[scene.id]?.landmark || ""} 스노우볼 3D`)),
-  );
+  for (const sel of [".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
 }
 
 // 처음 방문이면 튜토리얼 (지구본 선택창이 떠 있으면 닫힌 뒤에)
@@ -765,6 +806,7 @@ canvas.addEventListener("pointermove", (e) => {
   const now = performance.now();
   if (dir && dir !== lastShakeDir && Math.abs(next - target) > 2 && now - lastShakeSound > 140) {
     sfx.shake(Math.min(1, Math.abs(next - target) / 12), scene.id);
+    view3d?.stir(Math.min(0.35, Math.abs(next - target) / 40));
     buzz(8);
     lastShakeSound = now;
   }
@@ -1429,6 +1471,13 @@ function frame(t) {
   const accel = globeVel - prevGlobeVel;
   prevGlobeVel = globeVel;
 
+  if (view3d) {
+    view3d.pose(offset * VISUAL_SHAKE, squash);
+    ctx.clearRect(0, 0, W, H);
+    fadeFrom = null;
+    requestAnimationFrame(frame);
+    return;
+  }
   update(t, accel);
   draw(t);
 
