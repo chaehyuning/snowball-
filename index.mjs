@@ -491,7 +491,7 @@ function warmNeighbours(soon = null) {
   clearTimeout(warmTimer);
   const i = SCENES.indexOf(scene);
   const queue = [soon, SCENES[(i + 1) % SCENES.length], SCENES[(i - 1 + SCENES.length) % SCENES.length]].filter(
-    (t, k, all) => t && t !== scene && !layerCache.has(t.id) && all.indexOf(t) === k,
+    (t, k, all) => t && t !== scene && !uses3d(t.id) && !layerCache.has(t.id) && all.indexOf(t) === k,
   );
   const current = scene.id;
   let target = null;
@@ -536,7 +536,7 @@ function warmNeighbours(soon = null) {
 // 지구본에서 가운데로 온 나라
 window.addEventListener("snowball:focus", (e) => {
   const target = SCENES.find((s) => s.id === e.detail);
-  if (target && scene && !layerCache.has(target.id)) warmNeighbours(target);
+  if (target && scene && !uses3d(target.id) && !layerCache.has(target.id)) warmNeighbours(target);
 });
 
 const HAS_3D = ["japan", "korea", "canada", "china", "australia", "finland", "turkey", "france", "egypt", "spain", "bolivia", "taiwan"];
@@ -556,7 +556,8 @@ ro3d.observe(canvas);
 ro3d.observe(canvas.parentElement);
 window.addEventListener("resize", place3d);
 let failed3d = false;
-const pending3d = () => !failed3d && HAS_3D.includes(scene?.id);
+const uses3d = (id) => !failed3d && HAS_3D.includes(id);
+const pending3d = () => uses3d(scene?.id);
 function show3D(id) {
   if (want3d === id) return;
   want3d = id;
@@ -587,7 +588,7 @@ function show3D(id) {
 function loadScene(id) {
   scene = SCENES.find((s) => s.id === id) || SCENES[0];
   show3D(scene.id);
-  layers = layersFor(scene);
+  layers = pending3d() ? null : layersFor(scene);
   warmNeighbours();
   particles = Array.from({ length: scene.particles.count }, () => {
     const p = makeParticle();
@@ -1485,6 +1486,7 @@ const covered = () =>
 
 // 한 장면 그리기: 받침 그림자 → 받침 뒤 → 장면 → 입자 → 유리 → 받침 앞
 function draw(t) {
+  layers ||= layersFor(scene);
   ctx.clearRect(0, 0, W, H);
 
   // 바닥 그림자. 들어 올리면 옅어짐
