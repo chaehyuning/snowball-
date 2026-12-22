@@ -3,6 +3,13 @@ import { EffectComposer, RenderPass, GTAOPass, OutputPass } from "./vendor/three
 import { trace } from "./trace.mjs";
 
 const LITE = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
+const isSafe = () => {
+  try {
+    return localStorage.getItem("snowball-safe3d") === "1";
+  } catch {
+    return false;
+  }
+};
 
 const GY = -0.55;
 const DISC_R = 0.82;
@@ -5787,15 +5794,16 @@ function getEngine(host) {
   if (engine) return engine;
   const canvas = document.createElement("canvas");
   canvas.className = "globe3d-gl";
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  const lite = LITE;
+  const safe = isSafe();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !safe, alpha: true, powerPreference: safe ? "default" : "high-performance" });
+  const lite = LITE || safe;
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, safe ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.localClippingEnabled = true;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !safe;
   renderer.shadowMap.type = lite ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
   const scene = new THREE.Scene();
   scene.environment = envMap(renderer);
@@ -5979,6 +5987,46 @@ function grow(obj, want) {
 
 const TEX_KEYS = ["map", "alphaMap", "emissiveMap", "bumpMap", "roughnessMap", "matcap"];
 
+const PLAIN_KEYS = ["color", "map", "roughness", "metalness", "roughnessMap", "metalnessMap", "emissive", "emissiveMap", "emissiveIntensity", "bumpMap", "bumpScale", "normalMap", "alphaMap", "side", "transparent", "opacity", "depthWrite", "envMapIntensity", "vertexColors", "flatShading"];
+
+function simplify(root) {
+  const done = new Map();
+  root.traverse((o) => {
+    if (!o.material) return;
+    const swap = (m) => {
+      if (!m.isMeshPhysicalMaterial) return m;
+      if (!done.has(m)) {
+        const n = new THREE.MeshStandardMaterial();
+        for (const k of PLAIN_KEYS) if (m[k] !== undefined) n[k] = m[k]?.isColor ? m[k].clone() : m[k];
+        n.roughness = Math.max(0.2, m.roughness * (1 - (m.clearcoat || 0) * 0.3));
+        done.set(m, n);
+        m.dispose();
+      }
+      return done.get(m);
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+  });
+}
+
+async function prepare(E, obj) {
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  const texs = new Set();
+  obj.traverse((o) => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const k of TEX_KEYS) if (m[k]) texs.add(m[k]);
+  });
+  let n = 0;
+  for (const t of texs) {
+    try {
+      E.renderer.initTexture(t);
+    } catch {}
+    if (++n % 3 === 0) await frame();
+  }
+  try {
+    if (E.renderer.compileAsync) await E.renderer.compileAsync(E.scene, E.camera);
+  } catch {}
+  await frame();
+}
+
 function disposeTree(root) {
   const canvases = new Set();
   root.traverse((o) => {
@@ -6038,7 +6086,7 @@ export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
   } catch {
     return null;
   }
-  trace("build:" + id, E.gpu);
+  trace("build:" + id, E.gpu + (isSafe() ? " safe" : ""));
   const spec = BUILDERS[id]();
   trace("built");
   const lift = new THREE.Group();
@@ -6084,6 +6132,7 @@ export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
   }
   turn.add(content);
   if (spec.light) gradeScene(turn, spec.light);
+  if (LITE) simplify(turn);
   glass.lip.visible = false;
   E.scene.add(lift);
   let yaw = 0;
@@ -6134,7 +6183,11 @@ export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
   };
   let drawn = 0;
   pt.stir(0.9);
-  raf = requestAnimationFrame(frame);
+  prepare(E, lift).then(() => {
+    if (!alive) return;
+    trace("compiled");
+    raf = requestAnimationFrame(frame);
+  });
   return {
     stir: (power) => pt.stir(power),
     setPlate: (text) => ped.userData.setPlate(text || plateBase),

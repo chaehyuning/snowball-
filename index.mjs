@@ -151,7 +151,7 @@ function pop(power) {
   burst(pressPoint.x, pressPoint.y, power);
   view3d?.stir(0.55 + 0.6 * power);
   // 세게 터뜨리면 "통-톡" 두 번, 살짝 탭하면 짧게 한 번
-  buzz(power > 0.8 ? [20, 40, 12] : Math.round(10 + power * 8));
+  buzz(power > 0.8 ? [45, 60, 35] : Math.round(28 + power * 22));
   startAutoShake(power);
   squashVel += 0.16 * power;
   sfx.pop(power, scene.id);
@@ -398,7 +398,7 @@ export function motionShake(power, dirX = 0, dirY = 0) {
   view3d?.stir(0.5 + 0.5 * k);
   startAutoShake(0.4 + 0.4 * k);
   sfx.shake(k, scene.id);
-  buzz(Math.round(10 + 12 * k));
+  buzz(Math.round(30 + 30 * k));
   markShaken();
 }
 
@@ -586,7 +586,10 @@ function show3D(id) {
     .then((m) => {
       if (want3d !== id) return;
       const next = m.mount3D(host3d, id, { paused: covered, plate: platePin?.id === id ? platePin.text : "" });
-      if (!next) failed3d = true;
+      if (!next) {
+        failed3d = true;
+        blockedNote();
+      }
       host3d.hidden = !next;
       view3d = next;
     })
@@ -594,6 +597,23 @@ function show3D(id) {
       failed3d = true;
       host3d.hidden = true;
     });
+}
+
+function blockedNote() {
+  if (document.querySelector(".blocked-note")) return;
+  const msg = tr("브라우저가 3D를 막았어요. 크롬 앱을 완전히 닫았다가 다시 열면 돌아와요.", "The browser blocked 3D. Fully close and reopen the browser to restore it.");
+  const prev = document.querySelector(".crash-note");
+  if (prev) {
+    prev.classList.add("blocked-note");
+    prev.textContent = msg + " · " + prev.textContent;
+    return;
+  }
+  const note = document.createElement("button");
+  note.type = "button";
+  note.className = "crash-note blocked-note";
+  note.textContent = msg;
+  note.addEventListener("click", () => note.remove());
+  document.body.append(note);
 }
 
 function loadScene(id) {
@@ -728,38 +748,6 @@ function markShaken() {
 }
 window.addEventListener("snowball:pop", markShaken);
 
-function stepScene(d) {
-  const i = SCENES.findIndex((s) => s.id === scene.id);
-  switchScene(SCENES[(i + d + SCENES.length) % SCENES.length].id);
-}
-{
-  const BUSY = ["sheet-open", "picker-open", "letter-open", "tour-open", "zen"];
-  const SKIP = "input, textarea, select, .tools-menu, .meta-more, .help, .picker, .letter-view, .keep-modal";
-  let sw = null;
-  window.addEventListener(
-    "touchstart",
-    (e) => {
-      sw = null;
-      if (!phone.matches || e.touches.length !== 1) return;
-      if (BUSY.some((c) => document.body.classList.contains(c)) || e.target.closest(SKIP)) return;
-      const t = e.touches[0];
-      sw = { x: t.clientX, y: t.clientY, t: performance.now() };
-    },
-    { passive: true },
-  );
-  window.addEventListener("touchend", (e) => {
-    if (!sw || e.touches.length) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - sw.x;
-    const dy = t.clientY - sw.y;
-    const ms = performance.now() - sw.t;
-    sw = null;
-    if (ms > 450 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    buzz(10);
-    stepScene(dx < 0 ? 1 : -1);
-  });
-  window.addEventListener("touchcancel", () => (sw = null));
-}
 
 {
   const toggle = document.querySelector(".tools-more-toggle");
@@ -952,7 +940,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (dir && dir !== lastShakeDir && Math.abs(next - target) > 2 && now - lastShakeSound > 140) {
     sfx.shake(Math.min(1, Math.abs(next - target) / 12), scene.id);
     view3d?.stir(Math.min(0.35, Math.abs(next - target) / 40));
-    buzz(8);
+    buzz(25);
     markShaken();
     lastShakeSound = now;
   }
@@ -1447,6 +1435,11 @@ loadWeather(PLACES, () => scene && showWeather());
     note.textContent = `지난 접속 멈춘 단계: ${crash.steps.join(" > ")} · ${crash.info || "-"} · 메모리 ${navigator.deviceMemory || "?"}GB · ${(navigator.userAgent.match(/(Chrome|Version)\/[\d.]+/) || [""])[0]}`;
     note.addEventListener("click", () => note.remove());
     document.body.append(note);
+    if (crash.steps.includes("built")) {
+      try {
+        localStorage.setItem("snowball-safe3d", "1");
+      } catch {}
+    }
   }
   trace("start", "");
 }
