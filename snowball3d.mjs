@@ -5868,6 +5868,7 @@ function getEngine(host) {
   };
   new ResizeObserver(resize).observe(host);
   host.append(canvas);
+  canvas.addEventListener("webglcontextlost", () => trace("lost"));
   resize();
   let frames = 0;
   let cost = 0;
@@ -6084,6 +6085,7 @@ export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
   try {
     E = getEngine(host);
   } catch {
+    trace("no-webgl");
     return null;
   }
   trace("build:" + id, E.gpu + (isSafe() ? " safe" : ""));
