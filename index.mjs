@@ -681,12 +681,6 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && document.body.cl
 // 지구본에서 고를 때는 지구본이 줌인되며 걷히는 동안 그 뒤에서 바로 바뀜 (스노우볼끼리 겹쳐 보이는 디졸브는 생략)
 const pickFromGlobe = (id) => switchScene(id, { fade: false });
 
-// 1이면 다음 나라, -1이면 이전 나라. 끝에서는 처음으로 돌아감
-function stepScene(dir) {
-  const i = SCENES.indexOf(scene);
-  switchScene(SCENES[(i + dir + SCENES.length) % SCENES.length].id);
-}
-
 for (const button of document.querySelectorAll("[data-scene]")) {
   button.addEventListener("click", () => switchScene(button.dataset.scene));
 }
@@ -779,8 +773,6 @@ window.addEventListener("hashchange", () => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") stepScene(1);
-  if (e.key === "ArrowLeft") stepScene(-1);
   if (e.key === " " && e.target === document.body) {
     e.preventDefault();
     pressPoint = { x: globe.x, y: globe.y + 80 };
