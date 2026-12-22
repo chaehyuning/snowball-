@@ -21,6 +21,7 @@ export const PLACES = {
 };
 
 const RAD = Math.PI / 180;
+const COARSE = matchMedia("(pointer: coarse)").matches;
 const MAX_TILT = 50;
 
 let landMask = null; // 경도 720 × 위도 360 칸마다 육지면 1
@@ -327,7 +328,7 @@ function tick() {
 
 function draw() {
   const { canvas } = ui;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, COARSE ? 1.25 : 1.5);
   const cssSize = canvas.getBoundingClientRect().width;
   const size = Math.round(cssSize * dpr);
   if (canvas.width !== size) {
@@ -338,7 +339,23 @@ function draw() {
   const cx = size / 2;
   const cy = size / 2;
   const R = size * 0.4;
+  const key = `${size}:${state.lon.toFixed(2)}:${state.lat.toFixed(2)}`;
+  if (state.baseKey !== key) {
+    state.baseKey = key;
+    paintBase(size, cx, cy, R);
+  }
+  g.clearRect(0, 0, size, size);
+  g.drawImage(state.base, 0, 0);
+  drawPins(g, size, cx, cy, R);
+}
 
+function paintBase(size, cx, cy, R) {
+  if (!state.base || state.base.width !== size) {
+    state.base = document.createElement("canvas");
+    state.base.width = state.base.height = size;
+    state.image = null;
+  }
+  const g = state.base.getContext("2d");
   if (!state.image) state.image = g.createImageData(size, size);
   const img = state.image;
   const px = img.data;
@@ -401,6 +418,13 @@ function draw() {
   atmo.addColorStop(1, "rgba(120,190,255,0)");
   g.fillStyle = atmo;
   g.fillRect(0, 0, size, size);
+}
+
+function drawPins(g, size, cx, cy, R) {
+  const phi0 = state.lat * RAD;
+  const sinP = Math.sin(phi0);
+  const cosP = Math.cos(phi0);
+  const lam0 = state.lon;
 
   // 핀: 앞면에 있는 나라만. 고른 나라는 크게, 맨 위에
   state.pins = [];
