@@ -83,137 +83,137 @@ const INFO = {
 const TRAVEL = {
   "japan": {
     "tz": "Asia/Tokyo",
-    "best": "3월 말~4월 중순 이른 아침 · 오후엔 구름에 가리기 쉬움",
-    "symbol": "벚꽃잎 — 짧게 피고 지는 봄",
-    "story": "벚꽃이 피는 4월 초 이른 아침, 아라쿠라야마 공원의 398개 계단을 오르면 숨이 찰 즈음 시야가 확 열립니다. 분홍 벚꽃과 붉은 5층탑 너머로 눈 덮인 후지산이 한 장의 엽서처럼 겹쳐 서요. 바람이 한 번 불면 꽃잎이 산을 가로질러 흩날립니다."
+    "best": "3월 말부터 4월 중순 사이 이른 아침에 가세요. 오후에는 구름이 산을 가리는 날이 많아요.",
+    "symbol": "흔들면 벚꽃잎이 날려요.",
+    "story": "벚꽃이 피는 4월 초 이른 아침, 아라쿠라야마 공원의 398개 계단을 오르면 숨이 찰 즈음 시야가 확 열립니다. 분홍 벚꽃과 붉은 5층탑 너머로 눈 덮인 후지산이 겹쳐 보여요. 바람이 한 번 불면 꽃잎이 산을 가로질러 흩날립니다."
   },
   "korea": {
     "tz": "Asia/Seoul",
-    "best": "해 진 직후 블루아워 · 도시 불빛이 하나둘 켜질 때",
-    "symbol": "반짝이는 불빛 — 잠들지 않는 서울",
+    "best": "해가 진 직후, 도심에 불이 하나둘 켜질 때 올라가세요.",
+    "symbol": "흔들면 불빛 알갱이가 떠올라요.",
     "story": "해가 넘어가면 서울 한가운데 남산 위 타워에 불이 들어옵니다. 산책로를 따라 천천히 오르면 발아래로 도심과 한강의 불빛이 번져 가고, 난간마다 걸린 사랑의 자물쇠가 바람에 달그락거려요."
   },
   "canada": {
     "tz": "America/Toronto",
-    "best": "10월 초중순 해 질 녘 · 단풍이 가장 붉을 때",
-    "symbol": "단풍잎 — 캐나다 국기의 잎",
-    "story": "10월의 퀘벡은 도시 전체가 붉고 노랗게 물듭니다. 언덕 위 단풍나무 아래 앉아 강 쪽을 내려다보면, 금빛 노을 속에 샤토 프롱트낙의 녹색 지붕이 동화처럼 서 있어요. 드라마 〈도깨비〉의 그 언덕이 바로 이 풍경입니다."
+    "best": "10월 초중순 해 질 녘에 가세요. 단풍이 가장 붉을 때예요.",
+    "symbol": "흔들면 단풍잎이 떨어져요. 캐나다 국기에 그려진 잎이에요.",
+    "story": "10월의 퀘벡은 도시 전체가 붉고 노랗게 물듭니다. 언덕 위 단풍나무 아래 앉아 강 쪽을 내려다보면, 금빛 노을 속에 샤토 프롱트낙의 녹색 구리 지붕이 빛을 받아요. 드라마 〈도깨비〉의 그 언덕이 바로 이 풍경입니다."
   },
   "australia": {
     "tz": "Australia/Sydney",
-    "best": "해 질 녘 · 서큘러 키에서 지붕이 분홍빛으로 물들 때",
-    "symbol": "물방울 — 항구를 가르는 물보라",
-    "story": "1957년, 덴마크 건축가 예른 웃손의 스케치가 국제 공모에서 뽑혔습니다. 조가비 같기도, 바람을 품은 돛 같기도 한 지붕은 너무 어려워 열두 번 넘게 설계를 고친 끝에, 1962년 모든 곡면을 지름 75m짜리 구 하나에서 잘라내는 방법으로 풀었어요. 그 위를 105만 장이 넘는 흰 타일이 덮습니다. 바로 뒤 강철 아치의 하버 브리지와 나란히 서면, 곧은 다리와 둥근 돛이 항구를 함께 완성해요."
+    "best": "해 질 녘 서큘러 키에서 보세요. 지붕 타일이 분홍빛으로 물들어요.",
+    "symbol": "흔들면 물보라가 튀어 올라요.",
+    "story": "1957년, 덴마크 건축가 예른 웃손의 스케치가 국제 공모에서 뽑혔습니다. 돛 모양 지붕은 너무 어려워 열두 번 넘게 설계를 고친 끝에, 1962년 모든 곡면을 반지름 75m짜리 구 하나에서 잘라내는 방법으로 풀었어요. 그 위를 105만 장이 넘는 흰 타일이 덮습니다. 바로 뒤로 강철 아치의 하버 브리지가 항구를 가로질러요."
   },
   "finland": {
     "tz": "Europe/Helsinki",
-    "best": "9월 말~10월, 2월 말~3월의 맑은 밤 · 오로라가 자주 뜨는 때",
-    "symbol": "눈꽃 — 북극권의 겨울",
-    "story": "산타클로스 마을 한가운데 그어진 흰 선을 한 발로 넘으면, 그 순간 북극권 안에 들어섭니다. 산타 우체국에서 엽서를 부치고 나오면 하늘에서 초록빛 오로라가 커튼처럼 흔들리고, 발밑에서 눈이 뽀드득 울려요."
+    "best": "9월 말~10월이나 2월 말~3월의 맑은 밤에 가세요. 오로라가 자주 뜨는 때예요.",
+    "symbol": "흔들면 눈송이가 내려요.",
+    "story": "산타클로스 마을 한가운데 그어진 흰 선을 한 발로 넘으면, 그 순간 북극권 안에 들어섭니다. 산타 우체국에서 엽서를 부치고 나오면 하늘에서 초록빛 오로라가 흔들리고, 발밑에서 눈이 뽀드득 울려요."
   },
   "china": {
     "tz": "Asia/Shanghai",
-    "best": "10월 20일~11월 10일 무렵 오후 · 은행잎이 노랗게 물들 때",
-    "symbol": "은행잎과 붉은 등 — 가을의 궁궐",
-    "story": "늦은 오후 북쪽 징산 공원 언덕에 오르면, 자금성의 노란 기와지붕이 끝없이 이어진 금빛 바다처럼 펼쳐집니다. 500년 가까이 황제의 궁궐이던 붉은 담장 사이로 은행잎이 쏟아지고, 처마 밑 붉은 등이 하나둘 켜져요."
+    "best": "10월 20일에서 11월 10일 무렵 오후에 가세요. 은행잎이 노랗게 물드는 때예요.",
+    "symbol": "흔들면 은행잎이 흩날려요.",
+    "story": "늦은 오후 북쪽 징산 공원 언덕에 오르면, 자금성의 노란 기와지붕이 남쪽으로 1km 가까이 이어집니다. 500년 가까이 황제의 궁궐이던 붉은 담장 사이로 은행잎이 쏟아지고, 해가 기울면 기와가 주황빛으로 바뀌어요."
   },
   "egypt": {
     "tz": "Africa/Cairo",
-    "best": "해 뜰 무렵과 해 질 녘 · 한낮 더위를 피해",
-    "symbol": "모래알 — 4,500년의 시간",
+    "best": "한낮 더위를 피해 해 뜰 무렵이나 해 질 녘에 가세요.",
+    "symbol": "흔들면 사막 모래가 일어요.",
     "story": "해가 지평선에 닿을 무렵 기자 고원에 서면, 4,500년 된 돌이 분홍빛에서 금빛으로 천천히 색을 바꿉니다. 사막 바람에 모래가 사르르 흩날리고, 스핑크스는 오늘도 같은 쪽을 바라보고 있어요."
   },
   "france": {
     "tz": "Europe/Paris",
-    "best": "해 진 뒤 매시 정각 · 5분 동안 반짝임",
-    "symbol": "장미 꽃잎 — 사랑의 도시",
+    "best": "해가 진 뒤 매시 정각에 보세요. 5분 동안 반짝여요.",
+    "symbol": "흔들면 장미 꽃잎이 날려요.",
     "story": "해가 지고 정각이 되면 철탑 전체가 5분 동안 2만 개의 전구로 반짝입니다. 트로카데로 광장 계단에 앉아 분수 너머로 그 순간을 기다리면, 주위 사람들이 동시에 작은 탄성을 지르는 소리가 들려요."
   },
   "turkey": {
     "tz": "Europe/Istanbul",
-    "best": "저녁 기도 뒤 조명이 켜질 때 · 예배 시간에는 입장 제한",
-    "symbol": "나비 — 푸른 타일 정원의 날개",
+    "best": "저녁 기도가 끝나고 조명이 켜질 때 가세요. 예배 시간에는 관광객이 들어갈 수 없어요.",
+    "symbol": "흔들면 나비가 날아올라요.",
     "story": "여섯 첨탑에서 기도 시간을 알리는 소리가 울려 퍼지면, 광장의 공기가 잠시 고요해집니다. 안으로 들어서면 2만여 장의 푸른 이즈니크 타일이 둥근 천장 아래서 은은하게 빛나고, 정원의 튤립 위로 나비가 날아올라요."
   },
   "spain": {
     "tz": "Europe/Madrid",
-    "best": "늦은 오후 · 서쪽 창의 붉은 빛이 가득할 때",
-    "symbol": "스테인드글라스 조각 — 빛으로 그린 그림",
-    "story": "오전에는 차분한 푸른빛이, 늦은 오후에는 타오르는 붉은 노을빛이 성당 안을 가득 채웁니다. 가우디가 왜 숲을 닮은 기둥을 세웠는지, 그 빛 아래 서면 온몸으로 느끼게 돼요. 2035년 완공을 목표로 지금도 공사 중인, 시간이 함께 짓는 성당입니다."
+    "best": "늦은 오후에 가세요. 서쪽 창의 붉은 빛이 성당 안에 가득 찰 때예요.",
+    "symbol": "흔들면 스테인드글라스 조각이 떨어져요.",
+    "story": "오전에는 동쪽 창의 푸른빛이, 늦은 오후에는 서쪽 창의 붉은 빛이 성당 안을 채웁니다. 가우디는 기둥을 나무 모양으로 설계했어요. 기둥이 위에서 여러 갈래로 갈라져 45m 높이 천장을 받쳐요. 1882년에 공사를 시작했고 지금도 짓고 있어요."
   },
   "bolivia": {
     "tz": "America/La_Paz",
-    "best": "12월~4월 우기의 해 뜰 무렵 · 물이 얕게 고이고 바람이 멎을 때",
-    "symbol": "소금 결정 — 정육면체로 자라는 소금",
-    "story": "해 뜨기 전 차를 타고 하얀 평원 한가운데로 들어서면, 발목까지 고인 물 위로 하늘이 한 장 더 펼쳐집니다. 바람이 멎는 순간 지평선이 사라지고 구름이 발아래로 흘러가요. 물이 빠진 자리에는 소금 껍질이 육각형으로 갈라져 끝없이 이어집니다."
+    "best": "12월~4월 우기의 해 뜰 무렵에 가세요. 물이 얕게 고이고 바람이 멎는 때예요.",
+    "symbol": "흔들면 정육면체 소금 결정이 떠다녀요.",
+    "story": "해 뜨기 전 차를 타고 하얀 평원 한가운데로 들어서면, 발목까지 고인 물에 하늘이 그대로 비칩니다. 바람이 멎는 순간 지평선이 사라지고 구름이 발아래로 흘러가요. 물이 빠진 자리에는 소금 껍질이 육각형으로 갈라져 지평선까지 이어집니다."
   },
   "taiwan": {
     "tz": "Asia/Taipei",
-    "best": "비 갠 주말 밤 · 차가 막히고 거리가 사람으로 찰 때",
-    "symbol": "네온 빗방울 — 간판 빛을 머금은 비",
+    "best": "비가 갠 주말 밤에 가세요. 거리가 사람으로 가득 차요.",
+    "symbol": "흔들면 네온 색 빗방울이 떨어져요.",
     "story": "비가 그친 밤 시먼딩에 들어서면 머리 위로 분홍·하늘·호박빛 간판이 겹겹이 튀어나오고, 거리를 가로지른 줄마다 빨간 등이 흔들립니다. 젖은 아스팔트에 불빛이 길게 번지고, 노란 택시가 그 빛을 가르며 지나가요. 건물 끝에서 떨어지는 빗방울마저 네온 색으로 물듭니다."
   }
 };
 
 const TRAVEL_EN = {
   japan: {
-    best: "Early mornings, late March to mid-April · clouds often hide it by afternoon",
-    symbol: "Cherry petals — a spring that blooms and falls fast",
-    story: "On an early April morning, climb the 398 steps of Arakurayama Park and the view opens up just as you run out of breath. Pink blossoms and the red five-story pagoda stand in front of snow-capped Fuji like a postcard. One gust of wind and the petals drift across the mountain.",
+    best: "Go early in the morning between late March and mid-April. By afternoon, clouds often cover the mountain.",
+    symbol: "Shake it and cherry petals fly.",
+    story: "On an early April morning, climb the 398 steps of Arakurayama Park and the view opens up just as you run out of breath. Pink blossoms and the red five-story pagoda stand in front of snow-capped Fuji. One gust of wind and the petals drift across the mountain.",
   },
   korea: {
-    best: "Blue hour just after sunset · as the city lights come on",
-    symbol: "Twinkling lights — a city that never sleeps",
+    best: "Go up just after sunset, as the city lights come on.",
+    symbol: "Shake it and specks of light drift up.",
     story: "When the sun goes down, the tower on Namsan in the middle of Seoul lights up. Walk the trail slowly to the top and the lights of downtown and the Han River spread out below, while love locks on every railing rattle in the wind.",
   },
   canada: {
-    best: "Sunset in early to mid October · when the maples are reddest",
-    symbol: "Maple leaf — the leaf on Canada's flag",
-    story: "In October all of Québec turns red and gold. Sit under a maple on the hill and look toward the river: in the golden sunset, the green roofs of Château Frontenac stand like a fairy tale. This is the same hillside seen in the drama Goblin.",
+    best: "Go at sunset in early to mid October, when the maples are reddest.",
+    symbol: "Shake it and maple leaves fall. It is the leaf on Canada's flag.",
+    story: "In October all of Québec turns red and gold. Sit under a maple on the hill and look toward the river: in the golden sunset, the green copper roofs of Château Frontenac catch the light. This is the same hillside seen in the drama Goblin.",
   },
   australia: {
-    best: "Sunset · when the roofs turn pink from Circular Quay",
-    symbol: "Water drops — spray across the harbour",
-    story: "In 1957 a sketch by Danish architect Jørn Utzon won an international competition. The roof, like seashells or sails full of wind, was so hard to build that it was redesigned more than a dozen times, until in 1962 every curve was cut from one sphere 75 m across. Over 1.05 million white tiles cover it. Next to the steel arch of the Harbour Bridge, the straight bridge and the round sails complete the harbour together.",
+    best: "Watch from Circular Quay at sunset, when the roof tiles turn pink.",
+    symbol: "Shake it and sea spray flies up.",
+    story: "In 1957 a sketch by Danish architect Jørn Utzon won an international competition. The sail-shaped roof was so hard to build that it was redesigned more than a dozen times, until in 1962 every curve was cut from one sphere with a 75 m radius. Over 1.05 million white tiles cover it. Right behind it, the steel arch of the Harbour Bridge crosses the harbour.",
   },
   finland: {
-    best: "Clear nights in late Sept–Oct and late Feb–Mar · when auroras are most frequent",
-    symbol: "Snowflakes — winter in the Arctic Circle",
-    story: "Step over the white line in the middle of Santa Claus Village and you are inside the Arctic Circle. Mail a postcard at Santa's post office, walk back out, and green auroras sway overhead like curtains while the snow crunches underfoot.",
+    best: "Go on a clear night in late September to October or late February to March, when auroras show up most often.",
+    symbol: "Shake it and snow falls.",
+    story: "Step over the white line in the middle of Santa Claus Village and you are inside the Arctic Circle. Mail a postcard at Santa's post office, walk back out, and green auroras sway overhead while the snow crunches underfoot.",
   },
   china: {
-    best: "Afternoons, around Oct 20 – Nov 10 · when the ginkgo leaves turn gold",
-    symbol: "Ginkgo leaves and red lanterns — the palace in autumn",
-    story: "Climb Jingshan Park to the north in the late afternoon and the yellow roof tiles of the Forbidden City stretch out like a golden sea. Ginkgo leaves pour between red walls that housed emperors for nearly 500 years, and red lanterns under the eaves light up one by one.",
+    best: "Go in the afternoon around October 20 to November 10, when the ginkgo leaves turn yellow.",
+    symbol: "Shake it and ginkgo leaves scatter.",
+    story: "Climb Jingshan Park to the north in the late afternoon and the yellow roof tiles of the Forbidden City run nearly a kilometre to the south. Ginkgo leaves pour between red walls that housed emperors for nearly 500 years, and the tiles turn orange as the sun drops.",
   },
   egypt: {
-    best: "Sunrise and sunset · away from the midday heat",
-    symbol: "Grains of sand — 4,500 years of time",
+    best: "Go at sunrise or sunset to avoid the midday heat.",
+    symbol: "Shake it and desert sand rises.",
     story: "As the sun touches the horizon on the Giza plateau, 4,500-year-old stone slowly turns from pink to gold. Desert wind lifts the sand, and the Sphinx keeps facing the same way it always has.",
   },
   france: {
-    best: "On the hour after dark · it sparkles for 5 minutes",
-    symbol: "Rose petals — the city of love",
+    best: "Watch on the hour after dark. The tower sparkles for five minutes.",
+    symbol: "Shake it and rose petals fly.",
     story: "After sunset, on the hour, the whole tower sparkles with 20,000 bulbs for five minutes. Sit on the steps of Trocadéro and wait beyond the fountains, and you will hear everyone around you gasp at once.",
   },
   turkey: {
-    best: "After evening prayer when the lights come on · limited entry during prayers",
-    symbol: "Butterflies — wings over a garden of blue tiles",
+    best: "Go after evening prayer when the lights come on. Visitors cannot enter during prayers.",
+    symbol: "Shake it and butterflies take off.",
     story: "When the call to prayer rings from the six minarets, the square goes quiet for a moment. Inside, more than 20,000 blue İznik tiles glow softly under the domes, and butterflies rise over the tulips in the garden.",
   },
   spain: {
-    best: "Late afternoon · when the west windows fill the nave with red light",
-    symbol: "Stained glass shards — pictures painted with light",
-    story: "In the morning a calm blue fills the basilica; in the late afternoon, a burning red. Stand in that light and you feel why Gaudí raised columns like a forest. Still under construction and aiming for 2035, it is a church that time is building too.",
+    best: "Go in the late afternoon, when the west windows fill the nave with red light.",
+    symbol: "Shake it and pieces of stained glass fall.",
+    story: "In the morning blue light from the east windows fills the basilica, and in the late afternoon red light from the west. Gaudí designed the columns as trees. Each one splits into branches near the top to hold a ceiling 45 m up. Work began in 1882 and is still going.",
   },
   bolivia: {
-    best: "Sunrise in the Dec–Apr rainy season · shallow water and no wind",
-    symbol: "Salt crystals — salt that grows in cubes",
-    story: "Drive into the middle of the white plain before dawn and a second sky opens over ankle-deep water. The moment the wind stops, the horizon disappears and clouds drift under your feet. Where the water has dried, the salt crust cracks into hexagons that run on forever.",
+    best: "Go at sunrise in the December to April rainy season, when the water is shallow and the wind drops.",
+    symbol: "Shake it and cube-shaped salt crystals drift.",
+    story: "Drive into the middle of the white plain before dawn and ankle-deep water mirrors the sky. The moment the wind stops, the horizon disappears and clouds drift under your feet. Where the water has dried, the salt crust cracks into hexagons that run to the horizon.",
   },
   taiwan: {
-    best: "Weekend nights after rain · when the streets fill with people",
-    symbol: "Neon raindrops — rain that holds the glow of the signs",
+    best: "Go on a weekend night after rain, when the street is packed.",
+    symbol: "Shake it and neon-tinted raindrops fall.",
     story: "Walk into Ximending on a night after rain and pink, sky-blue and amber signs jut out overhead, while red lanterns sway on lines across the street. Light streaks across the wet asphalt and a yellow taxi cuts through it. Even the drops falling from the rooftops are tinted neon.",
   },
 };
@@ -258,10 +258,8 @@ export function showSceneInfo(id, index, total) {
   set(".sheet-title", info.landmark);
   set(".meta-tagline", info.tagline);
   set(".meta-text", travel.story || info.text);
-  set(".meta-landmark", info.landmark);
   set(".meta-region", info.region);
-  set(".meta-best", travel.best || "");
-  set(".meta-symbol", travel.symbol || info.particle);
+  set(".meta-note", [travel.best, travel.symbol].filter(Boolean).join(" "));
   set(".meta-place", info.city);
   clockTz = travel.tz;
   tickClock();
@@ -330,15 +328,48 @@ export function setupMetaToggle() {
     backdrop.hidden = !sheet;
   };
   const close = () => {
+    const wasSheet = document.body.classList.contains("sheet-open");
     open = false;
     apply();
+    if (wasSheet && more.contains(document.activeElement)) button.focus({ preventScroll: true });
   };
   button.addEventListener("click", () => {
     open = !open;
     apply();
+    if (open && narrow()) more.querySelector(".sheet-grip")?.focus({ preventScroll: true });
   });
   backdrop.addEventListener("click", close);
-  more.querySelector(".sheet-close")?.addEventListener("click", close);
+  let drag = null;
+  let dragged = false;
+  more.querySelector(".sheet-grip")?.addEventListener("click", () => {
+    if (!dragged) close();
+    dragged = false;
+  });
+  more.addEventListener("pointerdown", (e) => {
+    if (!document.body.classList.contains("sheet-open") || !e.target.closest(".sheet-grip, .sheet-title")) return;
+    drag = { y: e.clientY, t: performance.now(), id: e.pointerId, dy: 0 };
+    dragged = false;
+    more.setPointerCapture(e.pointerId);
+  });
+  more.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = Math.max(0, e.clientY - drag.y);
+    if (drag.dy < 6) return;
+    more.style.transition = "none";
+    more.style.transform = `translateY(${drag.dy}px)`;
+  });
+  const release = () => {
+    if (!drag) return;
+    const { dy, t } = drag;
+    drag = null;
+    more.style.transition = "";
+    more.style.transform = "";
+    if (dy < 6) return;
+    dragged = true;
+    if (dy > 90 || dy / (performance.now() - t) > 0.5) close();
+  };
+  more.addEventListener("pointerup", release);
+  more.addEventListener("pointercancel", release);
   window.addEventListener("keydown", (e) => e.key === "Escape" && open && close());
   window.addEventListener("snowball:scene", () => narrow() && open && close());
   window.addEventListener("resize", apply);

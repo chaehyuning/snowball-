@@ -85,21 +85,21 @@ function flyAway(box, onDone) {
 function openWriter(prefill = {}) {
   if (!writer) {
     writer = document.createElement("div");
-    writer.className = "help keep-modal";
+    writer.className = "help keep-modal letter-modal";
     writer.hidden = true;
     writer.setAttribute("role", "dialog");
     writer.setAttribute("aria-modal", "true");
     writer.setAttribute("aria-label", tr("스노우볼 편지 보내기", "Send a snowball letter"));
     writer.innerHTML = `
-      <div class="help-card postcard-card letter-card">
+      <div class="help-card postcard-card letter-card" tabindex="-1">
         <p class="airmail-strip" aria-hidden="true"></p>
         <p class="postcard-kicker">A LETTER FOR YOU</p>
         <p class="help-title">${tr("스노우볼 편지 보내기", "Send a snowball letter")}</p>
         <p class="postcard-sub letter-where"></p>
-        <label class="postcard-field"><span>${tr("받는 사람", "To")}</span><input name="to" type="text" maxlength="20" placeholder="${tr("지은", "Jamie")}" /></label>
-        <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" placeholder="${tr("따뜻한 한마디를 적어 보세요", "Write a few warm words")}"></textarea><small class="letter-count"></small></label>
-        <label class="postcard-field"><span>${tr("보내는 사람", "From")}</span><input name="from" type="text" maxlength="20" placeholder="${tr("민지", "Alex")}" /></label>
-        <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("우리의 첫 여행", "Our first trip")}" /></label>
+        <label class="postcard-field"><span>${tr("받는 사람", "To")}</span><input name="to" type="text" maxlength="20" placeholder="${tr("이름", "Name")}" /></label>
+        <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" ></textarea><small class="letter-count"></small></label>
+        <label class="postcard-field"><span>${tr("보내는 사람", "From")}</span><input name="from" type="text" maxlength="20" placeholder="${tr("내 이름", "Your name")}" /></label>
+        <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("받침 명판에 새길 말", "Engraved on the base")}" /></label>
         <p class="letter-done" hidden></p>
         <div class="letter-flight" hidden></div>
         <div class="help-actions">
@@ -177,9 +177,22 @@ function openWriter(prefill = {}) {
   for (const [name, value] of Object.entries(prefill)) writer.querySelector(`[name="${name}"]`).value = value;
   writer.querySelector(".letter-count").textContent = `${writer.querySelector('[name="message"]').value.length} / ${MAX_MESSAGE}`;
   writer.querySelector(".letter-done").hidden = true;
+  writer.querySelector('[name="message"]').placeholder = tr(`${cityName(opts.currentId())}에서 보낼 말`, `What to send from ${cityName(opts.currentId())}`);
   writer.hidden = false;
-  writer.querySelector(prefill.to ? '[name="message"]' : '[name="to"]').focus();
+  fitWriter();
+  if (matchMedia("(pointer: coarse)").matches) writer.querySelector(".letter-card").focus({ preventScroll: true });
+  else writer.querySelector(prefill.to ? '[name="message"]' : '[name="to"]').focus();
 }
+
+function fitWriter() {
+  const v = window.visualViewport;
+  if (!v || !writer || writer.hidden) return;
+  writer.style.setProperty("--vv-top", `${v.offsetTop}px`);
+  writer.style.setProperty("--vv-h", `${v.height}px`);
+  writer.classList.toggle("kb", v.height < window.innerHeight - 120);
+}
+window.visualViewport?.addEventListener("resize", fitWriter);
+window.visualViewport?.addEventListener("scroll", fitWriter);
 
 function waxSealSVG() {
   const C = 50;

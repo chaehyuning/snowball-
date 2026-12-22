@@ -12,6 +12,7 @@ const HELP = EN
       ["Postcard", "Engrave the plate and save or share this scene as an image."],
       ["Drag", "3D snowballs turn up, down and around. 2D snowballs wobble."],
       ["Globe", "Tap Choose on the globe, spin it and pick a country."],
+      ["Swipe", "On a phone, swipe left or right to change countries."],
       ["Sound · Music", "Turn sound effects and music on or off separately."],
       ["Keyboard", "Space to burst."],
     ]
@@ -23,6 +24,7 @@ const HELP = EN
       ["엽서", "명판에 문구를 새겨 지금 장면을 이미지로 저장하거나 공유해요."],
       ["끌기", "3D 스노우볼은 위아래·좌우로 돌아가고, 2D 스노우볼은 흔들려요."],
       ["지구본", "지구본에서 고르기를 눌러 돌려 가며 나라를 골라요."],
+      ["밀기", "휴대폰에서는 좌우로 밀면 다른 나라로 넘어가요."],
       ["소리 · 음악", "효과음과 배경음악을 따로 켜고 꺼요."],
       ["키보드", "Space 팡."],
     ];
@@ -46,7 +48,9 @@ const STEPS = [
   {
     target: ".scenes",
     title: tr("여기서 나라를 골라요", "Pick a country here"),
-    text: tr("지구본을 누르면 다른 나라로 가요. 스노우볼은 끌어서 이리저리 돌려 보세요.", "Tap the globe to travel. Drag the snowball to turn it around."),
+    text: matchMedia("(max-width: 640px)").matches
+      ? tr("지구본을 누르거나 화면을 좌우로 빠르게 밀면 다른 나라로 가요.", "Tap the globe or flick left or right to travel.")
+      : tr("지구본을 누르면 다른 나라로 가요. 스노우볼은 끌어서 이리저리 돌려 보세요.", "Tap the globe to travel. Drag the snowball to turn it around."),
   },
   {
     target: ".tools-more-toggle",
