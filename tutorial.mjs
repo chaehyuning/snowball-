@@ -164,13 +164,12 @@ function place() {
   if (!target) return;
   const r = target.getBoundingClientRect();
   const pad = 8;
-  Object.assign(ui.spot.style, {
-    left: `${r.left - pad}px`,
-    top: `${r.top - pad}px`,
-    width: `${r.width + pad * 2}px`,
-    height: `${r.height + pad * 2}px`,
-  });
-  ui.spot.style.setProperty("--feather", `${Math.round(Math.min(r.width, r.height) * 0.18)}px`);
+  const s = ui.spot.style;
+  s.setProperty("--x", `${r.left + r.width / 2}px`);
+  s.setProperty("--y", `${r.top + r.height / 2}px`);
+  s.setProperty("--rx", `${r.width / 2 + pad}px`);
+  s.setProperty("--ry", `${r.height / 2 + pad}px`);
+  s.setProperty("--feather", `${Math.max(6, Math.round(Math.min(r.width, r.height) * 0.18))}px`);
   const b = ui.bubble.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
