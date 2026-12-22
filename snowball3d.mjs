@@ -5,7 +5,7 @@ import { trace } from "./trace.mjs";
 const LITE = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
 const isSafe = () => {
   try {
-    return localStorage.getItem("snowball-safe3d") === "1";
+    return localStorage.getItem("snowball-safe3d-2") === "1";
   } catch {
     return false;
   }
@@ -22,11 +22,25 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
 
+const SOFT = LITE ? { willReadFrequently: true } : undefined;
+
+function blurred(c, px, paint) {
+  const layer = document.createElement("canvas");
+  layer.width = c.canvas.width;
+  layer.height = c.canvas.height;
+  paint(layer.getContext("2d", SOFT));
+  c.save();
+  c.filter = `blur(${px}px)`;
+  c.drawImage(layer, 0, 0);
+  c.restore();
+  layer.width = layer.height = 0;
+}
+
 function ctex(w, h, draw, { flip = false, repeat = false } = {}) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
-  draw(c.getContext("2d"), w, h);
+  draw(c.getContext("2d", SOFT), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = LITE ? 4 : 8;
@@ -1449,25 +1463,23 @@ function buildSeoul() {
       c.beginPath();
       c.arc(mx, my, 38, 0, TAU);
       c.fill();
-      const row = (base, hMin, hMax, body, litP, alpha, blur) => {
-        c.save();
-        c.filter = `blur(${blur}px)`;
-        let x = -10;
-        while (x < w) {
-          const bw = 26 + rnd() * 56;
-          const bh = hMin + rnd() * (hMax - hMin);
-          c.fillStyle = body;
-          c.fillRect(x, base - bh, bw, bh);
-          for (let k = 0; k < bh / 13; k++)
-            for (let q = 0; q < (bw - 10) / 10; q++) {
-              if (rnd() > litP) continue;
-              c.fillStyle = rnd() < 0.82 ? `rgba(255,${196 + rnd() * 30},${120 + rnd() * 40},${alpha * (0.4 + rnd() * 0.6)})` : `rgba(190,220,255,${alpha * 0.7})`;
-              c.fillRect(x + 5 + q * 10, base - bh + 7 + k * 13, 4, 4);
-            }
-          x += bw + 3;
-        }
-        c.restore();
-      };
+      const row = (base, hMin, hMax, body, litP, alpha, blur) =>
+        blurred(c, blur, (c) => {
+          let x = -10;
+          while (x < w) {
+            const bw = 26 + rnd() * 56;
+            const bh = hMin + rnd() * (hMax - hMin);
+            c.fillStyle = body;
+            c.fillRect(x, base - bh, bw, bh);
+            for (let k = 0; k < bh / 13; k++)
+              for (let q = 0; q < (bw - 10) / 10; q++) {
+                if (rnd() > litP) continue;
+                c.fillStyle = rnd() < 0.82 ? `rgba(255,${196 + rnd() * 30},${120 + rnd() * 40},${alpha * (0.4 + rnd() * 0.6)})` : `rgba(190,220,255,${alpha * 0.7})`;
+                c.fillRect(x + 5 + q * 10, base - bh + 7 + k * 13, 4, 4);
+              }
+            x += bw + 3;
+          }
+        });
       row(h * 0.97, 80, 210, "rgba(64,52,104,0.8)", 0.12, 0.6, 2);
       const haze = c.createLinearGradient(0, h * 0.7, 0, h);
       haze.addColorStop(0, "rgba(120,80,160,0)");
@@ -2880,23 +2892,21 @@ function buildFinland() {
         c.arc(rnd() * w, rnd() * h * 0.78, r, 0, TAU);
         c.fill();
       }
-      const band = (y0, amp, top, bottom, alpha) => {
-        c.save();
-        c.filter = "blur(10px)";
-        for (let x = -20; x < w + 20; x += 4) {
-          const y = y0 + Math.sin(x * 0.004) * amp + Math.sin(x * 0.011 + 2) * amp * 0.4;
-          const len = 110 + 90 * (0.5 + 0.5 * Math.sin(x * 0.023 + y0)) + rnd() * 40;
-          const lg = c.createLinearGradient(0, y - len, 0, y + 24);
-          lg.addColorStop(0, "rgba(0,0,0,0)");
-          lg.addColorStop(0.55, top);
-          lg.addColorStop(0.9, bottom);
-          lg.addColorStop(1, "rgba(0,0,0,0)");
-          c.fillStyle = lg;
-          c.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(x * 0.017 + y0 * 0.01) ** 2);
-          c.fillRect(x, y - len, 6, len + 24);
-        }
-        c.restore();
-      };
+      const band = (y0, amp, top, bottom, alpha) =>
+        blurred(c, 10, (c) => {
+          for (let x = -20; x < w + 20; x += 4) {
+            const y = y0 + Math.sin(x * 0.004) * amp + Math.sin(x * 0.011 + 2) * amp * 0.4;
+            const len = 110 + 90 * (0.5 + 0.5 * Math.sin(x * 0.023 + y0)) + rnd() * 40;
+            const lg = c.createLinearGradient(0, y - len, 0, y + 24);
+            lg.addColorStop(0, "rgba(0,0,0,0)");
+            lg.addColorStop(0.55, top);
+            lg.addColorStop(0.9, bottom);
+            lg.addColorStop(1, "rgba(0,0,0,0)");
+            c.fillStyle = lg;
+            c.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(x * 0.017 + y0 * 0.01) ** 2);
+            c.fillRect(x, y - len, 6, len + 24);
+          }
+        });
       band(h * 0.36, 60, "rgba(160,120,240,0.8)", "rgba(110,210,190,0.8)", 0.7);
       band(h * 0.5, 80, "rgba(90,210,170,0.85)", "rgba(130,250,200,1)", 0.85);
       band(h * 0.62, 40, "rgba(70,180,160,0.7)", "rgba(110,230,185,0.8)", 0.55);
@@ -3384,22 +3394,20 @@ function buildIstanbul() {
       c.arc(mx + 16, my - 10, 34, 0, TAU);
       c.fill();
       const wy = h * 0.8;
-      const row = (base, hMin, hMax, body, lights, alpha, blur) => {
-        c.save();
-        c.filter = `blur(${blur}px)`;
-        for (let x = -10; x < w; x += 20 + rnd() * 30) {
-          const bh = hMin + rnd() * (hMax - hMin);
-          const bw = 16 + rnd() * 26;
-          c.fillStyle = body;
-          c.fillRect(x, base - bh, bw, bh);
-          for (let k = 0; k < lights; k++) {
-            if (rnd() < 0.35) continue;
-            c.fillStyle = `rgba(255,${196 + rnd() * 30},${110 + rnd() * 40},${alpha * (0.35 + rnd() * 0.6)})`;
-            c.fillRect(x + 3 + rnd() * (bw - 6), base - bh + 4 + rnd() * (bh - 8), 2, 2);
+      const row = (base, hMin, hMax, body, lights, alpha, blur) =>
+        blurred(c, blur, (c) => {
+          for (let x = -10; x < w; x += 20 + rnd() * 30) {
+            const bh = hMin + rnd() * (hMax - hMin);
+            const bw = 16 + rnd() * 26;
+            c.fillStyle = body;
+            c.fillRect(x, base - bh, bw, bh);
+            for (let k = 0; k < lights; k++) {
+              if (rnd() < 0.35) continue;
+              c.fillStyle = `rgba(255,${196 + rnd() * 30},${110 + rnd() * 40},${alpha * (0.35 + rnd() * 0.6)})`;
+              c.fillRect(x + 3 + rnd() * (bw - 6), base - bh + 4 + rnd() * (bh - 8), 2, 2);
+            }
           }
-        }
-        c.restore();
-      };
+        });
       row(wy - 8, 30, 80, "rgba(40,80,110,0.85)", 4, 0.6, 1.6);
       const haze = c.createLinearGradient(0, wy - 80, 0, wy);
       haze.addColorStop(0, "rgba(60,110,140,0)");
@@ -3780,31 +3788,29 @@ function buildParis() {
       c.fillRect(0, 0, w, h);
       clouds(c, w, h, 6, "rgba(255,200,190,0.35)", 0.25, 0.55, 1.3);
       const by = h * 0.84;
-      const row = (base, hMin, hMax, body, lit, litP, blur) => {
-        c.save();
-        c.filter = `blur(${blur}px)`;
-        for (let x = -10; x < w; ) {
-          const bw = 44 + rnd() * 40;
-          const bh = hMin + rnd() * (hMax - hMin);
-          c.fillStyle = body;
-          c.fillRect(x, base - bh, bw - 2, bh);
-          c.beginPath();
-          c.moveTo(x - 2, base - bh);
-          c.lineTo(x + 7, base - bh - 13);
-          c.lineTo(x + bw - 11, base - bh - 13);
-          c.lineTo(x + bw, base - bh);
-          c.fill();
-          const cols = Math.floor((bw - 8) / 11);
-          for (let r = 0; r < Math.floor((bh - 10) / 12); r++)
-            for (let k = 0; k < cols; k++) {
-              if (rnd() > litP) continue;
-              c.fillStyle = lit.replace("A", (0.35 + rnd() * 0.55).toFixed(2));
-              c.fillRect(x + 6 + k * 11, base - bh + 8 + r * 12, 4 + (rnd() < 0.3 ? 2 : 0), 6);
-            }
-          x += bw;
-        }
-        c.restore();
-      };
+      const row = (base, hMin, hMax, body, lit, litP, blur) =>
+        blurred(c, blur, (c) => {
+          for (let x = -10; x < w; ) {
+            const bw = 44 + rnd() * 40;
+            const bh = hMin + rnd() * (hMax - hMin);
+            c.fillStyle = body;
+            c.fillRect(x, base - bh, bw - 2, bh);
+            c.beginPath();
+            c.moveTo(x - 2, base - bh);
+            c.lineTo(x + 7, base - bh - 13);
+            c.lineTo(x + bw - 11, base - bh - 13);
+            c.lineTo(x + bw, base - bh);
+            c.fill();
+            const cols = Math.floor((bw - 8) / 11);
+            for (let r = 0; r < Math.floor((bh - 10) / 12); r++)
+              for (let k = 0; k < cols; k++) {
+                if (rnd() > litP) continue;
+                c.fillStyle = lit.replace("A", (0.35 + rnd() * 0.55).toFixed(2));
+                c.fillRect(x + 6 + k * 11, base - bh + 8 + r * 12, 4 + (rnd() < 0.3 ? 2 : 0), 6);
+              }
+            x += bw;
+          }
+        });
       row(by - 14, 40, 70, "rgba(110,90,140,0.75)", "rgba(255,214,150,A)", 0.25, 2.2);
       const haze = c.createLinearGradient(0, by - 90, 0, by);
       haze.addColorStop(0, "rgba(232,170,150,0)");
