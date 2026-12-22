@@ -398,6 +398,7 @@ export function motionShake(power, dirX = 0, dirY = 0) {
   startAutoShake(0.4 + 0.4 * k);
   sfx.shake(k, scene.id);
   buzz(Math.round(10 + 12 * k));
+  markShaken();
 }
 
 function settle(p) {
@@ -688,6 +689,62 @@ for (const button of document.querySelectorAll("[data-scene]")) {
 // 지구본 선택창
 document.querySelector(".globe-open").addEventListener("click", () => openPicker(SCENES, scene.id, pickFromGlobe));
 
+const phone = matchMedia("(max-width: 640px)");
+{
+  const letterBtn = document.querySelector(".letter-toggle");
+  const tools = document.querySelector(".tools");
+  const globeBtn = document.querySelector(".globe-open");
+  const place = () => (phone.matches ? globeBtn.after(letterBtn) : tools.prepend(letterBtn));
+  phone.addEventListener("change", place);
+  place();
+}
+
+const SHAKEN_KEY = "snowball-shaken";
+try {
+  if (localStorage.getItem(SHAKEN_KEY)) document.body.classList.add("shaken");
+} catch {}
+function markShaken() {
+  if (document.body.classList.contains("shaken-now")) return;
+  document.body.classList.add("shaken-now");
+  try {
+    localStorage.setItem(SHAKEN_KEY, "1");
+  } catch {}
+}
+window.addEventListener("snowball:pop", markShaken);
+
+function stepScene(d) {
+  const i = SCENES.findIndex((s) => s.id === scene.id);
+  switchScene(SCENES[(i + d + SCENES.length) % SCENES.length].id);
+}
+{
+  const BUSY = ["sheet-open", "picker-open", "letter-open", "tour-open", "zen"];
+  const SKIP = "input, textarea, select, .tools-menu, .meta-more, .help, .picker, .letter-view, .keep-modal";
+  let sw = null;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      sw = null;
+      if (!phone.matches || e.touches.length !== 1) return;
+      if (BUSY.some((c) => document.body.classList.contains(c)) || e.target.closest(SKIP)) return;
+      const t = e.touches[0];
+      sw = { x: t.clientX, y: t.clientY, t: performance.now() };
+    },
+    { passive: true },
+  );
+  window.addEventListener("touchend", (e) => {
+    if (!sw || e.touches.length) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sw.x;
+    const dy = t.clientY - sw.y;
+    const ms = performance.now() - sw.t;
+    sw = null;
+    if (ms > 450 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    buzz(10);
+    stepScene(dx < 0 ? 1 : -1);
+  });
+  window.addEventListener("touchcancel", () => (sw = null));
+}
+
 {
   const toggle = document.querySelector(".tools-more-toggle");
   const menu = document.querySelector(".tools-menu");
@@ -757,14 +814,13 @@ function enableMotion() {
 }
 
 // 배경음악은 화면을 처음 누르거나 키를 누른 뒤 시작 (브라우저 정책)
+const GESTURES = ["touchend", "pointerup", "keydown"];
 function firstGesture() {
   sfx.startMusic();
   enableMotion();
-  window.removeEventListener("pointerdown", firstGesture);
-  window.removeEventListener("keydown", firstGesture);
+  for (const t of GESTURES) window.removeEventListener(t, firstGesture);
 }
-window.addEventListener("pointerdown", firstGesture);
-window.addEventListener("keydown", firstGesture);
+for (const t of GESTURES) window.addEventListener(t, firstGesture);
 
 // 예전 주소처럼 # 뒤를 직접 바꿔도 그 나라로 넘어감
 window.addEventListener("hashchange", () => {
@@ -881,6 +937,7 @@ canvas.addEventListener("pointermove", (e) => {
     sfx.shake(Math.min(1, Math.abs(next - target) / 12), scene.id);
     view3d?.stir(Math.min(0.35, Math.abs(next - target) / 40));
     buzz(8);
+    markShaken();
     lastShakeSound = now;
   }
   if (dir) lastShakeDir = dir;
