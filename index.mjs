@@ -579,17 +579,16 @@ function show3D(id) {
     return;
   }
   place3d();
+  old?.dispose();
   import("./snowball3d.mjs")
     .then((m) => {
       if (want3d !== id) return;
       const next = m.mount3D(host3d, id, { paused: covered });
-      old?.dispose();
       if (!next) failed3d = true;
       host3d.hidden = !next;
       view3d = next;
     })
     .catch(() => {
-      old?.dispose();
       failed3d = true;
       host3d.hidden = true;
     });

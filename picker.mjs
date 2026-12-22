@@ -172,8 +172,8 @@ function choose(id) {
   ui.root.classList.add("leaving");
   // 스노우볼이 다시 그려지도록 가림 표시를 먼저 풂
   document.body.classList.remove("picker-open");
-  onSelect(id);
   setTimeout(() => {
+    onSelect(id);
     ui.root.classList.remove("leaving");
     leaving = false;
     closePicker();

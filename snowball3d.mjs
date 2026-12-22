@@ -5961,13 +5961,20 @@ function grow(obj, want) {
 const TEX_KEYS = ["map", "alphaMap", "emissiveMap", "bumpMap", "roughnessMap", "matcap"];
 
 function disposeTree(root) {
+  const canvases = new Set();
   root.traverse((o) => {
     o.geometry?.dispose();
     for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
-      for (const k of TEX_KEYS) m[k]?.dispose();
+      for (const k of TEX_KEYS) {
+        const t = m[k];
+        if (!t) continue;
+        t.dispose();
+        if (t !== aoTex && t.image instanceof HTMLCanvasElement) canvases.add(t.image);
+      }
       m.dispose();
     }
   });
+  for (const c of canvases) c.width = c.height = 0;
 }
 
 const INNER = 0.92;

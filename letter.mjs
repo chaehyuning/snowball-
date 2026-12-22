@@ -53,7 +53,32 @@ export function setupLetters(options) {
 
 let writer = null;
 
-const PLANE = `<svg class="flight-svg" viewBox="0 0 320 130" aria-hidden="true"><path class="flight-track" d="M24 104 C 90 20, 210 6, 300 58" /><path class="flight-done" d="M24 104 C 90 20, 210 6, 300 58" /><g class="flight-plane"><path d="M-14 -6 L16 0 L-14 7 L-7 0 Z" /><path class="flight-fold" d="M-7 0 L16 0 L-10 4 Z" /></g></svg>`;
+const TRACK = "M58 106 C 112 30, 222 8, 294 56";
+const cloud = (x, y, k) =>
+  `<g class="flight-cloud" transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="0" r="9" /><circle cx="11" cy="-5" r="11" /><circle cx="24" cy="0" r="9" /><rect x="0" y="0" width="24" height="9" /></g>`;
+const PLANE = `<svg class="flight-svg" viewBox="0 0 320 130" aria-hidden="true">
+<defs><pattern id="flight-am" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="8" height="8" fill="#fbf6ec" /><rect width="2.6" height="8" fill="#c8363f" /><rect x="4" width="2.6" height="8" fill="#2f5aa8" /></pattern></defs>
+<g class="flight-sky">${cloud(30, 30, 0.9)}${cloud(150, 18, 0.7)}${cloud(250, 98, 1)}${cloud(196, 70, 0.55)}${cloud(330, 34, 0.8)}</g>
+<g class="flight-mark" transform="translate(30 104)"><circle r="15" /><circle r="11" /><path d="M14 -6 q8 -4 16 0 t16 0 M14 0 q8 -4 16 0 t16 0 M14 6 q8 -4 16 0 t16 0" /></g>
+<g class="flight-goal" transform="translate(300 60)"><circle class="flight-ping" r="6" /><path d="M0 4 C-7 -1,-5 -7,0 -4 C5 -7,7 -1,0 4 Z" /></g>
+<path class="flight-track" d="${TRACK}" /><path class="flight-done" d="${TRACK}" />
+<g class="flight-puffs"></g>
+<g class="flight-plane">
+<path class="flight-string" d="M-21 1 Q-28 6 -34 2" />
+<g class="flight-env"><rect x="-49" y="-5" width="15" height="10" rx="1" /><path d="M-49 -5 L-41.5 1 L-34 -5" /><circle class="flight-seal" cx="-41.5" cy="1.4" r="1.9" /></g>
+<path class="flight-tail" d="M-19 -2 L-25 -12 L-20 -12 L-12 -4 Z" />
+<ellipse class="flight-stab" cx="-19" cy="0.5" rx="6" ry="1.6" />
+<path class="flight-strut" d="M-5 -9 L-4 -3 M6 -9 L6 -3 M5 4 L6 8" />
+<rect class="flight-wing" x="-9" y="-11" width="20" height="2.6" rx="1.3" />
+<path class="flight-body" d="M-21 -2 C-12 -6.5, 8 -7, 16 -4.5 C20 -3.4, 22 -1.5, 22 0.8 C22 3, 19 4.2, 14 4.2 L-14 4.2 C-18 4.2, -21.5 2, -21 -2 Z" />
+<path class="flight-stripe" d="M-15 1 L15 1 L15 3.4 L-15 3.4 Z" />
+<path class="flight-cockpit" d="M-1 -5.6 C0 -9, 5 -9, 6 -5.4 Z" />
+<rect class="flight-wing" x="-7" y="-0.6" width="16" height="2.2" rx="1.1" />
+<circle class="flight-wheel" cx="6" cy="8.4" r="2.2" />
+<path class="flight-nose" d="M19 -3.6 C21.5 -2.6, 22.6 -1, 22.6 0.8 C22.6 2.6, 21.5 3.6, 19.6 4 Z" />
+<ellipse class="flight-prop" cx="23.6" cy="0.4" rx="1" ry="8" />
+</g>
+</svg>`;
 
 function flyAway(box, onDone) {
   box.hidden = false;
@@ -61,11 +86,16 @@ function flyAway(box, onDone) {
   const track = box.querySelector(".flight-track");
   const done = box.querySelector(".flight-done");
   const plane = box.querySelector(".flight-plane");
+  const prop = box.querySelector(".flight-prop");
+  const env = box.querySelector(".flight-env");
+  const sky = box.querySelector(".flight-sky");
+  const puffs = box.querySelector(".flight-puffs");
   const len = track.getTotalLength();
   done.style.strokeDasharray = `${len} ${len}`;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const dur = reduce ? 1 : 2200;
+  const dur = reduce ? 1 : 2600;
   const t0 = performance.now();
+  let lastPuff = 0;
   const step = (now) => {
     if (!box.isConnected) return;
     const f = Math.min(1, (now - t0) / dur);
@@ -74,9 +104,24 @@ function flyAway(box, onDone) {
     const p = track.getPointAtLength(at);
     const q = track.getPointAtLength(Math.min(len, at + 1));
     const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-    plane.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle}) scale(${1 - e * 0.35})`);
-    plane.style.opacity = String(f > 0.85 ? (1 - f) / 0.15 : 1);
+    const k = 1.3 - e * 0.4;
+    plane.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle}) scale(${k})`);
+    plane.style.opacity = String(f > 0.88 ? (1 - f) / 0.12 : 1);
+    prop.setAttribute("ry", String(1 + 7 * Math.abs(Math.cos(now * 0.05))));
+    env.setAttribute("transform", `rotate(${Math.sin(now * 0.008) * 7} -34 1)`);
+    sky.setAttribute("transform", `translate(${-f * 26} 0)`);
     done.style.strokeDashoffset = String(len - at);
+    if (!reduce && now - lastPuff > 90 && f > 0.04 && f < 0.9) {
+      lastPuff = now;
+      const a = (angle * Math.PI) / 180;
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", String(p.x - Math.cos(a) * 21 * k));
+      c.setAttribute("cy", String(p.y - Math.sin(a) * 21 * k));
+      c.setAttribute("r", String(2 + Math.random() * 1.5));
+      c.setAttribute("class", "flight-puff");
+      puffs.append(c);
+      setTimeout(() => c.remove(), 1000);
+    }
     if (f < 1) requestAnimationFrame(step);
     else onDone?.();
   };
