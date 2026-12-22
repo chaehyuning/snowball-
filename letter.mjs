@@ -19,12 +19,14 @@ function encode(data) {
 }
 
 function decode(code) {
+  if (code.length > 4000) return null;
   try {
     const bin = atob(code.replaceAll("-", "+").replaceAll("_", "/"));
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
     const data = JSON.parse(new TextDecoder().decode(bytes));
-    if (!data || typeof data !== "object") return null;
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
     const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+    if (!clip(data.m, MAX_MESSAGE).trim()) return null;
     return {
       to: clip(data.t, 20),
       from: clip(data.f, 20),
