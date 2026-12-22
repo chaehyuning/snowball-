@@ -3208,18 +3208,19 @@ function buildParis() {
         c.beginPath();
         c.arc(w * 0.5, h * 0.42, w * 0.2, 0, TAU);
         c.fill();
-        c.beginPath();
-        c.arc(w * 0.72, h * 0.72, w * 0.13, 0, TAU);
-        c.fill();
+        for (const fx of [0.27, 0.73]) {
+          c.beginPath();
+          c.arc(w * fx, h * 0.71, w * 0.12, 0, TAU);
+          c.fill();
+        }
         noise(c, w, h, 1200, ["rgba(140,120,90,0.25)"], 3);
       }),
       ["#c9b48e", "#8a7452"],
     ),
   );
   for (const [x, z, r] of [
-    [0.38, 0.32, 0.12],
-    [-0.42, 0.36, 0.08],
-    [0.1, 0.56, 0.07],
+    [-0.38, 0.34, 0.11],
+    [0.38, 0.34, 0.11],
   ]) {
     const fb = fountainBasin(r, 0x8fd2f0);
     fb.position.set(x, GY, z);
