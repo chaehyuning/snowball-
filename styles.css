@@ -819,13 +819,13 @@ body {
 
 .cloud {
   position: absolute;
-  width: max(70vw, 420px);
+  width: max(44vw, 260px);
   aspect-ratio: 2 / 1;
   opacity: 0;
   background:
-    radial-gradient(closest-side, rgba(236, 241, 250, 0.95), rgba(236, 241, 250, 0)) 10% 70% / 50% 70% no-repeat,
-    radial-gradient(closest-side, rgba(244, 247, 252, 0.95), rgba(244, 247, 252, 0)) 45% 35% / 55% 85% no-repeat,
-    radial-gradient(closest-side, rgba(226, 233, 245, 0.95), rgba(226, 233, 245, 0)) 85% 65% / 50% 70% no-repeat;
+    radial-gradient(closest-side, rgba(236, 241, 250, 0.5), rgba(236, 241, 250, 0)) 10% 70% / 50% 70% no-repeat,
+    radial-gradient(closest-side, rgba(244, 247, 252, 0.55), rgba(244, 247, 252, 0)) 45% 35% / 55% 85% no-repeat,
+    radial-gradient(closest-side, rgba(226, 233, 245, 0.5), rgba(226, 233, 245, 0)) 85% 65% / 50% 70% no-repeat;
 }
 
 .cloud.c1 { left: -18%; top: -6%; --go: -75vw; }
@@ -2190,7 +2190,6 @@ body.zen .zen-hint {
 }
 
 .letter-card textarea {
-  font-family: var(--story);
   font-size: 15px;
 }
 
@@ -2245,8 +2244,59 @@ html[data-daypart="night"] .daylight {
   }
 }
 
-.letter-card.sealed .postcard-field {
+.letter-form[hidden],
+.letter-sent[hidden],
+.letter-preview[hidden],
+.letter-need[hidden] {
   display: none;
+}
+
+.letter-need {
+  font-weight: 400;
+  color: #b23a3a;
+}
+
+.letter-preview {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+
+.letter-preview canvas {
+  width: min(44vw, 170px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, #3a3a46, #15151b 75%);
+}
+
+.letter-preview figcaption {
+  font-size: 12px;
+  color: #7a6e7c;
+}
+
+.letter-sent {
+  display: flex;
+  flex-direction: column;
+}
+
+.letter-link input {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #fffaf0;
+  font-size: 13px;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.letter-card .letter-done {
+  min-height: 3em;
+}
+
+.letter-done.warn {
+  color: #a3243a;
 }
 
 .help-actions button[hidden] {
@@ -2435,8 +2485,33 @@ body.zen .globe3d {
   stroke-width: 1.2;
 }
 
-.flight-goal path {
+.flight-goal > path {
   fill: #c8363f;
+}
+
+.flight-landed {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.flight-goal.arrived .flight-landed {
+  opacity: 1;
+}
+
+.flight-landed rect {
+  fill: #f4ead6;
+  stroke: #2a2130;
+  stroke-width: 0.9;
+}
+
+.flight-landed path {
+  fill: none;
+  stroke: #2a2130;
+  stroke-width: 0.9;
+}
+
+.flight-landed circle {
+  fill: #a3243a;
 }
 
 .flight-ping {
@@ -2756,7 +2831,7 @@ body,
 
   .letter-modal .airmail-strip {
     flex: none;
-    margin: calc(-18px - env(safe-area-inset-top, 0px)) -18px 14px;
+    margin: calc(-18px - env(safe-area-inset-top, 0px)) -18px 26px;
     height: calc(6px + env(safe-area-inset-top, 0px));
     border-radius: 0;
   }
@@ -2922,4 +2997,43 @@ body,
   font: 12px/1.45 ui-monospace, monospace;
   text-align: left;
   word-break: break-all;
+}
+
+.scenes .scene-grid .globe-open {
+  position: relative;
+  height: 48px;
+  padding: 0 18px 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #f2e8d2;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+  color: #2a2130;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  rotate: 1.5deg;
+}
+
+.scenes .scene-grid .globe-open::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(28, 90, 160, 0.5);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.scenes .scene-grid .globe-open svg {
+  width: 22px;
+  height: 22px;
+  padding-right: 8px;
+  border-right: 1px dashed rgba(28, 90, 160, 0.45);
+  box-sizing: content-box;
+}
+
+.sound-toggle[data-muted="true"] svg,
+.music-toggle[data-off="true"] svg {
+  opacity: 0.75;
 }

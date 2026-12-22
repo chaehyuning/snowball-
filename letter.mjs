@@ -4,6 +4,7 @@ import { PLACES } from "./picker.mjs";
 import { sealCrack } from "./sound.mjs";
 
 const cityName = (id) => sceneInfo(id).city || PLACES[id]?.landmark || "";
+const placeName = (id) => (EN ? cityName(id) : PLACES[id]?.landmark || cityName(id));
 const stampIcon = (id) => document.querySelector(`[data-scene="${id}"] svg`)?.outerHTML || "";
 const postDate = (iso) => {
   const d = iso ? new Date(`${iso}T12:00:00`) : new Date();
@@ -53,14 +54,14 @@ export function setupLetters(options) {
 
 let writer = null;
 
-const TRACK = "M58 106 C 112 30, 222 8, 294 56";
+const TRACK = "M58 236 C 112 84, 222 44, 294 128";
 const cloud = (x, y, k) =>
   `<g class="flight-cloud" transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="0" r="9" /><circle cx="11" cy="-5" r="11" /><circle cx="24" cy="0" r="9" /><rect x="0" y="0" width="24" height="9" /></g>`;
-const PLANE = `<svg class="flight-svg" viewBox="0 0 320 130" aria-hidden="true">
+const PLANE = `<svg class="flight-svg" viewBox="0 0 320 270" aria-hidden="true">
 <defs><pattern id="flight-am" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="8" height="8" fill="#fbf6ec" /><rect width="2.6" height="8" fill="#c8363f" /><rect x="4" width="2.6" height="8" fill="#2f5aa8" /></pattern></defs>
-<g class="flight-sky">${cloud(30, 30, 0.9)}${cloud(150, 18, 0.7)}${cloud(250, 98, 1)}${cloud(196, 70, 0.55)}${cloud(330, 34, 0.8)}</g>
-<g class="flight-mark" transform="translate(30 104)"><circle r="15" /><circle r="11" /><path d="M14 -6 q8 -4 16 0 t16 0 M14 0 q8 -4 16 0 t16 0 M14 6 q8 -4 16 0 t16 0" /></g>
-<g class="flight-goal" transform="translate(300 60)"><circle class="flight-ping" r="6" /><path d="M0 4 C-7 -1,-5 -7,0 -4 C5 -7,7 -1,0 4 Z" /></g>
+<g class="flight-sky">${cloud(44, 44, 0.9)}${cloud(150, 26, 0.7)}${cloud(236, 206, 1)}${cloud(180, 140, 0.55)}${cloud(262, 60, 0.75)}${cloud(96, 150, 0.6)}${cloud(30, 110, 0.5)}</g>
+<g class="flight-mark" transform="translate(30 234)"><circle r="15" /><circle r="11" /><path d="M14 -6 q8 -4 16 0 t16 0 M14 0 q8 -4 16 0 t16 0 M14 6 q8 -4 16 0 t16 0" /></g>
+<g class="flight-goal" transform="translate(300 132)"><circle class="flight-ping" r="6" /><path d="M0 4 C-7 -1,-5 -7,0 -4 C5 -7,7 -1,0 4 Z" /><g class="flight-landed" transform="translate(-28 -22) rotate(-8)"><rect x="-9" y="-6" width="18" height="12" rx="1.2" /><path d="M-9 -6 L0 1.5 L9 -6" /><circle cx="0" cy="1.8" r="2.2" /></g></g>
 <path class="flight-track" d="${TRACK}" /><path class="flight-done" d="${TRACK}" />
 <g class="flight-puffs"></g>
 <g class="flight-plane">
@@ -123,7 +124,10 @@ function flyAway(box, onDone) {
       setTimeout(() => c.remove(), 1000);
     }
     if (f < 1) requestAnimationFrame(step);
-    else onDone?.();
+    else {
+      box.querySelector(".flight-goal").classList.add("arrived");
+      onDone?.();
+    }
   };
   requestAnimationFrame(step);
 }
@@ -135,38 +139,106 @@ function openWriter(prefill = {}) {
     writer.hidden = true;
     writer.setAttribute("role", "dialog");
     writer.setAttribute("aria-modal", "true");
-    writer.setAttribute("aria-label", tr("스노우볼 편지 보내기", "Send a snowball letter"));
+    writer.setAttribute("aria-label", tr("스노우볼 편지 쓰기", "Write a snowball letter"));
     writer.innerHTML = `
       <div class="help-card postcard-card letter-card" tabindex="-1">
         <p class="airmail-strip" aria-hidden="true"></p>
-        <p class="postcard-kicker">A LETTER FOR YOU</p>
-        <p class="help-title">${tr("스노우볼 편지 보내기", "Send a snowball letter")}</p>
+        <p class="postcard-kicker letter-kicker"></p>
+        <p class="help-title letter-title"></p>
         <p class="postcard-sub letter-where"></p>
-        <label class="postcard-field"><span>${tr("받는 사람", "To")}</span><input name="to" type="text" maxlength="20" placeholder="${tr("이름", "Name")}" /></label>
-        <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" ></textarea><small class="letter-count"></small></label>
-        <label class="postcard-field"><span>${tr("보내는 사람", "From")}</span><input name="from" type="text" maxlength="20" placeholder="${tr("내 이름", "Your name")}" /></label>
-        <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("받침 명판에 새길 말", "Engraved on the base")}" /></label>
-        <p class="letter-done" hidden></p>
-        <div class="letter-flight" hidden></div>
+        <div class="letter-form">
+          <label class="postcard-field"><span>${tr("받는 사람", "To")} <em>${tr("(선택)", "(optional)")}</em></span><input name="to" type="text" maxlength="20" placeholder="${tr("이름", "Name")}" /></label>
+          <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}"></textarea><small class="letter-need" hidden>${tr("편지 내용을 적어 주세요. 이름 칸은 비워도 돼요.", "Write your letter first. The name fields can stay empty.")}</small><small class="letter-count"></small></label>
+          <label class="postcard-field"><span>${tr("보내는 사람", "From")} <em>${tr("(선택)", "(optional)")}</em></span><input name="from" type="text" maxlength="20" placeholder="${tr("내 이름", "Your name")}" /></label>
+          <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("받침 명판에 새길 말", "Engraved on the base")}" /></label>
+          <figure class="letter-preview" hidden><canvas></canvas><figcaption>${tr("이 스노우볼에 담겨요", "Your letter goes in this snowball")}</figcaption></figure>
+        </div>
+        <div class="letter-sent" hidden>
+          <div class="letter-flight"></div>
+          <label class="postcard-field letter-link"><span>${tr("편지 링크", "Letter link")}</span><input name="link" type="text" readonly /></label>
+          <p class="letter-done" aria-live="polite"></p>
+        </div>
         <div class="help-actions">
           <button type="button" class="help-replay letter-cancel">${tr("닫기", "Close")}</button>
-          <button type="button" class="help-close letter-send">${tr("봉하고 보내기", "Seal and send")}</button>
-          <button type="button" class="help-close letter-share" hidden>${tr("링크 보내기", "Send link")}</button>
+          <button type="button" class="help-close letter-send">${tr("봉하기", "Seal")}</button>
+          <button type="button" class="help-close letter-share" hidden>${tr("공유하기", "Share")}</button>
+          <button type="button" class="help-close letter-copy" hidden>${tr("링크 복사", "Copy link")}</button>
         </div>
       </div>`;
     document.body.append(writer);
-    const field = (name) => writer.querySelector(`[name="${name}"]`);
-    const count = writer.querySelector(".letter-count");
-    const showCount = () => (count.textContent = `${field("message").value.length} / ${MAX_MESSAGE}`);
-    field("message").addEventListener("input", showCount);
-    const close = () => (writer.hidden = true);
-    writer.querySelector(".letter-cancel").addEventListener("click", close);
+    const $ = (sel) => writer.querySelector(sel);
+    const field = (name) => $(`[name="${name}"]`);
+    const count = $(".letter-count");
+    const need = $(".letter-need");
+    const done = $(".letter-done");
+    const link = field("link");
+    const copyBtn = $(".letter-copy");
+    const shareBtn = $(".letter-share");
+    const cancelBtn = $(".letter-cancel");
+    field("message").addEventListener("input", () => {
+      count.textContent = `${field("message").value.length} / ${MAX_MESSAGE}`;
+      if (field("message").value.trim()) need.hidden = true;
+    });
+    let plateTimer = 0;
+    field("plate").addEventListener("input", () => {
+      clearTimeout(plateTimer);
+      plateTimer = setTimeout(() => {
+        opts.previewPlate?.(field("plate").value.trim());
+        requestAnimationFrame(drawPreview);
+      }, 250);
+    });
+    const close = () => {
+      if (writer.classList.contains("sealed") && !writer.dataset.sent && !writer.dataset.warned) {
+        writer.dataset.warned = "1";
+        done.textContent = tr("아직 링크를 보내지 않았어요. 닫으면 이 편지는 사라져요.", "You haven't sent the link yet. Closing discards this letter.");
+        done.className = "letter-done warn";
+        cancelBtn.textContent = tr("그래도 닫기", "Close anyway");
+        return;
+      }
+      writer.hidden = true;
+      opts.previewPlate?.(null);
+    };
+    cancelBtn.addEventListener("click", close);
     writer.addEventListener("click", (e) => e.target === writer && close());
     writer.addEventListener("keydown", (e) => {
       if (e.key === "Escape") close();
       e.stopPropagation();
     });
-    writer.querySelector(".letter-send").addEventListener("click", async () => {
+    const sent = (msg) => {
+      writer.dataset.sent = "1";
+      done.textContent = msg;
+      done.className = "letter-done";
+      cancelBtn.textContent = tr("닫기", "Close");
+    };
+    const copy = async () => {
+      link.select();
+      try {
+        await navigator.clipboard.writeText(link.value);
+      } catch {
+        try {
+          if (!document.execCommand("copy")) throw new Error();
+        } catch {
+          done.textContent = tr("주소를 길게 눌러 복사해 주세요.", "Press and hold the address to copy it.");
+          done.className = "letter-done";
+          return;
+        }
+      }
+      sent(tr("복사했어요. 카톡이나 문자 창에 붙여 넣으면 편지가 가요.", "Copied. Paste it into a chat to send the letter."));
+      copyBtn.textContent = tr("복사됨", "Copied");
+      setTimeout(() => (copyBtn.textContent = tr("링크 복사", "Copy link")), 1800);
+    };
+    copyBtn.addEventListener("click", copy);
+    link.addEventListener("click", () => link.select());
+    link.addEventListener("copy", () => sent(tr("복사했어요. 카톡이나 문자 창에 붙여 넣으면 편지가 가요.", "Copied. Paste it into a chat to send the letter.")));
+    shareBtn.addEventListener("click", async () => {
+      try {
+        await navigator.share({ text: shareBtn.dataset.text, url: link.value });
+        sent(tr("공유 창으로 보냈어요.", "Sent from the share sheet."));
+      } catch (e) {
+        if (e.name !== "AbortError") copy();
+      }
+    });
+    $(".letter-send").addEventListener("click", () => {
       const data = {
         t: field("to").value.trim(),
         m: field("message").value.trim(),
@@ -175,59 +247,59 @@ function openWriter(prefill = {}) {
         d: new Date().toISOString().slice(0, 10),
       };
       if (!data.m) {
+        need.hidden = false;
         field("message").focus();
         return;
       }
       const id = opts.currentId();
-      const url = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`;
-      const text = `A snowball letter from ${data.f || "a friend"}`;
-      const done = writer.querySelector(".letter-done");
-      const share = async () => {
-        if (navigator.share) {
-          try {
-            await navigator.share({ text, url });
-            done.textContent = tr("편지를 보냈어요", "Letter sent");
-            done.hidden = false;
-            return;
-          } catch (e) {
-            if (e.name === "AbortError") return;
-          }
-        }
-        try {
-          await navigator.clipboard.writeText(`${text}\n${url}`);
-          done.textContent = tr("링크를 복사했어요. 카톡이나 DM에 붙여 넣으세요.", "Link copied. Paste it into a chat or DM.");
-        } catch {
-          done.textContent = url;
-        }
-        done.hidden = false;
-      };
-      writer.querySelector(".letter-card").classList.add("sealed");
-      writer.querySelector(".letter-where").textContent = tr(`봉했어요. ${cityName(id)}에서 편지가 날아가요.`, `Sealed. Your letter is flying from ${cityName(id)}.`);
-      const sendBtn = writer.querySelector(".letter-send");
-      const shareBtn = writer.querySelector(".letter-share");
-      sendBtn.hidden = true;
-      shareBtn.onclick = share;
-      flyAway(writer.querySelector(".letter-flight"), () => {
-        shareBtn.hidden = false;
-        shareBtn.focus({ preventScroll: true });
-      });
+      link.value = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`;
+      shareBtn.dataset.text = tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`);
+      writer.classList.add("sealed");
+      $(".letter-card").classList.add("sealed");
+      $(".letter-kicker").textContent = tr("봉인 완료", "SEALED");
+      $(".letter-title").textContent = tr("이제 링크를 보내세요", "Now send the link");
+      $(".letter-where").textContent = tr("아직 아무에게도 가지 않았어요. 링크를 보내야 편지가 도착해요.", "It hasn't gone to anyone yet. The letter arrives once you send the link.");
+      $(".letter-form").hidden = true;
+      $(".letter-sent").hidden = false;
+      $(".letter-send").hidden = true;
+      shareBtn.hidden = !navigator.share;
+      copyBtn.hidden = false;
+      done.textContent = "";
+      $(".letter-card").scrollTop = 0;
+      flyAway($(".letter-flight"));
     });
   }
-  const flight = writer.querySelector(".letter-flight");
-  flight.hidden = true;
-  flight.innerHTML = "";
-  writer.querySelector(".letter-card").classList.remove("sealed");
-  writer.querySelector(".letter-send").hidden = false;
-  writer.querySelector(".letter-share").hidden = true;
-  writer.querySelector(".letter-where").textContent = tr(`${cityName(opts.currentId())} 스노우볼에 편지를 담아 보내요.`, `Put a letter in the ${cityName(opts.currentId())} snowball.`);
-  for (const [name, value] of Object.entries(prefill)) writer.querySelector(`[name="${name}"]`).value = value;
-  writer.querySelector(".letter-count").textContent = `${writer.querySelector('[name="message"]').value.length} / ${MAX_MESSAGE}`;
-  writer.querySelector(".letter-done").hidden = true;
-  writer.querySelector('[name="message"]').placeholder = tr(`${cityName(opts.currentId())}에서 보낼 말`, `What to send from ${cityName(opts.currentId())}`);
+  const $ = (sel) => writer.querySelector(sel);
+  const city = placeName(opts.currentId());
+  writer.classList.remove("sealed");
+  delete writer.dataset.sent;
+  delete writer.dataset.warned;
+  $(".letter-card").classList.remove("sealed");
+  $(".letter-kicker").textContent = tr("항공 우편", "AIR MAIL");
+  $(".letter-title").textContent = tr("스노우볼 편지 쓰기", "Write a snowball letter");
+  $(".letter-where").textContent = tr(`${city} 스노우볼에 편지를 담아 보내요.`, `Put a letter in the ${city} snowball.`);
+  $(".letter-form").hidden = false;
+  $(".letter-sent").hidden = true;
+  $(".letter-flight").innerHTML = "";
+  $(".letter-send").hidden = false;
+  $(".letter-share").hidden = true;
+  $(".letter-copy").hidden = true;
+  $(".letter-cancel").textContent = tr("닫기", "Close");
+  $(".letter-need").hidden = true;
+  for (const [name, value] of Object.entries(prefill)) $(`[name="${name}"]`).value = value;
+  $(".letter-count").textContent = `${$('[name="message"]').value.length} / ${MAX_MESSAGE}`;
+  $('[name="message"]').placeholder = tr(`${city}에서 보낼 말`, `What to send from ${city}`);
   writer.hidden = false;
   fitWriter();
-  if (matchMedia("(pointer: coarse)").matches) writer.querySelector(".letter-card").focus({ preventScroll: true });
-  else writer.querySelector(prefill.to ? '[name="message"]' : '[name="to"]').focus();
+  opts.previewPlate?.($('[name="plate"]').value.trim() || null);
+  requestAnimationFrame(drawPreview);
+  $(".letter-card").focus({ preventScroll: true });
+}
+
+function drawPreview() {
+  if (!writer || writer.hidden) return;
+  const fig = writer.querySelector(".letter-preview");
+  fig.hidden = !opts.drawPreview?.(fig.querySelector("canvas"));
 }
 
 function fitWriter() {
