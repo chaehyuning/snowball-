@@ -72,7 +72,7 @@ export async function loadWeather(places, onReady) {
       const next = {};
       list.forEach((d, i) => {
         const c = d?.current;
-        if (!c || ids[i] == null) return;
+        if (!c || ids[i] == null || !Number.isFinite(c.temperature_2m)) return;
         next[ids[i]] = { kind: kindOf(c.weather_code), temp: Math.round(c.temperature_2m), isDay: c.is_day === 1 };
       });
       now = next;

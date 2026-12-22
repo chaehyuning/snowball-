@@ -51,7 +51,7 @@ const SECURITY = {
 
 const originOf = (host) => {
   const h = String(host || "").toLowerCase();
-  return /^weatherball\.vercel\.app$|^[a-z0-9-]+\.vercel\.app$/.test(h) ? `https://${h}` : PROD;
+  return /^(weatherball|haehyun1)\.vercel\.app$/.test(h) ? `https://${h}` : PROD;
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -61,6 +61,7 @@ function readLetter(code) {
   try {
     const json = Buffer.from(String(code).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
     const d = JSON.parse(json);
+    if (!d || typeof d !== "object" || Array.isArray(d)) return {};
     const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
     return {
       from: clip(d.f, 20),
@@ -97,8 +98,8 @@ module.exports = async (req, res) => {
   let html = page;
   if (code) {
     const letter = readLetter(code);
-    const from = (q.get("from") || letter.from || "").slice(0, 20);
-    const to = (q.get("to") || letter.to || "").slice(0, 20);
+    const from = letter.from || "";
+    const to = letter.to || "";
     const title = en
       ? `${from ? `${from} sent you` : "You got"} ${place && /^[AEIOUÉ]/.test(place) ? "an" : "a"} ${place ? `${place} ` : ""}snowball letter`
       : `${from ? `${from}님이 보낸 ` : ""}${place ? `${place} ` : ""}스노우볼 편지가 도착했어요`;

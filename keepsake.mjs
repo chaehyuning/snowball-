@@ -179,7 +179,9 @@ function openPostcard() {
     share.addEventListener("click", async () => {
       if (!lastBlob) await make();
       if (!lastBlob) return;
-      const link = location.href;
+      const u = new URL(location.href);
+      for (const k of ["letter", "from", "to"]) u.searchParams.delete(k);
+      const link = u.toString();
       const file = new File([lastBlob], fileName(), { type: lastBlob.type });
       const tries = [];
       if (navigator.canShare?.({ files: [file] })) tries.push({ files: [file] });
