@@ -1480,7 +1480,7 @@ function buildQuebec() {
     }),
     0xd8a38f,
   );
-  const brick = facadeTex({ base: "#b25e43", mortar: "rgba(90,40,30,0.35)", win: "#2f3a4a", frame: "#efe3cc", lit: 0.15, band: "#d9c9a8" });
+  const brick = facadeTex({ base: "#a3553c", mortar: "rgba(90,40,30,0.35)", win: "#2f3a4a", frame: "#efe3cc", lit: 0.15, band: "#d9c9a8" });
   const copper = std(0xffffff, { map: roofTex("#4f8f7a", "rgba(20,60,50,0.45)"), roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide });
   const ch = new THREE.Group();
   ch.add(mesh(new THREE.BoxGeometry(0.66, 0.03, 0.5), std(0x8f8a80, { roughness: 0.9 }), 0, 0.015, 0));
@@ -1620,7 +1620,7 @@ function buildQuebec() {
   groundG.add(shade(bench));
   const pastel = ["#e9d8b8", "#d9c0a0", "#c9d3d9", "#e5c7b2", "#bfc9b5"];
   for (let i = 0; i < 12; i++) {
-    const x = 0.25 + rnd() * 0.42;
+    const x = 0.4 + rnd() * 0.3;
     const z = 0.2 + rnd() * 0.3;
     if (Math.hypot(x, z) > DISC_R - 0.08) continue;
     const w = 0.06 + rnd() * 0.04;
@@ -1634,12 +1634,64 @@ function buildQuebec() {
     hs.rotation.y = -0.4 + rnd() * 0.3;
     groundG.add(shade(hs));
   }
+  const ta = V(-0.16, 0, 0.36);
+  const tb = V(0.36, 0, 0.22);
+  const tLen = ta.distanceTo(tb);
+  const tRot = -Math.atan2(tb.z - ta.z, tb.x - ta.x);
+  const terrace = new THREE.Group();
+  const plank = ctex(256, 64, (c, w, h) => {
+    c.fillStyle = "#8a6446";
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(40,24,14,0.5)";
+    for (let x = 0; x < w; x += 8) {
+      c.beginPath();
+      c.moveTo(x, 0);
+      c.lineTo(x, h);
+      c.stroke();
+    }
+  }, { repeat: true });
+  plank.repeat.set(4, 1);
+  terrace.add(mesh(new THREE.BoxGeometry(tLen, 0.014, 0.08), std(0xffffff, { map: plank, roughness: 0.85 }), 0, 0.007, 0));
+  const ironM = std(0x2a2c30, { metalness: 0.5, roughness: 0.4 });
+  terrace.add(mesh(new THREE.BoxGeometry(tLen, 0.003, 0.003), ironM, 0, 0.034, 0.039));
+  for (let i = 0; i <= 24; i++) terrace.add(mesh(new THREE.BoxGeometry(0.002, 0.02, 0.002), ironM, -tLen / 2 + (i / 24) * tLen, 0.024, 0.039));
+  const kWhite = std(0xf4f1ea, { roughness: 0.6 });
+  const kRoof = std(0x4f8f7a, { roughness: 0.5, metalness: 0.25 });
+  const bell = new THREE.LatheGeometry(Array.from({ length: 10 }, (_, i) => {
+    const t = i / 9;
+    return new THREE.Vector2(0.002 + 0.03 * Math.sin((1 - t) * Math.PI * 0.5) ** 1.5, t * 0.03);
+  }), 16);
+  for (const t of [-0.32, 0, 0.32]) {
+    const k = new THREE.Group();
+    for (let j = 0; j < 6; j++) {
+      const a = (j / 6) * TAU;
+      k.add(mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.042, 6), kWhite, Math.sin(a) * 0.022, 0.035, Math.cos(a) * 0.022));
+    }
+    k.add(mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.005, 16), kWhite, 0, 0.058, 0));
+    k.add(mesh(bell, kRoof, 0, 0.06, 0));
+    k.add(mesh(new THREE.SphereGeometry(0.004, 8, 6), metal(0xc9a24e), 0, 0.093, 0));
+    k.position.set(t * tLen, 0, -0.005);
+    terrace.add(k);
+  }
+  terrace.position.set((ta.x + tb.x) / 2, GY, (ta.z + tb.z) / 2);
+  terrace.rotation.y = tRot;
+  groundG.add(shade(terrace));
+  const champ = new THREE.Group();
+  const bronze = std(0x3f5a4c, { metalness: 0.5, roughness: 0.45 });
+  champ.add(mesh(new THREE.BoxGeometry(0.05, 0.012, 0.05), std(0xb8b0a0), 0, 0.006, 0));
+  champ.add(mesh(new THREE.BoxGeometry(0.034, 0.07, 0.034), std(0xd8d0c0, { roughness: 0.7 }), 0, 0.047, 0));
+  champ.add(mesh(new THREE.CapsuleGeometry(0.008, 0.024, 4, 8), bronze, 0, 0.1, 0));
+  champ.add(mesh(new THREE.SphereGeometry(0.0065, 10, 8), bronze, 0, 0.125, 0));
+  champ.add(mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.003, 12), bronze, 0, 0.131, 0));
+  champ.add(seg(V(0.006, 0.108, 0), V(0.02, 0.122, 0.004), 0.0025, bronze));
+  champ.position.set(-0.2, GY, 0.27);
+  groundG.add(shade(champ));
   groundG.add(litter(700, 0.45, DISC_R - 0.02, ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"], 0.016, hq, (x, z) => z > 0.25 || Math.hypot(x, z) > 0.62));
   return {
     sky,
     pieces: [
       ["landmark", ch, "샤토 프롱트낙", V(-0.15, 0.0, -0.14)],
-      ["ground", groundG, "단풍나무·언덕|오솔길·낙엽", V(-0.76, GY, 0.05)],
+      ["ground", groundG, "뒤프랭 테라스·샹플랭 동상|단풍나무·언덕", V(-0.76, GY, 0.05)],
     ],
     particles: [
       { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.1, colors: ["#d9531e", "#f08a24", "#f4b63b", "#b83a1d", "#e66a2c"] },
@@ -2726,13 +2778,13 @@ function flowerBed(n, cx, cz, w, d, colors, ground) {
   ground.add(shade(inst), shade(stems));
 }
 
-function minaret(h) {
+function minaret(h, rings = 3) {
   const g = new THREE.Group();
   const stone = std(0xefe9dc, { roughness: 0.55 });
   const lead = std(0x6f819e, { roughness: 0.35, metalness: 0.35 });
   g.add(mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.05, 12), stone, 0, 0.025, 0));
   g.add(mesh(new THREE.CylinderGeometry(0.0105, 0.0125, h, 14), stone, 0, h / 2, 0));
-  for (const t of [0.52, 0.7, 0.86]) {
+  for (const t of rings === 3 ? [0.52, 0.7, 0.86] : [0.6, 0.84]) {
     g.add(mesh(new THREE.CylinderGeometry(0.019, 0.013, 0.008, 14), stone, 0, h * t, 0));
     const rail = mesh(new THREE.TorusGeometry(0.018, 0.0016, 4, 18), stone, 0, h * t + 0.008, 0);
     rail.rotation.x = Math.PI / 2;
@@ -2870,10 +2922,10 @@ function buildIstanbul() {
     ),
   );
   const mats = { lead: std(0x6c7f9e, { roughness: 0.35, metalness: 0.35 }), drum: std(0xebe4d5, { roughness: 0.6 }), gold: metal(0xe0b44e, 0.3) };
-  const stoneTex = facadeTex({ base: "#ebe4d5", mortar: "rgba(0,0,0,0.07)", win: "#2e3f5e", frame: "#cfc4ae", cols: 3, rows: 2, arch: true, lit: 0.35 });
+  const stoneTex = facadeTex({ base: "#ddd7cb", mortar: "rgba(0,0,0,0.07)", win: "#2e3f5e", frame: "#c9bfab", cols: 2, rows: 2, arch: true, lit: 0.35 });
   const mosque = new THREE.Group();
-  mosque.add(facadeBox(0.46, 0.12, 0.36, stoneTex, 0.08, 0xe6dfcf));
-  const upper = facadeBox(0.32, 0.06, 0.26, stoneTex, 0.06, 0xe6dfcf);
+  mosque.add(facadeBox(0.46, 0.12, 0.36, stoneTex, 0.12, 0xe6dfcf));
+  const upper = facadeBox(0.32, 0.06, 0.26, stoneTex, 0.1, 0xe6dfcf);
   upper.position.y += 0.12;
   mosque.add(upper);
   domeOn(mosque, 0, 0.18, 0, 0.12, mats, 0.3);
@@ -2891,34 +2943,52 @@ function buildIstanbul() {
     [0.27, -0.2, 0.42],
     [-0.27, 0.2, 0.42],
     [0.27, 0.2, 0.42],
-    [-0.3, 0.34, 0.34],
-    [0.3, 0.34, 0.34],
+    [-0.215, 0.52, 0.34],
+    [0.215, 0.52, 0.34],
   ]) {
-    const m = minaret(hh);
+    const m = minaret(hh, z > 0.4 ? 2 : 3);
     m.position.set(x, 0, z);
     mosque.add(m);
   }
   mosque.add(mesh(new THREE.BoxGeometry(0.12, 0.08, 0.02), std(0xe3dccb), 0, 0.04, 0.185));
   const door = mesh(new THREE.CircleGeometry(0.03, 20, 0, Math.PI), std(0x2a3a58), 0, 0.045, 0.196);
   mosque.add(door, mesh(new THREE.PlaneGeometry(0.06, 0.045), std(0x2a3a58), 0, 0.0225, 0.196));
+  const arcTex = facadeTex({ base: "#ddd7cb", mortar: "rgba(0,0,0,0.06)", win: "#3a3a40", frame: "#c9bfab", cols: 2, rows: 1, arch: true });
+  const wallH = 0.045;
+  for (const [x0, z0, x1, z1] of [
+    [-0.2, 0.19, -0.2, 0.5],
+    [0.2, 0.19, 0.2, 0.5],
+    [-0.2, 0.5, -0.035, 0.5],
+    [0.035, 0.5, 0.2, 0.5],
+  ]) {
+    const wl = facadeBox(Math.abs(x1 - x0) || 0.024, wallH, Math.abs(z1 - z0) || 0.024, arcTex, 0.04, 0xd8d1c3);
+    wl.position.set((x0 + x1) / 2, wallH / 2, (z0 + z1) / 2);
+    mosque.add(wl);
+  }
+  for (let i = 0; i < 5; i++) for (const sx of [-1, 1]) domeOn(mosque, sx * 0.2, wallH, 0.225 + i * 0.065, 0.017, mats, 0);
+  for (const x of [-0.17, -0.11, -0.06, 0.06, 0.11, 0.17]) domeOn(mosque, x, wallH, 0.5, 0.017, mats, 0);
+  mosque.add(mesh(new THREE.BoxGeometry(0.07, 0.075, 0.03), std(0xe3dccb), 0, 0.0375, 0.5));
+  mosque.add(mesh(new THREE.CircleGeometry(0.018, 16, 0, Math.PI), std(0x2a3a58), 0, 0.036, 0.5155), mesh(new THREE.PlaneGeometry(0.036, 0.036), std(0x2a3a58), 0, 0.018, 0.5155));
+  domeOn(mosque, 0, 0.075, 0.5, 0.02, mats, 0);
+  const sad = new THREE.Group();
+  sad.add(mesh(new THREE.CylinderGeometry(0.03, 0.033, 0.014, 6), mats.drum, 0, 0.007, 0));
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * TAU;
+    sad.add(mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.03, 6), mats.drum, Math.sin(a) * 0.028, 0.029, Math.cos(a) * 0.028));
+  }
+  sad.add(mesh(new THREE.CylinderGeometry(0.03, 0.044, 0.01, 6), mats.lead, 0, 0.048, 0));
+  sad.position.set(0, 0, 0.35);
+  mosque.add(sad);
+  domeOn(mosque, 0, 0.053, 0.35, 0.02, mats, 0.3);
   shade(mosque);
   mosque.position.set(0, GY, -0.22);
   mosque.scale.setScalar(1.5);
   const court = new THREE.Group();
-  const fb = fountainBasin(0.13);
-  fb.position.set(0, GY, 0.4);
-  court.add(fb);
-  const stone = std(0xe6dfd0, { roughness: 0.6 });
-  court.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.05, 16), stone, 0, GY + 0.045, 0.4));
-  court.add(mesh(new THREE.CylinderGeometry(0.055, 0.03, 0.015, 20), stone, 0, GY + 0.075, 0.4));
-  court.add(mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.04, 10), stone, 0, GY + 0.1, 0.4));
-  court.add(mesh(new THREE.SphereGeometry(0.014, 10, 8), stone, 0, GY + 0.125, 0.4));
-  jets(court, 0, 0.4, GY + 0.08, 8, 0.08, 0.05, waterJet());
   for (const [x, z] of [
-    [-0.26, 0.2],
-    [0.26, 0.2],
-    [-0.16, 0.6],
-    [0.16, 0.6],
+    [-0.46, 0.08],
+    [0.46, 0.08],
+    [-0.16, 0.64],
+    [0.16, 0.64],
   ])
     court.add(lampPost(x, z, 0.12));
   const tulips = ["#e23a3a", "#f2c230", "#9b59d0", "#f08a24", "#f4f0f0", "#e0559a"];
@@ -3040,9 +3110,9 @@ function buildParis() {
   const lat = latticeTex();
   const iron = (rx, ry) => {
     const t = texFor(lat, rx, ry);
-    return new THREE.MeshStandardMaterial({ color: 0xc8924a, map: t, alphaMap: t, alphaTest: 0.35, side: THREE.DoubleSide, metalness: 0.45, roughness: 0.45, emissive: 0x8a5212, emissiveMap: t, emissiveIntensity: 0.55 });
+    return new THREE.MeshStandardMaterial({ color: 0x8e6a4c, map: t, alphaMap: t, alphaTest: 0.35, side: THREE.DoubleSide, metalness: 0.4, roughness: 0.5, emissive: 0x7a4a1a, emissiveMap: t, emissiveIntensity: 0.5 });
   };
-  const solid = new THREE.MeshStandardMaterial({ color: 0xc8924a, metalness: 0.5, roughness: 0.4, emissive: 0x7a4410, emissiveIntensity: 0.4 });
+  const solid = new THREE.MeshStandardMaterial({ color: 0x8e6a4c, metalness: 0.45, roughness: 0.45, emissive: 0x6a3e14, emissiveIntensity: 0.4 });
   const tower = new THREE.Group();
   const frust = (y0, y1, s0, s1, mat) => {
     const m = mesh(new THREE.CylinderGeometry(s1 * Math.SQRT1_2, s0 * Math.SQRT1_2, y1 - y0, 4, 1, true), mat, 0, (y0 + y1) / 2, 0);
@@ -3133,31 +3203,30 @@ function buildParis() {
         c.fillStyle = "#7aa456";
         c.fillRect(0, 0, w, h);
         noise(c, w, h, 2500, ["rgba(40,80,30,0.3)", "rgba(170,210,120,0.3)"], 6);
+        for (const [x0, x1] of [[0.1, 0.4], [0.6, 0.9]])
+          for (let y = h * 0.52; y < h; y += 28) {
+            c.fillStyle = (y / 28) % 2 < 1 ? "rgba(255,255,220,0.08)" : "rgba(0,40,0,0.06)";
+            c.fillRect(w * x0, y, w * (x1 - x0), 14);
+          }
         c.fillStyle = "#e3d3b4";
         c.fillRect(w * 0.4, 0, w * 0.2, h);
-        c.fillRect(0, h * 0.44, w, h * 0.12);
+        c.fillRect(0, h * 0.44, w, h * 0.08);
+        c.fillRect(w * 0.05, h * 0.44, w * 0.05, h);
+        c.fillRect(w * 0.9, h * 0.44, w * 0.05, h);
         c.beginPath();
         c.arc(w * 0.5, h * 0.42, w * 0.2, 0, TAU);
-        c.fill();
-        c.beginPath();
-        c.arc(w * 0.72, h * 0.72, w * 0.13, 0, TAU);
         c.fill();
         noise(c, w, h, 1200, ["rgba(140,120,90,0.25)"], 3);
       }),
       ["#c9b48e", "#8a7452"],
     ),
   );
-  for (const [x, z, r] of [
-    [0.38, 0.32, 0.12],
-    [-0.42, 0.36, 0.08],
-    [0.1, 0.56, 0.07],
-  ]) {
-    const fb = fountainBasin(r, 0x8fd2f0);
-    fb.position.set(x, GY, z);
-    ground.add(fb);
-    ground.add(mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.3, 0.04, 14), std(0xe6dfd0), x, GY + 0.03, z));
-    jets(ground, x, z, GY + 0.04, r > 0.1 ? 10 : 6, r * 0.75, r * 0.9, waterJet());
-    ground.add(mesh(new THREE.CylinderGeometry(0.003, 0.004, r * 1.4, 6), waterJet(), x, GY + 0.04 + r * 0.7, z));
+  const hedge = std(0x2f5a2a, { roughness: 0.9 });
+  for (const sx of [-1, 1]) {
+    const x0 = sx * 0.1, x1 = sx * 0.48;
+    for (const [ax, az, bx, bz] of [[x0, 0.1, x1, 0.1], [x0, 0.1, x0, 0.75], [x1, 0.1, x1, 0.62]]) {
+      ground.add(shade(mesh(new THREE.BoxGeometry(Math.abs(bx - ax) || 0.014, 0.016, Math.abs(bz - az) || 0.014), hedge, (ax + bx) / 2, GY + 0.008, (az + bz) / 2)));
+    }
   }
   for (const [x, z] of [
     [-0.2, 0.2],
@@ -3171,6 +3240,9 @@ function buildParis() {
     [-0.6, -0.3, 0.26, 0.09],
     [0.6, -0.3, 0.26, 0.09],
     [-0.66, 0.24, 0.22, 0.08],
+    [0.66, 0.24, 0.22, 0.08],
+    [-0.58, 0.46, 0.2, 0.07],
+    [0.58, 0.46, 0.2, 0.07],
     [0.4, -0.55, 0.22, 0.08],
     [-0.4, -0.55, 0.22, 0.08],
   ]) {
@@ -3179,8 +3251,8 @@ function buildParis() {
     ground.add(t);
   }
   for (const [x, z, ry] of [
-    [-0.32, 0.12, 0.3],
-    [0.62, 0.38, -1.2],
+    [-0.06, 0.32, Math.PI / 2],
+    [0.06, 0.5, -Math.PI / 2],
   ]) {
     const b = new THREE.Group();
     const wd = std(0x7a4a2a);
@@ -3313,12 +3385,14 @@ function buildGiza() {
     pyr.add(m);
     return m;
   };
-  pyramid(0.02, -0.28, 0.52, 0.4);
-  const cap = mesh(new THREE.ConeGeometry(0.52 * Math.SQRT1_2 * 0.14, 0.4 * 0.14, 4, 1), std(0xf2e6cc, { flatShading: true, roughness: 0.7 }), 0.02, 0.4 * 0.93 + 0.001, -0.28);
+  const KB = 0.025;
+  pyr.add(mesh(new THREE.BoxGeometry(0.56, KB, 0.56), stoneMat(2, 1), 0, KB / 2, -0.34));
+  pyramid(0, -0.34, 0.46, 0.4).position.y += KB;
+  const cap = mesh(new THREE.ConeGeometry(0.46 * Math.SQRT1_2 * 0.16, 0.4 * 0.16, 4, 1), std(0xf2e6cc, { flatShading: true, roughness: 0.7 }), 0, KB + 0.4 * 0.92 + 0.001, -0.34);
   cap.rotation.y = Math.PI / 4;
   pyr.add(cap);
-  pyramid(0.4, -0.36, 0.36, 0.28, 0.1);
-  pyramid(-0.36, -0.32, 0.26, 0.19, -0.1);
+  pyramid(0.44, -0.24, 0.44, 0.37, 0.05);
+  pyramid(-0.42, -0.38, 0.22, 0.17, -0.08);
   for (const [x, z, s] of [
     [-0.42, 0.0, 0.1],
     [-0.28, 0.06, 0.08],
@@ -3392,9 +3466,9 @@ function buildGiza() {
   sph.add(mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.014, 8), std(0xc79d63), 0, 0.2, 0.12));
   sph.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.04, 0.03, -0.175), V(0.062, 0.02, -0.11), V(0.066, 0.014, -0.04)]), 16, 0.006, 6), sm));
   shade(sph);
-  sph.position.set(0.26, GY, 0.24);
-  sph.rotation.y = -0.5;
-  sph.scale.setScalar(1.7);
+  sph.position.set(0.08, GY, 0.16);
+  sph.rotation.y = -0.3;
+  sph.scale.setScalar(0.95);
   const ground = new THREE.Group();
   ground.add(
     terrain(
@@ -4422,8 +4496,22 @@ function buildXimending() {
         c.stroke();
       }
       const rw = w * 0.24;
-      c.fillStyle = "#2a2a33";
+      c.fillStyle = "#5e5a68";
       c.fillRect(w / 2 - rw / 2, 0, rw, h);
+      c.strokeStyle = "rgba(30,28,36,0.45)";
+      c.lineWidth = 1.5;
+      for (let y = 0; y < h; y += 24) {
+        c.beginPath();
+        c.moveTo(w / 2 - rw / 2, y);
+        c.lineTo(w / 2 + rw / 2, y);
+        c.stroke();
+      }
+      for (let x = w / 2 - rw / 2; x < w / 2 + rw / 2; x += 24) {
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x, h);
+        c.stroke();
+      }
       c.fillStyle = "#c9c6d0";
       c.fillRect(w / 2 - rw / 2 - 10, 0, 10, h);
       c.fillRect(w / 2 + rw / 2, 0, 10, h);
@@ -4434,9 +4522,11 @@ function buildXimending() {
         c.fillRect(w / 2 - rw / 2 + rnd() * rw, rnd() * h, 10 + rnd() * 14, 60 + rnd() * 90);
       }
       c.restore();
+      c.fillStyle = "#2a2a33";
+      c.fillRect(0, h * 0.86, w, h * 0.1);
       c.fillStyle = "#f4f2ea";
-      for (let y = 20; y < h; y += 70) c.fillRect(w / 2 - 4, y, 8, 38);
-      for (let k = 0; k < 7; k++) c.fillRect(w / 2 - rw / 2 + 12 + k * (rw / 7), h * 0.8, rw / 7 - 14, 50);
+      for (let x = 10; x < w; x += 70) c.fillRect(x, h * 0.91 - 3, 38, 6);
+      for (let k = 0; k < 7; k++) c.fillRect(w / 2 - rw / 2 + 12 + k * (rw / 7), h * 0.86 - 34, rw / 7 - 14, 30);
       noise(c, w, h, 2500, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.12)"], 3);
     }),
     ["#3a3646", "#1c1a24"],
@@ -4471,6 +4561,50 @@ function buildXimending() {
         signs.add(hs);
       }
     }
+  const redBrick = ctex(512, 128, (c, w, h) => {
+    c.fillStyle = "#a8442e";
+    c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 6) for (let x = (y / 6) % 2 ? -8 : 0; x < w; x += 16) {
+      c.fillStyle = `rgba(${rnd() < 0.5 ? "60,20,10" : "255,170,140"},${0.08 + rnd() * 0.1})`;
+      c.fillRect(x + 1, y + 1, 14, 4);
+    }
+    c.fillStyle = "#efe6d6";
+    c.fillRect(0, h * 0.46, w, 6);
+    c.fillRect(0, 0, w, 5);
+    for (let i = 0; i < 16; i++) {
+      const x = (i + 0.5) * (w / 16);
+      for (const [y0, y1] of [[h * 0.16, h * 0.4], [h * 0.6, h * 0.92]]) {
+        c.fillStyle = "#efe6d6";
+        c.beginPath();
+        c.arc(x, y0 + 5, 9, Math.PI, 0);
+        c.fillRect(x - 9, y0 + 5, 18, y1 - y0 - 5);
+        c.fill();
+        c.fillStyle = rnd() < 0.7 ? "#ffd690" : "#3a2a24";
+        c.beginPath();
+        c.arc(x, y0 + 6, 6, Math.PI, 0);
+        c.fillRect(x - 6, y0 + 6, 12, y1 - y0 - 8);
+        c.fill();
+      }
+    }
+  });
+  const redHouse = new THREE.Group();
+  const rb = new THREE.MeshStandardMaterial({ map: redBrick, emissiveMap: redBrick, emissive: 0xffffff, emissiveIntensity: 0.18, roughness: 0.8 });
+  redHouse.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.15, 8), rb, 0, 0.075, 0));
+  redHouse.add(mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.008, 8), std(0xefe6d6), 0, 0.154, 0));
+  redHouse.add(mesh(new THREE.CylinderGeometry(0.03, 0.105, 0.045, 8), std(0x4a4650, { roughness: 0.6 }), 0, 0.18, 0));
+  redHouse.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.03, 8), rb, 0, 0.215, 0));
+  redHouse.add(mesh(new THREE.ConeGeometry(0.032, 0.03, 8), std(0x4a4650, { roughness: 0.6 }), 0, 0.245, 0));
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * TAU + Math.PI / 8;
+    redHouse.add(mesh(new THREE.BoxGeometry(0.008, 0.15, 0.008), std(0xefe6d6), Math.sin(a) * 0.098, 0.075, Math.cos(a) * 0.098));
+  }
+  redHouse.add(mesh(new THREE.BoxGeometry(0.3, 0.12, 0.12), rb, 0, 0.06, -0.12));
+  const rhSign = neonSign("西門紅樓", "#ffd24a", false, 0.12);
+  rhSign.position.set(0, 0.128, 0.104);
+  redHouse.add(rhSign);
+  redHouse.position.set(0, 0, -0.56);
+  shade(redHouse, false);
+  town.add(redHouse);
   const roof = neonSign("西門町", "#4ff0ff", false, 0.2);
   roof.position.set(-0.32, 0.62, -0.42);
   roof.rotation.y = 0.5;
@@ -4498,8 +4632,8 @@ function buildXimending() {
   shade(lanterns, false);
   const taxi = car({ body: 0xf4c21c, taxi: true });
   taxi.scale.setScalar(1.15);
-  taxi.rotation.y = Math.PI / 2;
-  taxi.position.set(0.055, GY, 0.22);
+  taxi.rotation.y = 0;
+  taxi.position.set(0.3, GY, 0.68);
   return {
     sky,
     pieces: [
