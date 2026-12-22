@@ -558,7 +558,17 @@ window.addEventListener("resize", place3d);
 let failed3d = false;
 const uses3d = (id) => !failed3d && HAS_3D.includes(id);
 const pending3d = () => uses3d(scene?.id);
+let hold3d = false;
+function release3D() {
+  if (!hold3d) return;
+  hold3d = false;
+  show3D(scene.id);
+}
 function show3D(id) {
+  if (hold3d) {
+    import("./snowball3d.mjs").catch(() => {});
+    return;
+  }
   if (want3d === id) return;
   want3d = id;
   const old = view3d;
@@ -665,7 +675,7 @@ function switchScene(id, { fade = true } = {}) {
 }
 
 // 멍때리기 모드: 버튼·글자·스노우볼이 아닌 빈 곳을 톡 치면 UI를 모두 숨기고, 다시 치면 보여 줌
-const UI_PARTS = "button, a, input, textarea, canvas, label, .meta, .tools, .scenes, .picker, .help, .letter-view, .keep-modal, .tour-bubble, .tour-spot, .sheet-backdrop, .reply-float";
+const UI_PARTS = "button, a, input, textarea, canvas, label, .meta, .tools, .scenes, .picker, .help, .letter-view, .keep-modal, .tour-bubble, .tour-spot, .sheet-backdrop";
 document.addEventListener("click", (e) => {
   if (document.body.classList.contains("zen")) {
     // 스노우볼을 톡톡 치며 노는 건 그대로 두고, 그 밖을 치면 돌아옴
@@ -681,7 +691,10 @@ document.addEventListener("click", (e) => {
 window.addEventListener("keydown", (e) => e.key === "Escape" && document.body.classList.remove("zen"));
 
 // 지구본에서 고를 때는 지구본이 줌인되며 걷히는 동안 그 뒤에서 바로 바뀜 (스노우볼끼리 겹쳐 보이는 디졸브는 생략)
-const pickFromGlobe = (id) => switchScene(id, { fade: false });
+const pickFromGlobe = (id) => {
+  release3D();
+  switchScene(id, { fade: false });
+};
 
 for (const button of document.querySelectorAll("[data-scene]")) {
   button.addEventListener("click", () => switchScene(button.dataset.scene));
@@ -1426,6 +1439,7 @@ loadWeather(PLACES, () => scene && showWeather());
 const startId = idFromUrl();
 const letter = readLetter();
 if (letter?.plate && startId) platePin = { id: startId, text: letter.plate };
+hold3d = !startId;
 loadScene(startId || "korea");
 // 편지 링크는 새로고침해도 다시 열리게 주소를 그대로 둠
 if (startId && !letter) showInUrl(startId);
@@ -1464,7 +1478,11 @@ showMusic();
 // 나라가 지정되지 않은 주소로 들어오면 지구본 선택창부터 보여줌
 // 편지를 받은 사람에게는 조작법 안내를 띄우지 않음. 안내는 링크로 처음 들어와 지구본에서 고른 뒤에만
 if (letter && startId) showLetter(letter, scene.id, undefined, { snapshot: sceneSnapshot });
-else if (!startId) openPicker(SCENES, scene.id, pickFromGlobe, maybeTutorial);
+else if (!startId)
+  openPicker(SCENES, scene.id, pickFromGlobe, () => {
+    release3D();
+    maybeTutorial();
+  });
 else maybeTutorial();
 
 // 홈 화면에 추가해 앱처럼 쓰고, 한 번 연 뒤에는 오프라인에서도 열리게

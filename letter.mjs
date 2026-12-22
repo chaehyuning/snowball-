@@ -45,9 +45,10 @@ export function readLetter() {
 }
 
 let opts = null;
+let replyTo = null;
 export function setupLetters(options) {
   opts = options;
-  document.querySelector(".letter-toggle")?.addEventListener("click", () => openWriter());
+  document.querySelector(".letter-toggle")?.addEventListener("click", () => openWriter(replyTo === null ? {} : { to: replyTo }));
 }
 
 let writer = null;
@@ -418,14 +419,11 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
 }
 
 function showReplyFloat(from) {
-  if (document.querySelector(".reply-float")) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "reply-float";
-  btn.textContent = from ? `Write back to ${from}` : "Send a snowball back";
-  btn.addEventListener("click", () => {
-    btn.remove();
-    openWriter({ to: from || "" });
-  });
-  document.body.append(btn);
+  replyTo = from || "";
+  const btn = document.querySelector(".letter-toggle");
+  if (!btn) return;
+  const label = from ? `Write back to ${from}` : "Write back";
+  btn.querySelector(".tool-label").textContent = "Write back";
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
 }
