@@ -2335,15 +2335,130 @@ body.zen .globe3d {
   stroke-linecap: round;
 }
 
-.flight-plane path {
-  fill: #ffffff;
+.flight-plane path,
+.flight-plane rect,
+.flight-plane ellipse,
+.flight-plane circle {
   stroke: #2a2130;
-  stroke-width: 1.2;
+  stroke-width: 0.9;
   stroke-linejoin: round;
 }
 
-.flight-plane .flight-fold {
-  fill: #d9d2c4;
+.flight-body {
+  fill: #fbf6ec;
+}
+
+.flight-stripe {
+  fill: url(#flight-am);
+  stroke: none !important;
+}
+
+.flight-tail,
+.flight-wing {
+  fill: #c8363f;
+}
+
+.flight-stab {
+  fill: #a52a34;
+}
+
+.flight-nose {
+  fill: #2f5aa8;
+}
+
+.flight-cockpit {
+  fill: #8fb4dc;
+}
+
+.flight-wheel {
+  fill: #2a2130;
+}
+
+.flight-strut,
+.flight-string {
+  fill: none;
+}
+
+.flight-string {
+  stroke: #6b5a48 !important;
+  stroke-width: 0.6 !important;
+}
+
+.flight-prop {
+  fill: rgba(42, 33, 48, 0.45);
+  stroke: none !important;
+}
+
+.flight-env rect {
+  fill: #f4ead6;
+}
+
+.flight-env path {
+  fill: none;
+}
+
+.flight-seal {
+  fill: #a3243a;
+  stroke: none !important;
+}
+
+.flight-cloud {
+  fill: rgba(255, 255, 255, 0.85);
+}
+
+.flight-mark circle,
+.flight-mark path {
+  fill: none;
+  stroke: rgba(176, 118, 58, 0.55);
+  stroke-width: 1.2;
+}
+
+.flight-goal path {
+  fill: #c8363f;
+}
+
+.flight-ping {
+  fill: rgba(200, 54, 63, 0.25);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flight-ping 1.4s ease-out infinite;
+}
+
+@keyframes flight-ping {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.flight-puff {
+  fill: rgba(255, 255, 255, 0.95);
+  stroke: rgba(170, 160, 150, 0.4);
+  stroke-width: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flight-puff 1s ease-out forwards;
+}
+
+@keyframes flight-puff {
+  from {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight-ping {
+    animation: none;
+  }
 }
 
 html,
