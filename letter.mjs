@@ -2,6 +2,7 @@ import { tr, EN } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
 import { sealCrack } from "./sound.mjs";
+import { countryOptions, playFlight, stopFlight } from "./flight.mjs";
 
 const cityName = (id) => sceneInfo(id).city || PLACES[id]?.landmark || "";
 const placeName = (id) => (EN ? cityName(id) : PLACES[id]?.landmark || cityName(id));
@@ -54,84 +55,6 @@ export function setupLetters(options) {
 
 let writer = null;
 
-const TRACK = "M58 236 C 112 84, 222 44, 294 128";
-const cloud = (x, y, k) =>
-  `<g class="flight-cloud" transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="0" r="9" /><circle cx="11" cy="-5" r="11" /><circle cx="24" cy="0" r="9" /><rect x="0" y="0" width="24" height="9" /></g>`;
-const PLANE = `<svg class="flight-svg" viewBox="0 0 320 270" aria-hidden="true">
-<defs><pattern id="flight-am" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="8" height="8" fill="#fbf6ec" /><rect width="2.6" height="8" fill="#c8363f" /><rect x="4" width="2.6" height="8" fill="#2f5aa8" /></pattern></defs>
-<g class="flight-sky">${cloud(44, 44, 0.9)}${cloud(150, 26, 0.7)}${cloud(236, 206, 1)}${cloud(180, 140, 0.55)}${cloud(262, 60, 0.75)}${cloud(96, 150, 0.6)}${cloud(30, 110, 0.5)}</g>
-<g class="flight-mark" transform="translate(30 234)"><circle r="15" /><circle r="11" /><path d="M14 -6 q8 -4 16 0 t16 0 M14 0 q8 -4 16 0 t16 0 M14 6 q8 -4 16 0 t16 0" /></g>
-<g class="flight-goal" transform="translate(300 132)"><circle class="flight-ping" r="6" /><path d="M0 4 C-7 -1,-5 -7,0 -4 C5 -7,7 -1,0 4 Z" /><g class="flight-landed" transform="translate(-28 -22) rotate(-8)"><rect x="-9" y="-6" width="18" height="12" rx="1.2" /><path d="M-9 -6 L0 1.5 L9 -6" /><circle cx="0" cy="1.8" r="2.2" /></g></g>
-<path class="flight-track" d="${TRACK}" /><path class="flight-done" d="${TRACK}" />
-<g class="flight-puffs"></g>
-<g class="flight-plane">
-<path class="flight-string" d="M-21 1 Q-28 6 -34 2" />
-<g class="flight-env"><rect x="-49" y="-5" width="15" height="10" rx="1" /><path d="M-49 -5 L-41.5 1 L-34 -5" /><circle class="flight-seal" cx="-41.5" cy="1.4" r="1.9" /></g>
-<path class="flight-tail" d="M-19 -2 L-25 -12 L-20 -12 L-12 -4 Z" />
-<ellipse class="flight-stab" cx="-19" cy="0.5" rx="6" ry="1.6" />
-<path class="flight-strut" d="M-5 -9 L-4 -3 M6 -9 L6 -3 M5 4 L6 8" />
-<rect class="flight-wing" x="-9" y="-11" width="20" height="2.6" rx="1.3" />
-<path class="flight-body" d="M-21 -2 C-12 -6.5, 8 -7, 16 -4.5 C20 -3.4, 22 -1.5, 22 0.8 C22 3, 19 4.2, 14 4.2 L-14 4.2 C-18 4.2, -21.5 2, -21 -2 Z" />
-<path class="flight-stripe" d="M-15 1 L15 1 L15 3.4 L-15 3.4 Z" />
-<path class="flight-cockpit" d="M-1 -5.6 C0 -9, 5 -9, 6 -5.4 Z" />
-<rect class="flight-wing" x="-7" y="-0.6" width="16" height="2.2" rx="1.1" />
-<circle class="flight-wheel" cx="6" cy="8.4" r="2.2" />
-<path class="flight-nose" d="M19 -3.6 C21.5 -2.6, 22.6 -1, 22.6 0.8 C22.6 2.6, 21.5 3.6, 19.6 4 Z" />
-<ellipse class="flight-prop" cx="23.6" cy="0.4" rx="1" ry="8" />
-</g>
-</svg>`;
-
-function flyAway(box, onDone) {
-  box.hidden = false;
-  box.innerHTML = PLANE;
-  const track = box.querySelector(".flight-track");
-  const done = box.querySelector(".flight-done");
-  const plane = box.querySelector(".flight-plane");
-  const prop = box.querySelector(".flight-prop");
-  const env = box.querySelector(".flight-env");
-  const sky = box.querySelector(".flight-sky");
-  const puffs = box.querySelector(".flight-puffs");
-  const len = track.getTotalLength();
-  done.style.strokeDasharray = `${len} ${len}`;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const dur = reduce ? 1 : 2600;
-  const t0 = performance.now();
-  let lastPuff = 0;
-  const step = (now) => {
-    if (!box.isConnected) return;
-    const f = Math.min(1, (now - t0) / dur);
-    const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
-    const at = e * len;
-    const p = track.getPointAtLength(at);
-    const q = track.getPointAtLength(Math.min(len, at + 1));
-    const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-    const k = 1.3 - e * 0.4;
-    plane.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle}) scale(${k})`);
-    plane.style.opacity = String(f > 0.88 ? (1 - f) / 0.12 : 1);
-    prop.setAttribute("ry", String(1 + 7 * Math.abs(Math.cos(now * 0.05))));
-    env.setAttribute("transform", `rotate(${Math.sin(now * 0.008) * 7} -34 1)`);
-    sky.setAttribute("transform", `translate(${-f * 26} 0)`);
-    done.style.strokeDashoffset = String(len - at);
-    if (!reduce && now - lastPuff > 90 && f > 0.04 && f < 0.9) {
-      lastPuff = now;
-      const a = (angle * Math.PI) / 180;
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", String(p.x - Math.cos(a) * 21 * k));
-      c.setAttribute("cy", String(p.y - Math.sin(a) * 21 * k));
-      c.setAttribute("r", String(2 + Math.random() * 1.5));
-      c.setAttribute("class", "flight-puff");
-      puffs.append(c);
-      setTimeout(() => c.remove(), 1000);
-    }
-    if (f < 1) requestAnimationFrame(step);
-    else {
-      box.querySelector(".flight-goal").classList.add("arrived");
-      onDone?.();
-    }
-  };
-  requestAnimationFrame(step);
-}
-
 function openWriter(prefill = {}) {
   if (!writer) {
     writer = document.createElement("div");
@@ -148,7 +71,10 @@ function openWriter(prefill = {}) {
         <p class="postcard-sub letter-where"></p>
         <div class="letter-form">
           <label class="postcard-field"><span>${tr("받는 사람", "To")} <em>${tr("(선택)", "(optional)")}</em></span><input name="to" type="text" maxlength="20" placeholder="${tr("이름", "Name")}" /></label>
-          <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}"></textarea><small class="letter-need" hidden>${tr("편지 내용을 적어 주세요. 이름 칸은 비워도 돼요.", "Write your letter first. The name fields can stay empty.")}</small><small class="letter-count"></small></label>
+          <label class="postcard-field"><span>${tr("받는 나라", "Destination")}</span><select name="dest"><option value="">${tr("나라 고르기", "Choose a country")}</option>${countryOptions()
+            .map(([code, name]) => `<option value="${code}">${name}</option>`)
+            .join("")}</select><small class="letter-need dest-need" hidden>${tr("받는 나라를 골라 주세요.", "Choose where the letter goes.")}</small></label>
+          <label class="postcard-field"><span>${tr("편지", "Letter")}</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}"></textarea><small class="letter-need text-need" hidden>${tr("편지 내용을 적어 주세요. 이름 칸은 비워도 돼요.", "Write your letter first. The name fields can stay empty.")}</small><small class="letter-count"></small></label>
           <label class="postcard-field"><span>${tr("보내는 사람", "From")} <em>${tr("(선택)", "(optional)")}</em></span><input name="from" type="text" maxlength="20" placeholder="${tr("내 이름", "Your name")}" /></label>
           <label class="postcard-field"><span>${tr("명판", "Plate")} <em>${tr("(선택)", "(optional)")}</em></span><input name="plate" type="text" maxlength="20" placeholder="${tr("받침 명판에 새길 말", "Engraved on the base")}" /></label>
           <figure class="letter-preview" hidden><canvas></canvas><figcaption>${tr("이 스노우볼에 담겨요", "Your letter goes in this snowball")}</figcaption></figure>
@@ -169,7 +95,9 @@ function openWriter(prefill = {}) {
     const $ = (sel) => writer.querySelector(sel);
     const field = (name) => $(`[name="${name}"]`);
     const count = $(".letter-count");
-    const need = $(".letter-need");
+    const need = $(".text-need");
+    const destNeed = $(".dest-need");
+    field("dest").addEventListener("change", () => (destNeed.hidden = true));
     const done = $(".letter-done");
     const link = field("link");
     const copyBtn = $(".letter-copy");
@@ -196,6 +124,7 @@ function openWriter(prefill = {}) {
         return;
       }
       writer.hidden = true;
+      stopFlight();
       opts.previewPlate?.(null);
     };
     cancelBtn.addEventListener("click", close);
@@ -246,9 +175,11 @@ function openWriter(prefill = {}) {
         p: field("plate").value.trim(),
         d: new Date().toISOString().slice(0, 10),
       };
-      if (!data.m) {
-        need.hidden = false;
-        field("message").focus();
+      const dest = field("dest").value;
+      need.hidden = !!data.m;
+      destNeed.hidden = !!dest;
+      if (!data.m || !dest) {
+        field(dest ? "message" : "dest").focus();
         return;
       }
       const id = opts.currentId();
@@ -267,7 +198,7 @@ function openWriter(prefill = {}) {
       copyBtn.className = navigator.share ? "help-replay letter-copy" : "help-close letter-copy";
       done.textContent = "";
       $(".letter-card").scrollTop = 0;
-      flyAway($(".letter-flight"));
+      playFlight($(".letter-flight"), id, dest);
     });
   }
   const $ = (sel) => writer.querySelector(sel);
@@ -281,12 +212,13 @@ function openWriter(prefill = {}) {
   $(".letter-where").textContent = tr(`${city} 스노우볼에 편지를 담아 보내요.`, `Put a letter in the ${city} snowball.`);
   $(".letter-form").hidden = false;
   $(".letter-sent").hidden = true;
+  stopFlight();
   $(".letter-flight").innerHTML = "";
   $(".letter-send").hidden = false;
   $(".letter-share").hidden = true;
   $(".letter-copy").hidden = true;
   $(".letter-cancel").textContent = tr("닫기", "Close");
-  $(".letter-need").hidden = true;
+  for (const n of writer.querySelectorAll(".letter-need")) n.hidden = true;
   for (const [name, value] of Object.entries(prefill)) $(`[name="${name}"]`).value = value;
   $(".letter-count").textContent = `${$('[name="message"]').value.length} / ${MAX_MESSAGE}`;
   $('[name="message"]').placeholder = tr(`${city}에서 보낼 말`, `What to send from ${city}`);

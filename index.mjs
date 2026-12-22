@@ -560,20 +560,8 @@ let failed3d = false;
 const uses3d = (id) => !failed3d && HAS_3D.includes(id);
 const pending3d = () => uses3d(scene?.id);
 let hold3d = false;
-let moving = false;
-const PHONE = window.matchMedia("(pointer: coarse)").matches;
-function openFresh(id) {
-  if (moving) return;
-  moving = true;
-  const url = new URL(location.pathname, location.origin);
-  url.searchParams.set("landmark", SLUGS[id] || id);
-  const lang = new URLSearchParams(location.search).get("lang");
-  if (lang) url.searchParams.set("lang", lang);
-  trace("left");
-  location.replace(url);
-}
 function release3D() {
-  if (!hold3d || moving) return;
+  if (!hold3d) return;
   hold3d = false;
   show3D(scene.id);
 }
@@ -615,16 +603,9 @@ function show3D(id) {
 function blockedNote() {
   if (document.querySelector(".blocked-note")) return;
   const msg = tr("브라우저가 3D를 막았어요. 크롬 앱을 완전히 닫았다가 다시 열면 돌아와요.", "The browser blocked 3D. Fully close and reopen the browser to restore it.");
-  const prev = document.querySelector(".crash-note");
-  if (prev) {
-    prev.classList.add("blocked-note");
-    prev.textContent = msg + " · " + prev.textContent;
-    setTimeout(() => prev.remove(), 10000);
-    return;
-  }
   const note = document.createElement("button");
   note.type = "button";
-  note.className = "crash-note blocked-note";
+  note.className = "blocked-note";
   note.textContent = msg;
   note.addEventListener("click", () => note.remove());
   document.body.append(note);
@@ -729,10 +710,6 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && document.body.cl
 // 지구본에서 고를 때는 지구본이 줌인되며 걷히는 동안 그 뒤에서 바로 바뀜 (스노우볼끼리 겹쳐 보이는 디졸브는 생략)
 const pickFromGlobe = (id) => {
   trace("pick:" + id);
-  if (PHONE && uses3d(id)) {
-    if (hold3d || id !== scene.id) openFresh(id);
-    return;
-  }
   release3D();
   switchScene(id, { fade: false });
 };
@@ -1446,19 +1423,10 @@ setupKeepsakes({ capture: capturePostcard });
 loadWeather(PLACES, () => scene && showWeather());
 
 {
-  const crash = lastCrash();
-  if (crash) {
-    const note = document.createElement("button");
-    note.type = "button";
-    note.className = "crash-note";
-    note.textContent = `지난 접속 멈춘 단계: ${crash.steps.join(" > ")} · ${crash.info || "-"} · 메모리 ${navigator.deviceMemory || "?"}GB · ${(navigator.userAgent.match(/(Chrome|Version)\/[\d.]+/) || [""])[0]}`;
-    note.addEventListener("click", () => note.remove());
-    document.body.append(note);
-    if (crash.steps.includes("built")) {
-      try {
-        localStorage.setItem("snowball-safe3d-2", "1");
-      } catch {}
-    }
+  if (lastCrash()?.steps.includes("built")) {
+    try {
+      localStorage.setItem("snowball-safe3d-2", "1");
+    } catch {}
   }
   trace("start", "");
   window.addEventListener("pagehide", () => trace("left"));
@@ -1519,11 +1487,6 @@ showMusic();
 if (letter && startId) showLetter(letter, scene.id, undefined, { snapshot: sceneSnapshot });
 else if (!startId)
   openPicker(SCENES, scene.id, pickFromGlobe, () => {
-    if (moving) return;
-    if (PHONE && hold3d && uses3d(scene.id)) {
-      openFresh(scene.id);
-      return;
-    }
     release3D();
     maybeTutorial();
   });
