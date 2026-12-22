@@ -161,8 +161,8 @@ function openWriter(prefill = {}) {
         <div class="help-actions">
           <button type="button" class="help-replay letter-cancel">${tr("닫기", "Close")}</button>
           <button type="button" class="help-close letter-send">${tr("봉하기", "Seal")}</button>
-          <button type="button" class="help-close letter-share" hidden>${tr("공유하기", "Share")}</button>
           <button type="button" class="help-close letter-copy" hidden>${tr("링크 복사", "Copy link")}</button>
+          <button type="button" class="help-close letter-share" hidden>${tr("링크 공유하기", "Share link")}</button>
         </div>
       </div>`;
     document.body.append(writer);
@@ -232,7 +232,7 @@ function openWriter(prefill = {}) {
     link.addEventListener("copy", () => sent(tr("복사했어요. 카톡이나 문자 창에 붙여 넣으면 편지가 가요.", "Copied. Paste it into a chat to send the letter.")));
     shareBtn.addEventListener("click", async () => {
       try {
-        await navigator.share({ text: shareBtn.dataset.text, url: link.value });
+        await navigator.share({ title: shareBtn.dataset.text, text: shareBtn.dataset.text, url: link.value });
         sent(tr("공유 창으로 보냈어요.", "Sent from the share sheet."));
       } catch (e) {
         if (e.name !== "AbortError") copy();
@@ -264,6 +264,7 @@ function openWriter(prefill = {}) {
       $(".letter-send").hidden = true;
       shareBtn.hidden = !navigator.share;
       copyBtn.hidden = false;
+      copyBtn.className = navigator.share ? "help-replay letter-copy" : "help-close letter-copy";
       done.textContent = "";
       $(".letter-card").scrollTop = 0;
       flyAway($(".letter-flight"));
