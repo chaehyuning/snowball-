@@ -1456,7 +1456,7 @@ loadWeather(PLACES, () => scene && showWeather());
     document.body.append(note);
     if (crash.steps.includes("built")) {
       try {
-        localStorage.setItem("snowball-safe3d", "1");
+        localStorage.setItem("snowball-safe3d-2", "1");
       } catch {}
     }
   }
