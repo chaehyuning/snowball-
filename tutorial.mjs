@@ -11,9 +11,9 @@ const HELP = EN
       ["Letter", "Put a letter in this snowball and send it as a link. The recipient opens the envelope first."],
       ["Postcard", "Engrave the plate and save or share this scene as an image."],
       ["Drag", "3D snowballs turn up, down and around. 2D snowballs wobble."],
-      ["Country icons", "Jump straight to a country. Tap the globe to spin and choose."],
+      ["Globe", "Tap Choose on the globe, spin it and pick a country."],
       ["Sound · Music", "Turn sound effects and music on or off separately."],
-      ["Keyboard", "← → change country, Space to burst."],
+      ["Keyboard", "Space to burst."],
     ]
   : [
       ["누르기", "입자가 솟아올라 흩날려요."],
@@ -22,9 +22,9 @@ const HELP = EN
       ["편지", "지금 스노우볼에 편지를 담아 링크로 보내요. 받는 사람은 봉투부터 열어요."],
       ["엽서", "명판에 문구를 새겨 지금 장면을 이미지로 저장하거나 공유해요."],
       ["끌기", "3D 스노우볼은 위아래·좌우로 돌아가고, 2D 스노우볼은 흔들려요."],
-      ["오른쪽 기호", "나라를 바로 골라요. 지구본을 누르면 돌려 가며 고르기."],
+      ["지구본", "지구본에서 고르기를 눌러 돌려 가며 나라를 골라요."],
       ["소리 · 음악", "효과음과 배경음악을 따로 켜고 꺼요."],
-      ["키보드", "← → 나라 바꾸기, Space 팡."],
+      ["키보드", "Space 팡."],
     ];
 
 // 각 단계: 비출 대상, 말풍선 문구, 사용자가 실제로 해 보면 넘어가는 이벤트
