@@ -606,6 +606,7 @@ function blockedNote() {
   if (prev) {
     prev.classList.add("blocked-note");
     prev.textContent = msg + " · " + prev.textContent;
+    setTimeout(() => prev.remove(), 10000);
     return;
   }
   const note = document.createElement("button");
@@ -614,6 +615,7 @@ function blockedNote() {
   note.textContent = msg;
   note.addEventListener("click", () => note.remove());
   document.body.append(note);
+  setTimeout(() => note.remove(), 10000);
 }
 
 function loadScene(id) {
