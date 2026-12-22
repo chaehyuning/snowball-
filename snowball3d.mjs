@@ -552,22 +552,18 @@ function plateTexture(text, style, w, h) {
   return t;
 }
 
-function pedestal(trim, plateText, plateStyle, body) {
+function pedestal(trim, plateText, plateStyle) {
   const g = new THREE.Group();
   const wood = ctex(512, 256, (c, w, h) => {
-    const gr = c.createLinearGradient(0, 0, w, 0);
-    gr.addColorStop(0, "#2a1a12");
-    gr.addColorStop(0.5, "#46301f");
-    gr.addColorStop(1, "#2a1a12");
-    c.fillStyle = gr;
+    c.fillStyle = "#22160f";
     c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) {
-      c.strokeStyle = `rgba(${rnd() < 0.5 ? "0,0,0" : "110,78,52"},${0.08 + rnd() * 0.12})`;
-      c.lineWidth = 0.6 + rnd() * 1.6;
+    for (let i = 0; i < 70; i++) {
+      c.strokeStyle = `rgba(${rnd() < 0.6 ? "0,0,0" : "92,64,44"},${0.025 + rnd() * 0.035})`;
+      c.lineWidth = 0.6 + rnd() * 1.4;
       const x = rnd() * w;
       c.beginPath();
       c.moveTo(x, 0);
-      c.bezierCurveTo(x + 10, h * 0.3, x - 10, h * 0.7, x + 6, h);
+      c.bezierCurveTo(x + 8, h * 0.3, x - 8, h * 0.7, x + 4, h);
       c.stroke();
     }
   }, { repeat: true });
@@ -610,9 +606,7 @@ function pedestal(trim, plateText, plateStyle, body) {
     [0, -0.81],
   ];
   const prof = pts.map(([x, y]) => new THREE.Vector2(x, y));
-  const bodyMat = body
-    ? new THREE.MeshPhysicalMaterial({ color: body, roughness: 0.62, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0.35 })
-    : new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: wood, roughness: 0.58, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.45, envMapIntensity: 0.5 });
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: wood, roughness: 0.6, metalness: 0, clearcoat: 0.1, clearcoatRoughness: 0.6, envMapIntensity: 0.4 });
   g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 128), bodyMat));
   const gold = new THREE.MeshStandardMaterial({ color: trim, metalness: 0.85, roughness: 0.35 });
   for (const [r, y, t] of [
@@ -795,12 +789,12 @@ function sprite(star) {
 }
 
 const PARTICLE = {
-  size: 0.75,
-  count: 2.6,
-  bubbleSize: 1,
-  bubbleCount: 1.5,
-  minScale: 0.45,
-  scaleRange: 1.1,
+  size: 1.7,
+  count: 1.8,
+  bubbleSize: 1.4,
+  bubbleCount: 1.3,
+  minScale: 0.6,
+  scaleRange: 0.8,
   opacity: 0.82,
   spin: 0.5,
   drift: 0.35,
@@ -830,6 +824,17 @@ function contactAO(x, z, r, { opacity = 0.5, sx = 1, sz = 1, y = GY + 0.003 } = 
   return m;
 }
 
+function spawnXZ(rMax, clear) {
+  for (let i = 0; i < 12; i++) {
+    const a = rnd() * TAU;
+    const r = Math.sqrt(rnd()) * rMax;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    if (!clear || z < 0 || Math.abs(x) > clear) return [x, z];
+  }
+  return [Math.sign(rnd() - 0.5) * (clear + 0.05), 0];
+}
+
 function particles(kinds) {
   const g = new THREE.Group();
   const systems = [];
@@ -840,9 +845,8 @@ function particles(kinds) {
     const k = { ...k0, size: k0.size * (bubble ? PARTICLE.bubbleSize : PARTICLE.size), count: Math.round(k0.count * (bubble ? PARTICLE.bubbleCount : PARTICLE.count)) };
     const list = [];
     for (let i = 0; i < k.count; i++) {
-      const a = rnd() * TAU;
-      const r = Math.sqrt(rnd()) * 0.72;
-      list.push({ p: V(Math.cos(a) * r, GY + 0.05 + rnd() * 1.25, Math.sin(a) * r), v: V(), rot: new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3), spin: 1 + rnd() * 2, s: k.size * (PARTICLE.minScale + Math.pow(rnd(), 1.6) * PARTICLE.scaleRange), ph: rnd() * TAU });
+      const [x, z] = spawnXZ(0.72, k.clear);
+      list.push({ p: V(x, GY + 0.05 + rnd() * 1.25, z), v: V(), rot: new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3), spin: 1 + rnd() * 2, s: k.size * (PARTICLE.minScale + rnd() * PARTICLE.scaleRange), ph: rnd() * TAU });
     }
     let obj;
     if (k.type === "points") {
@@ -904,6 +908,7 @@ function particles(kinds) {
         q.v.x += (Math.sin(ft * 2.2) * 0.6 + Math.sin(q.p.y * 6 + t * 1.3 + q.ph) * 0.4) * gust * air * dt;
         q.v.z += (Math.cos(ft * 1.7 + q.ph) * 0.6 + Math.cos(q.p.x * 6 - t * 1.1) * 0.4) * gust * air * dt;
         q.v.y += Math.sin(t * 1.9 + q.ph * 3) * 0.05 * air * dt;
+        if (k.clear && q.p.z > 0 && Math.abs(q.p.x) < k.clear) q.v.x += Math.sign(q.p.x || rnd() - 0.5) * 0.35 * dt;
         q.v.multiplyScalar(1 - 0.62 * dt);
         q.p.addScaledVector(q.v, dt);
         const floor = GY + 0.012 + (k.hover || 0);
@@ -917,9 +922,8 @@ function particles(kinds) {
         const lim = 0.88 - q.s;
         if (d > lim) {
           if (k.rise && q.p.y > 0) {
-            const a = rnd() * TAU;
-            const r = Math.sqrt(rnd()) * 0.6;
-            q.p.set(Math.cos(a) * r, GY + 0.05, Math.sin(a) * r);
+            const [x, z] = spawnXZ(0.6, k.clear);
+            q.p.set(x, GY + 0.05, z);
             q.v.set(0, 0, 0);
           } else {
             q.p.multiplyScalar(lim / d);
@@ -1998,7 +2002,7 @@ function buildBeijing() {
       { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.1, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
       { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.06, hover: 0.15 },
     ],
-    plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a, body: 0x170f0c },
+    plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
   };
 }
 
@@ -2392,7 +2396,8 @@ function buildSydney() {
       ["landmark", opera, "시드니 오페라하우스", V(0.1, GY + 0.14, 0.12)],
       ["ground", ground, "시드니 하버·페리|베넬롱 포인트 방파제", V(0.72, GY, 0.25)],
     ],
-    particles: [{ type: "bubble", count: 80, size: 0.03, rise: 0.05 }],
+    face: -0.55,
+    particles: [{ type: "bubble", count: 80, size: 0.03, rise: 0.05, clear: 0.28 }],
     plate: { text: "Sydney Opera House", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
   };
 }
@@ -2824,7 +2829,7 @@ function buildFinland() {
       { type: "points", count: 140, size: 0.07, fall: 0.12 },
       { type: "points", count: 50, size: 0.08, star: true, additive: true, colors: ["#ffffff", "#c8ffe8", "#e6d8ff"], fall: 0.06, hover: 0.12 },
     ],
-    plate: { text: "Joulupukin Pajakylä", style: "red", trim: 0xb3262e, ring: 0xa52a2f, body: 0x170f0c },
+    plate: { text: "Joulupukin Pajakylä", style: "red", trim: 0xb3262e, ring: 0xa52a2f },
   };
 }
 
@@ -3119,7 +3124,7 @@ function buildIstanbul() {
       { type: "leaf", shape: "butterfly", count: 60, size: 0.042, fall: 0.05, colors: ["#5fe6e0", "#8ff2ea", "#3cc8d8", "#b8fff6"], glow: 0.6 },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#bff8f2", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "Sultanahmet Camii", style: "teal", trim: 0x3aa6a0, ring: 0x2e7f7c, body: 0x170f0c },
+    plate: { text: "Sultanahmet Camii", style: "teal", trim: 0x3aa6a0, ring: 0x2e7f7c },
   };
 }
 
@@ -3369,7 +3374,7 @@ function buildParis() {
       { type: "leaf", shape: "petal", count: 120, size: 0.038, fall: 0.1, colors: ["#c8102e", "#e0334a", "#a50d26", "#f06a7a", "#ff8fa0"] },
       { type: "points", count: 50, size: 0.07, star: true, additive: true, colors: ["#ffe2b0", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "Tour Eiffel", style: "copper", trim: 0xc07a5a, ring: 0x8a5a44, body: 0x170f0c },
+    plate: { text: "Tour Eiffel", style: "copper", trim: 0xc07a5a, ring: 0x8a5a44 },
   };
 }
 
@@ -3645,7 +3650,7 @@ function buildGiza() {
       { type: "points", count: 280, size: 0.04, fall: 0.11, colors: ["#f2cf7a", "#e8b860", "#fff0c0", "#d9a24e"] },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe08a", "#fff4cc"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "أهرامات الجيزة", style: "gold", trim: 0xc9a24e, ring: 0x9a6a3a, body: 0x170f0c },
+    plate: { text: "أهرامات الجيزة", style: "gold", trim: 0xc9a24e, ring: 0x9a6a3a },
   };
 }
 
@@ -4183,7 +4188,7 @@ function buildBarcelona() {
       { type: "leaf", shape: "shard", count: 110, size: 0.05, fall: 0.1, colors: ["#e23a2a", "#f08a24", "#f6c230", "#2a6ad8", "#3ab0d8", "#2fb06a", "#9a59d0"], glow: 0.35 },
       { type: "points", count: 60, size: 0.07, star: true, additive: true, colors: ["#fff2c0", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "Sagrada Família", style: "green", trim: 0x4f9a76, ring: 0x3f6a54, body: 0x170f0c },
+    plate: { text: "Sagrada Família", style: "green", trim: 0x4f9a76, ring: 0x3f6a54 },
   };
 }
 
@@ -4457,7 +4462,7 @@ function buildUyuni() {
       { type: "leaf", shape: "shard", count: 80, size: 0.032, fall: 0.08, colors: ["#ffffff", "#eef6ff", "#dbe9ff", "#f6eaff"], glow: 0.3 },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffffff", "#fff1e0", "#e6f0ff"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "Salar de Uyuni", style: "rose", trim: 0xd8a2a6, ring: 0x8a5a5e, body: 0x1c1212 },
+    plate: { text: "Salar de Uyuni", style: "rose", trim: 0xd8a2a6, ring: 0x8a5a5e },
   };
 }
 
@@ -4743,7 +4748,7 @@ function buildXimending() {
       { type: "points", count: 70, size: 0.09, additive: true, colors: ["#ff6ac1", "#6af0ff", "#ffd86a", "#b48cff", "#7cffb0"], fall: 0.04, hover: 0.1 },
       { type: "points", count: 50, size: 0.06, star: true, additive: true, colors: ["#ffffff", "#ffd0f0"], fall: 0.05, hover: 0.12 },
     ],
-    plate: { text: "Ximending", style: "purple", trim: 0x9a7ae0, ring: 0x5a4a8a, body: 0x141218 },
+    plate: { text: "Ximending", style: "purple", trim: 0x9a7ae0, ring: 0x5a4a8a },
   };
 }
 
@@ -4981,7 +4986,7 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     o.renderOrder = o.material.isMeshBasicMaterial ? -11 : -10;
     skyMats.push(o.material);
   });
-  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style, spec.plate.body), basePlate());
+  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style), basePlate());
   const still = new THREE.Group();
   for (const o of spec.still || []) still.add(o);
   root.add(still);
@@ -4992,16 +4997,19 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   const inner = new THREE.Group();
   inner.position.y = -GY;
   content.add(inner);
+  const turn = new THREE.Group();
+  turn.rotation.y = spec.face || 0;
+  root.add(turn);
   for (const obj of placed) {
-    root.add(obj);
+    turn.add(obj);
     const lands = [];
     obj.traverse((o) => o.userData.isTerrain && lands.push(o));
     root.updateMatrixWorld(true);
-    for (const t of lands) if (t !== obj) root.attach(t);
+    for (const t of lands) if (t !== obj) turn.attach(t);
     if (lands.includes(obj)) continue;
     inner.add(obj);
   }
-  root.add(content);
+  turn.add(content);
   glass.lip.visible = false;
   E.scene.add(lift);
   let yaw = 0;
