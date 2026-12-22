@@ -969,7 +969,7 @@ function buildFuji() {
   });
   const mountain = new THREE.Group();
   const m = mesh(mgeo, std(0xffffff, { map: mtex, roughness: 0.85 }), 0, GY - 0.005, -0.3);
-  m.scale.set(1, 1.12, 0.9);
+  m.scale.set(1.2, 1.5, 0.92);
   mountain.add(shade(m));
   const ground = new THREE.Group();
   ground.add(
@@ -2970,25 +2970,24 @@ function buildIstanbul() {
   mosque.add(mesh(new THREE.BoxGeometry(0.07, 0.075, 0.03), std(0xe3dccb), 0, 0.0375, 0.5));
   mosque.add(mesh(new THREE.CircleGeometry(0.018, 16, 0, Math.PI), std(0x2a3a58), 0, 0.036, 0.5155), mesh(new THREE.PlaneGeometry(0.036, 0.036), std(0x2a3a58), 0, 0.018, 0.5155));
   domeOn(mosque, 0, 0.075, 0.5, 0.02, mats, 0);
-  const sad = new THREE.Group();
-  sad.add(mesh(new THREE.CylinderGeometry(0.03, 0.033, 0.014, 6), mats.drum, 0, 0.007, 0));
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * TAU;
-    sad.add(mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.03, 6), mats.drum, Math.sin(a) * 0.028, 0.029, Math.cos(a) * 0.028));
-  }
-  sad.add(mesh(new THREE.CylinderGeometry(0.03, 0.044, 0.01, 6), mats.lead, 0, 0.048, 0));
-  sad.position.set(0, 0, 0.35);
-  mosque.add(sad);
-  domeOn(mosque, 0, 0.053, 0.35, 0.02, mats, 0.3);
   shade(mosque);
   mosque.position.set(0, GY, -0.22);
   mosque.scale.setScalar(1.5);
   const court = new THREE.Group();
+  const fb = fountainBasin(0.12);
+  fb.position.set(0, GY, 0.66);
+  court.add(fb);
+  const stone = std(0xe6dfd0, { roughness: 0.6 });
+  court.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.05, 16), stone, 0, GY + 0.045, 0.66));
+  court.add(mesh(new THREE.CylinderGeometry(0.055, 0.03, 0.015, 20), stone, 0, GY + 0.075, 0.66));
+  court.add(mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.04, 10), stone, 0, GY + 0.1, 0.66));
+  court.add(mesh(new THREE.SphereGeometry(0.014, 10, 8), stone, 0, GY + 0.125, 0.66));
+  jets(court, 0, 0.66, GY + 0.08, 8, 0.08, 0.05, waterJet());
   for (const [x, z] of [
     [-0.46, 0.08],
     [0.46, 0.08],
-    [-0.16, 0.64],
-    [0.16, 0.64],
+    [-0.26, 0.68],
+    [0.26, 0.68],
   ])
     court.add(lampPost(x, z, 0.12));
   const tulips = ["#e23a3a", "#f2c230", "#9b59d0", "#f08a24", "#f4f0f0", "#e0559a"];
@@ -3203,30 +3202,31 @@ function buildParis() {
         c.fillStyle = "#7aa456";
         c.fillRect(0, 0, w, h);
         noise(c, w, h, 2500, ["rgba(40,80,30,0.3)", "rgba(170,210,120,0.3)"], 6);
-        for (const [x0, x1] of [[0.1, 0.4], [0.6, 0.9]])
-          for (let y = h * 0.52; y < h; y += 28) {
-            c.fillStyle = (y / 28) % 2 < 1 ? "rgba(255,255,220,0.08)" : "rgba(0,40,0,0.06)";
-            c.fillRect(w * x0, y, w * (x1 - x0), 14);
-          }
         c.fillStyle = "#e3d3b4";
         c.fillRect(w * 0.4, 0, w * 0.2, h);
-        c.fillRect(0, h * 0.44, w, h * 0.08);
-        c.fillRect(w * 0.05, h * 0.44, w * 0.05, h);
-        c.fillRect(w * 0.9, h * 0.44, w * 0.05, h);
+        c.fillRect(0, h * 0.44, w, h * 0.12);
         c.beginPath();
         c.arc(w * 0.5, h * 0.42, w * 0.2, 0, TAU);
+        c.fill();
+        c.beginPath();
+        c.arc(w * 0.72, h * 0.72, w * 0.13, 0, TAU);
         c.fill();
         noise(c, w, h, 1200, ["rgba(140,120,90,0.25)"], 3);
       }),
       ["#c9b48e", "#8a7452"],
     ),
   );
-  const hedge = std(0x2f5a2a, { roughness: 0.9 });
-  for (const sx of [-1, 1]) {
-    const x0 = sx * 0.1, x1 = sx * 0.48;
-    for (const [ax, az, bx, bz] of [[x0, 0.1, x1, 0.1], [x0, 0.1, x0, 0.75], [x1, 0.1, x1, 0.62]]) {
-      ground.add(shade(mesh(new THREE.BoxGeometry(Math.abs(bx - ax) || 0.014, 0.016, Math.abs(bz - az) || 0.014), hedge, (ax + bx) / 2, GY + 0.008, (az + bz) / 2)));
-    }
+  for (const [x, z, r] of [
+    [0.38, 0.32, 0.12],
+    [-0.42, 0.36, 0.08],
+    [0.1, 0.56, 0.07],
+  ]) {
+    const fb = fountainBasin(r, 0x8fd2f0);
+    fb.position.set(x, GY, z);
+    ground.add(fb);
+    ground.add(mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.3, 0.04, 14), std(0xe6dfd0), x, GY + 0.03, z));
+    jets(ground, x, z, GY + 0.04, r > 0.1 ? 10 : 6, r * 0.75, r * 0.9, waterJet());
+    ground.add(mesh(new THREE.CylinderGeometry(0.003, 0.004, r * 1.4, 6), waterJet(), x, GY + 0.04 + r * 0.7, z));
   }
   for (const [x, z] of [
     [-0.2, 0.2],
@@ -3240,9 +3240,6 @@ function buildParis() {
     [-0.6, -0.3, 0.26, 0.09],
     [0.6, -0.3, 0.26, 0.09],
     [-0.66, 0.24, 0.22, 0.08],
-    [0.66, 0.24, 0.22, 0.08],
-    [-0.58, 0.46, 0.2, 0.07],
-    [0.58, 0.46, 0.2, 0.07],
     [0.4, -0.55, 0.22, 0.08],
     [-0.4, -0.55, 0.22, 0.08],
   ]) {
@@ -3251,8 +3248,8 @@ function buildParis() {
     ground.add(t);
   }
   for (const [x, z, ry] of [
-    [-0.06, 0.32, Math.PI / 2],
-    [0.06, 0.5, -Math.PI / 2],
+    [-0.32, 0.12, 0.3],
+    [0.62, 0.38, -1.2],
   ]) {
     const b = new THREE.Group();
     const wd = std(0x7a4a2a);
@@ -3466,9 +3463,9 @@ function buildGiza() {
   sph.add(mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.014, 8), std(0xc79d63), 0, 0.2, 0.12));
   sph.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.04, 0.03, -0.175), V(0.062, 0.02, -0.11), V(0.066, 0.014, -0.04)]), 16, 0.006, 6), sm));
   shade(sph);
-  sph.position.set(0.08, GY, 0.16);
-  sph.rotation.y = -0.3;
-  sph.scale.setScalar(0.95);
+  sph.position.set(0.26, GY, 0.24);
+  sph.rotation.y = -0.5;
+  sph.scale.setScalar(1.7);
   const ground = new THREE.Group();
   ground.add(
     terrain(
