@@ -471,7 +471,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
     seal.style.transform = "";
     seal.classList.add("peeled");
     sealCrack();
-    navigator.vibrate?.([18, 24, 10]);
+    navigator.vibrate?.([40, 50, 30]);
     setTimeout(open, 180);
   };
   seal.addEventListener("pointerdown", (e) => {
@@ -505,7 +505,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
     if (delivered) return;
     delivered = true;
     el.classList.add("delivered");
-    navigator.vibrate?.(10);
+    navigator.vibrate?.(25);
     btn.textContent = "tap the envelope to open it";
     $(".envelope").addEventListener("animationend", () => el.classList.add("landed"), { once: true });
     setTimeout(() => ($(".letter-hint").hidden = false), 2400);

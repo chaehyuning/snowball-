@@ -161,7 +161,7 @@ function choose(id) {
   if (leaving) return;
   const onSelect = state.onSelect;
   setFocus(id);
-  navigator.vibrate?.(12);
+  navigator.vibrate?.(30);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     closePicker();
     onSelect(id);
@@ -320,7 +320,7 @@ function tick() {
   state.vel *= 0.9;
   if (Math.abs(state.vel) < 0.6) {
     const id = nearestToCenter();
-    if (id !== state.focus) navigator.vibrate?.(8);
+    if (id !== state.focus) navigator.vibrate?.(20);
     state.vel = 0;
     setFocus(id);
   }
