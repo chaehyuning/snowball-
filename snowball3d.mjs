@@ -889,8 +889,8 @@ function hillsLine(c, w, h, color, base, amp) {
 
 function pagoda() {
   const g = new THREE.Group();
-  const wall = std(0x8a3b2c, { roughness: 0.75 });
-  const white = std(0xf1ece2);
+  const wall = std(0xd8432a, { roughness: 0.7 });
+  const white = std(0xa82a1c, { roughness: 0.7 });
   const tile = std(0xffffff, { map: roofTex("#3a3f4a", "rgba(0,0,0,0.35)", { tiles: true }), roughness: 0.55, side: THREE.DoubleSide });
   g.add(mesh(new THREE.BoxGeometry(0.17, 0.025, 0.17), std(0x9b9286), 0, 0.0125, 0));
   let y = 0.025;
@@ -1210,9 +1210,24 @@ function buildSeoul() {
     pav.add(mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.05, 8), std(0xa8322b), Math.cos(a) * 0.046, 0.039, Math.sin(a) * 0.046));
   }
   const tealTile = std(0xffffff, { map: roofTex("#2f5254", "rgba(0,0,0,0.3)", { tiles: true }), side: THREE.DoubleSide, roughness: 0.55 });
-  const roofA = mesh(curvedRoof(0.17, 0.17, 0.045, { curl: 0.6, n: 16 }), tealTile, 0, 0.062, 0);
-  roofA.rotation.y = Math.PI / 8;
-  pav.add(roofA, mesh(new THREE.ConeGeometry(0.008, 0.02, 8), metal(0xc9a24e), 0, 0.115, 0));
+  const octG = new THREE.LatheGeometry(Array.from({ length: 13 }, (_, i) => {
+    const t = i / 12;
+    return new THREE.Vector2(0.088 * (1 - t) + 0.004, 0.05 * t ** 0.75 + (t < 0.08 ? (0.08 - t) * 0.06 : 0));
+  }), 8);
+  const op = octG.attributes.position;
+  for (let i = 0; i < op.count; i++) {
+    const r = Math.hypot(op.getX(i), op.getZ(i));
+    if (r > 0.08) op.setY(i, op.getY(i) + (r - 0.08) * 1.4);
+  }
+  octG.computeVertexNormals();
+  const roofA = mesh(octG, tealTile, 0, 0.062, 0);
+  pav.add(roofA, mesh(new THREE.ConeGeometry(0.008, 0.02, 8), metal(0xc9a24e), 0, 0.118, 0));
+  const ridgeM = std(0x26403f, { roughness: 0.5 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    pav.add(seg(V(Math.sin(a) * 0.092, 0.0655, Math.cos(a) * 0.092), V(Math.sin(a) * 0.006, 0.11, Math.cos(a) * 0.006), 0.0022, ridgeM));
+  }
+  pav.add(mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.008, 8), std(0x3a7a5a, { roughness: 0.6 }), 0, 0.06, 0));
   const px = HILL.x - 0.24;
   const pz = HILL.z + 0.14;
   pav.position.set(px, GY + hillY(px, pz) - 0.004, pz);
@@ -1351,15 +1366,19 @@ function buildSeoul() {
     c.fillRect(0, 0, w, 6);
   });
   plazaTex.wrapS = THREE.RepeatWrapping;
-  plazaTex.repeat.x = 3;
-  tower.add(mesh(new THREE.CylinderGeometry(0.078, 0.084, 0.06, 64), new THREE.MeshStandardMaterial({ color: 0xb9b4aa, map: plazaTex, emissiveMap: plazaTex, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.6 }), 0, -0.022, 0));
+  plazaTex.repeat.x = 5;
+  const plazaMat = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, map: plazaTex, emissiveMap: plazaTex, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.6 });
+  tower.add(mesh(new THREE.CylinderGeometry(0.125, 0.132, 0.085, 64), plazaMat, 0, -0.035, 0));
+  tower.add(mesh(new THREE.CylinderGeometry(0.128, 0.128, 0.006, 64), std(0x8a8f98, { metalness: 0.4, roughness: 0.4 }), 0, 0.0075, 0));
+  tower.add(mesh(new THREE.CylinderGeometry(0.07, 0.078, 0.05, 48), plazaMat, 0, 0.0355, 0));
+  tower.add(mesh(new THREE.CylinderGeometry(0.081, 0.081, 0.005, 48), std(0x8a8f98, { metalness: 0.4, roughness: 0.4 }), 0, 0.061, 0));
   const lockCols = [0xe8463a, 0xf2c94c, 0x3a8ee8, 0xf28ab8, 0x56c07a, 0xff8a3a, 0xb07ae8];
-  const locks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.005, 0.002), std(0xffffff, { metalness: 0.4, roughness: 0.4 }), 130);
+  const locks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.005, 0.002), std(0xffffff, { metalness: 0.4, roughness: 0.4 }), 200);
   const lm = new THREE.Object3D();
   const lc = new THREE.Color();
-  for (let i = 0; i < 130; i++) {
-    const a = (i / 130) * TAU + rnd() * 0.02;
-    lm.position.set(Math.cos(a) * 0.076, 0.012 + rnd() * 0.01, Math.sin(a) * 0.076);
+  for (let i = 0; i < 200; i++) {
+    const a = (i / 200) * TAU + rnd() * 0.02;
+    lm.position.set(Math.cos(a) * 0.122, 0.016 + rnd() * 0.01, Math.sin(a) * 0.122);
     lm.rotation.set(0, -a + Math.PI / 2, (rnd() - 0.5) * 0.6);
     lm.updateMatrix();
     locks.setMatrixAt(i, lm.matrix);
@@ -1367,7 +1386,7 @@ function buildSeoul() {
   }
   tower.add(locks);
   const fence = std(0x8a8f98, { metalness: 0.6, roughness: 0.35 });
-  for (const y of [0.01, 0.025]) tower.add(mesh(new THREE.TorusGeometry(0.0755, 0.0011, 4, 96), fence, 0, y, 0).rotateX(Math.PI / 2));
+  for (const y of [0.014, 0.029]) tower.add(mesh(new THREE.TorusGeometry(0.1215, 0.0011, 4, 128), fence, 0, y, 0).rotateX(Math.PI / 2));
   for (let i = 0; i < 7; i++) tower.add(mesh(new THREE.CylinderGeometry(0.0062, 0.0072, 0.032, 12), i % 2 ? white : std(0xd23b32, { roughness: 0.4 }), 0, 0.47 + 0.016 + i * 0.032, 0));
   tower.add(mesh(new THREE.SphereGeometry(0.008, 12, 8), new THREE.MeshStandardMaterial({ color: 0xff3a3a, emissive: 0xff2020, emissiveIntensity: 2.5 }), 0, 0.7, 0));
   shade(tower);
@@ -1698,18 +1717,25 @@ function buildBeijing() {
   const mMat = std(0xffffff, { map: marble, roughness: 0.45 });
   const palace = new THREE.Group();
   let y = 0;
+  const mSide = std(0xffffff, { map: marble, roughness: 0.6, color: 0xd9d4ca });
+  const spout = std(0xeeeae2, { roughness: 0.5 });
   for (const [s, h] of [
-    [0.92, 0.055],
-    [0.74, 0.05],
-    [0.58, 0.045],
+    [0.98, 0.065],
+    [0.76, 0.06],
+    [0.56, 0.055],
   ]) {
     const d = s * 0.78;
-    palace.add(mesh(new THREE.BoxGeometry(s, h, d), mMat, 0, y + h / 2, 0));
-    palace.add(mesh(new THREE.BoxGeometry(s + 0.01, 0.008, d + 0.01), mMat, 0, y + h - 0.004, 0));
+    palace.add(mesh(new THREE.BoxGeometry(s, h, d), [mSide, mSide, mMat, mMat, mSide, mSide], 0, y + h / 2, 0));
+    palace.add(mesh(new THREE.BoxGeometry(s + 0.014, 0.01, d + 0.014), mMat, 0, y + h - 0.005, 0));
+    palace.add(mesh(new THREE.BoxGeometry(s + 0.006, 0.004, d + 0.006), std(0x9a958c), 0, y + h - 0.012, 0));
+    for (let k = 0; k <= 14; k++) {
+      const x = -s / 2 + (k / 14) * s;
+      for (const sz of [-1, 1]) palace.add(mesh(new THREE.BoxGeometry(0.008, 0.006, 0.016), spout, x, y + h - 0.006, sz * (d / 2 + 0.012)));
+    }
     const ring = new THREE.Group();
     balustrade(ring, s, d, y + h, mMat);
     palace.add(ring);
-    for (let k = 0; k < 6; k++) palace.add(mesh(new THREE.BoxGeometry(0.12, h / 6, 0.012), mMat, 0, y + (h / 6) * (k + 0.5), d / 2 + 0.012 * (6 - k)));
+    for (let k = 0; k < 6; k++) palace.add(mesh(new THREE.BoxGeometry(0.12, (h / 6) * (k + 1), 0.012), mMat, 0, y + (h / 12) * (k + 1), d / 2 + 0.012 * (6 - k)));
     y += h;
   }
   const hall = new THREE.Group();
@@ -1752,23 +1778,29 @@ function buildBeijing() {
   hall.add(mesh(curvedRoof(0.56, 0.36, 0.13, { curl: 0.55, power: 1.6 }), goldTile, 0, 0.226, 0));
   hall.add(mesh(new THREE.BoxGeometry(0.22, 0.014, 0.014), goldTile, 0, 0.356, 0));
   for (const sx of [-1, 1]) hall.add(mesh(new THREE.BoxGeometry(0.014, 0.03, 0.02), std(0xc28a26, { metalness: 0.4 }), sx * 0.11, 0.37, 0));
+  const beastM = std(0x7a5a24, { roughness: 0.5, metalness: 0.2 });
+  const roofY = (w, d, h, curl, power, x, z) => {
+    const W = w / 2, D = d / 2, m = Math.min(W, D), u = x / W, v = z / D;
+    const t = Math.min(W - Math.abs(x), D - Math.abs(z)) / m;
+    return h * Math.max(0, t) ** power + h * curl * Math.abs(u) ** 6 * Math.abs(v) ** 6 + h * 0.06 * Math.max(Math.abs(u), Math.abs(v)) ** 10;
+  };
+  for (const [w, d, h, curl, power, y0, n, s1] of [
+    [0.56, 0.36, 0.13, 0.55, 1.6, 0.226, 10, 0.36],
+    [0.62, 0.42, 0.07, 0.7, 1.3, 0.152, 6, 0.2],
+  ])
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        for (let i = 0; i < n; i++) {
+          const t = 0.05 + (i / (n - 1)) * (s1 - 0.05);
+          const m = Math.min(w, d) / 2;
+          const x = sx * (w / 2 - t * m), z = sz * (d / 2 - t * m);
+          const b = new THREE.Group();
+          b.add(mesh(new THREE.BoxGeometry(0.006, 0.008, 0.006), beastM, 0, 0.004, 0), mesh(new THREE.SphereGeometry(0.0038, 8, 6), beastM, 0, 0.0095, 0));
+          if (i === 0) b.scale.setScalar(1.3);
+          b.position.set(x, y0 + roofY(w, d, h, curl, power, x, z) + 0.002, z);
+          hall.add(b);
+        }
   palace.add(hall);
-  const lantMat = new THREE.MeshStandardMaterial({ color: 0xd9261c, emissive: 0xb01a10, emissiveIntensity: 0.6, roughness: 0.45 });
-  const goldM = metal(0xd9a640, 0.3);
-  const zl = (0.74 * 0.78) / 2 + 0.03;
-  const string = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => V(-0.33 + (i / 12) * 0.66, 0.16 - Math.sin((i / 12) * Math.PI) * 0.02, zl)));
-  palace.add(new THREE.Mesh(new THREE.TubeGeometry(string, 40, 0.0015, 4, false), std(0x3a2a20)));
-  for (let i = 1; i <= 7; i++) {
-    const p = string.getPoint(i / 8);
-    p.y += 0.01;
-    const l = new THREE.Group();
-    const body = mesh(new THREE.SphereGeometry(0.018, 16, 12), lantMat, 0, -0.022, 0);
-    body.scale.y = 0.85;
-    l.add(body, mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.005, 10), goldM, 0, -0.005, 0), mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.005, 10), goldM, 0, -0.038, 0));
-    l.add(mesh(new THREE.CylinderGeometry(0.002, 0.004, 0.016, 6), std(0xe8c34a), 0, -0.05, 0));
-    l.position.copy(p);
-    palace.add(l);
-  }
   shade(palace);
   palace.position.set(0, GY, -0.05);
   palace.scale.setScalar(1.2);
@@ -1776,10 +1808,11 @@ function buildBeijing() {
   ground.add(
     terrain(
       ctex(1024, 1024, (c, w, h) => {
-        c.fillStyle = "#efebe2";
+        c.fillStyle = "#b4ada2";
         c.fillRect(0, 0, w, h);
-        c.strokeStyle = "rgba(0,0,0,0.06)";
-        for (let x = 0; x < w; x += 48) {
+        noise(c, w, h, 3000, ["rgba(0,0,0,0.06)", "rgba(255,255,255,0.08)"], 4);
+        c.strokeStyle = "rgba(0,0,0,0.12)";
+        for (let x = 0; x < w; x += 24) {
           c.beginPath();
           c.moveTo(x, 0);
           c.lineTo(x, h);
@@ -1788,27 +1821,28 @@ function buildBeijing() {
           c.stroke();
         }
       }),
-      ["#d8d2c4", "#a49c8c"],
+      ["#a69f93", "#6e675d"],
     ),
   );
   const ginkgo = [0xf2c230, 0xf6d55c, 0xe8a91f, 0xfbe38a];
   for (const [x, z, hh, r] of [
-    [-0.68, 0.12, 0.38, 0.12],
-    [0.68, 0.12, 0.38, 0.12],
-    [-0.5, -0.52, 0.36, 0.12],
-    [0.5, -0.52, 0.36, 0.12],
-    [0.46, 0.5, 0.26, 0.09],
+    [-0.7, 0.14, 0.36, 0.1],
+    [0.7, 0.14, 0.36, 0.1],
+    [-0.66, -0.26, 0.34, 0.1],
+    [0.66, -0.26, 0.34, 0.1],
+    [-0.42, -0.6, 0.34, 0.11],
+    [0.42, -0.6, 0.34, 0.11],
   ]) {
     const t = blobTree({ h: hh, r, colors: ginkgo, n: 42, trunk: 0x5a4030 });
     t.position.set(x, GY, z);
     ground.add(t);
   }
-  ground.add(litter(600, 0, DISC_R - 0.02, ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"], 0.013, () => 0, (x, z) => Math.abs(x) > 0.48 || Math.abs(z) > 0.38));
+  ground.add(litter(600, 0, DISC_R - 0.02, ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"], 0.013, () => 0, (x, z) => Math.abs(x) > 0.62 || z < -0.5));
   return {
     sky,
     pieces: [
-      ["landmark", palace, "자금성 전각|대리석 기단·홍등", V(-0.36, GY + 0.1, 0.2)],
-      ["ground", ground, "은행나무|대리석 지면", V(-0.76, GY, 0.1)],
+      ["landmark", palace, "태화전|3단 대리석 기단", V(-0.36, GY + 0.1, 0.2)],
+      ["ground", ground, "은행나무|전돌 마당", V(-0.76, GY, 0.1)],
     ],
     particles: [
       { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.1, colors: ["#f2c230", "#f6d55c", "#e8a91f", "#fbe38a"] },
@@ -1891,20 +1925,34 @@ function buildSydney() {
       c.quadraticCurveTo(x + 8, y - 3, x + 16, y);
       c.stroke();
     }
-    c.fillStyle = "#e9d4a6";
+    const edge = h * 0.8;
+    c.fillStyle = "#c2b6a2";
+    c.fillRect(0, edge, w, h - edge);
+    c.strokeStyle = "rgba(90,80,64,0.35)";
+    c.lineWidth = 2;
+    for (let y = edge; y < h; y += 22) {
+      c.beginPath();
+      c.moveTo(0, y);
+      c.lineTo(w, y);
+      c.stroke();
+      for (let x = ((y - edge) / 22) % 2 ? 0 : 22; x < w; x += 44) {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x, y + 22);
+        c.stroke();
+      }
+    }
+    noise(c, w, h - edge, 900, ["rgba(0,0,0,0.05)", "rgba(255,255,255,0.12)"], 3);
+    c.fillStyle = "#8f8270";
+    c.fillRect(0, edge - 10, w, 12);
+    c.strokeStyle = "rgba(255,255,255,0.75)";
+    c.lineWidth = 5;
     c.beginPath();
-    c.moveTo(0, h * 0.78);
-    for (let x = 0; x <= w; x += 20) c.lineTo(x, h * 0.76 + Math.sin(x * 0.012) * 18);
-    c.lineTo(w, h);
-    c.lineTo(0, h);
-    c.fill();
-    c.strokeStyle = "rgba(255,255,255,0.85)";
-    c.lineWidth = 6;
-    c.beginPath();
-    for (let x = 0; x <= w; x += 20) c.lineTo(x, h * 0.76 + Math.sin(x * 0.012) * 18 - 4);
+    c.moveTo(0, edge - 13);
+    for (let x = 0; x <= w; x += 16) c.lineTo(x, edge - 13 + Math.sin(x * 0.05) * 2);
     c.stroke();
   });
-  const disc = terrain(waterTex, ["#d9c08e", "#8a7350"]);
+  const disc = terrain(waterTex, ["#a99d8a", "#5f574b"]);
   disc.userData.top.material.roughness = 0.22;
   disc.userData.top.material.metalness = 0.1;
   ground.add(disc);
@@ -1944,24 +1992,37 @@ function buildSydney() {
   ferry.scale.setScalar(1.3);
   ground.add(shade(ferry));
   const opera = new THREE.Group();
-  const sand = ctex(256, 128, (c, w, h) => {
-    c.fillStyle = "#9a6a4a";
+  const PD = 0.045;
+  const granite2 = ctex(256, 256, (c, w, h) => {
+    c.fillStyle = "#b48a6c";
     c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(120,90,50,0.3)";
-    for (let y = 0; y < h; y += 10) {
+    noise(c, w, h, 2500, ["rgba(70,40,30,0.12)", "rgba(255,235,220,0.14)", "rgba(40,30,30,0.1)"], 2);
+    c.strokeStyle = "rgba(70,45,30,0.45)";
+    c.lineWidth = 2;
+    for (let y = 0; y < h; y += 32) {
       c.beginPath();
       c.moveTo(0, y);
       c.lineTo(w, y);
       c.stroke();
+      for (let x = (y / 32) % 2 ? 0 : 32; x < w; x += 64) {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x, y + 32);
+        c.stroke();
+      }
     }
-    noise(c, w, h, 600, ["rgba(0,0,0,0.06)", "rgba(255,255,255,0.1)"], 3);
   }, { repeat: true });
-  const sMat = std(0xffffff, { map: sand, roughness: 0.8 });
-  opera.add(mesh(new THREE.BoxGeometry(0.66, 0.06, 0.38), sMat, 0, 0.03, 0));
-  const stepMat = std(0xb88a62, { roughness: 0.75 });
-  for (let k = 0; k < 4; k++) opera.add(mesh(new THREE.BoxGeometry(0.46, 0.015, 0.03), k % 2 ? stepMat : sMat, -0.06, 0.0075 + k * 0.015, 0.19 + 0.03 * (3 - k) + 0.015));
-  opera.add(mesh(new THREE.BoxGeometry(0.668, 0.008, 0.388), std(0x7a5038, { roughness: 0.6 }), 0, 0.062, 0));
-  for (const sx of [-0.29, 0.17]) opera.add(mesh(new THREE.BoxGeometry(0.012, 0.075, 0.13), sMat, sx, 0.0375, 0.255));
+  granite2.repeat.set(3, 1);
+  const sMat = std(0xffffff, { map: granite2, roughness: 0.75 });
+  opera.add(mesh(new THREE.BoxGeometry(0.66, 0.06 + PD, 0.38), sMat, 0, (0.06 - PD) / 2, 0));
+  const stepMat = std(0xc49a78, { roughness: 0.7 });
+  const NS = 8;
+  const rise = (0.06 + PD) / NS;
+  const tread = 0.02;
+  const stepX0 = -0.31, stepX1 = 0.25;
+  for (let k = 0; k < NS; k++) opera.add(mesh(new THREE.BoxGeometry(stepX1 - stepX0, rise * (k + 1), tread), k % 2 ? stepMat : sMat, (stepX0 + stepX1) / 2, -PD + (rise * (k + 1)) / 2, 0.19 + (NS - 1 - k) * tread + tread / 2));
+  opera.add(mesh(new THREE.BoxGeometry(0.668, 0.008, 0.388), std(0x8a6048, { roughness: 0.6 }), 0, 0.062, 0));
+  for (const sx of [stepX0 - 0.006, stepX1 + 0.006]) opera.add(mesh(new THREE.BoxGeometry(0.012, 0.075 + PD, NS * tread), sMat, sx, (0.075 - PD) / 2, 0.19 + (NS * tread) / 2));
   const tiles = ctex(512, 512, (c, w, h) => {
     c.fillStyle = "#f6f3ec";
     c.fillRect(0, 0, w, h);
@@ -2051,12 +2112,12 @@ function buildSydney() {
     const a = railPts[e];
     const b = railPts[(e + 1) % 4];
     if (e === 0) {
-      opera.add(seg(V(-0.33, 0.077, 0.19), V(-0.29, 0.077, 0.19), 0.0012, iron), seg(V(0.17, 0.077, 0.19), V(0.33, 0.077, 0.19), 0.0012, iron));
+      opera.add(seg(V(-0.33, 0.077, 0.19), V(-0.31, 0.077, 0.19), 0.0012, iron), seg(V(0.25, 0.077, 0.19), V(0.33, 0.077, 0.19), 0.0012, iron));
     } else opera.add(seg(a.clone().setY(0.077), b.clone().setY(0.077), 0.0012, iron));
     const len = a.distanceTo(b);
     for (let i = 0; i <= Math.floor(len / 0.025); i++) {
       const p = a.clone().lerp(b, (i * 0.025) / len);
-      if (e === 0 && p.x > -0.29 && p.x < 0.17) continue;
+      if (e === 0 && p.x > -0.31 && p.x < 0.25) continue;
       posts.push(p);
     }
   }
@@ -2077,13 +2138,13 @@ function buildSydney() {
   [[-0.2, 0.3, "up"], [0.05, 0.27, "cam"], [0.1, 0.16, ""], [-0.02, 0.15, ""], [0.25, 0.08, "up"], [-0.15, 0.22, ""]].forEach(([x, z, pose], i) => {
     const f = figure(pose);
     f.scale.setScalar(0.28);
-    const onStep = z > 0.19 ? 0.0075 + Math.max(0, Math.min(3, Math.round((0.31 - z) / 0.03))) * 0.015 + 0.0075 : 0.066;
+    const onStep = z > 0.19 ? -PD + (NS - Math.max(0, Math.min(NS - 1, Math.floor((z - 0.19) / tread)))) * rise : 0.066;
     f.position.set(x, onStep, z);
     f.rotation.y = Math.PI + (i - 2) * 0.4;
     opera.add(f);
   });
   shade(opera);
-  opera.position.set(-0.08, GY, 0.14);
+  opera.position.set(-0.08, GY + PD * 1.25, 0.14);
   opera.rotation.y = -0.35;
   opera.scale.setScalar(1.25);
   const bridge = new THREE.Group();
@@ -2140,14 +2201,14 @@ function buildSydney() {
   const gMat = std(0xffffff, { map: granite, roughness: 0.85 });
   for (const sx of [-1, 1]) {
     const px = sx * (span + 0.05);
-    for (const pz of [-0.04, 0.04]) {
-      bridge.add(mesh(new THREE.BoxGeometry(0.06, 0.27, 0.05), gMat, px, 0.135, pz));
-      bridge.add(mesh(new THREE.BoxGeometry(0.066, 0.012, 0.056), stone, px, 0.2, pz));
-      bridge.add(mesh(new THREE.BoxGeometry(0.05, 0.03, 0.04), gMat, px, 0.285, pz));
-      bridge.add(mesh(new THREE.BoxGeometry(0.054, 0.006, 0.044), stone, px, 0.303, pz));
+    for (const pz of [-0.07, 0.07]) {
+      bridge.add(mesh(new THREE.BoxGeometry(0.06, 0.27, 0.045), gMat, px, 0.135, pz));
+      bridge.add(mesh(new THREE.BoxGeometry(0.066, 0.012, 0.051), stone, px, 0.2, pz));
+      bridge.add(mesh(new THREE.BoxGeometry(0.05, 0.03, 0.036), gMat, px, 0.285, pz));
+      bridge.add(mesh(new THREE.BoxGeometry(0.054, 0.006, 0.04), stone, px, 0.303, pz));
       for (const dx of [-0.031, 0.031]) bridge.add(mesh(new THREE.BoxGeometry(0.002, 0.012, 0.02), std(0x3a3226), px + dx, 0.25, pz));
     }
-    bridge.add(mesh(new THREE.BoxGeometry(0.06, 0.04, 0.03), gMat, px, 0.13, 0));
+    bridge.add(mesh(new THREE.BoxGeometry(0.05, 0.03, 0.1), gMat, px, 0.06, 0));
     for (let k = 1; k <= 2; k++) bridge.add(mesh(new THREE.BoxGeometry(0.03, deckY, 0.06), gMat, sx * (span + 0.05 + k * 0.06), deckY / 2, 0));
   }
   bridge.add(mesh(new THREE.BoxGeometry(1.5, 0.006, 0.095), std(0x3a3d44, { roughness: 0.8 }), 0, deckY + 0.01, 0));
@@ -2173,12 +2234,13 @@ function buildSydney() {
   bridge.add(mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.05, 4), pole, 0, archTop + 0.025, 0));
   shade(bridge);
   bridge.position.set(0, GY, -0.42);
+  bridge.rotation.y = 0.3;
   return {
     sky,
     pieces: [
       ["bridge", bridge, "하버 브리지", V(-0.45, GY + 0.2, -0.42)],
       ["landmark", opera, "시드니 오페라하우스", V(0.1, GY + 0.14, 0.12)],
-      ["ground", ground, "시드니 하버·페리|모래 해변 지면", V(0.72, GY, 0.25)],
+      ["ground", ground, "시드니 하버·페리|베넬롱 포인트 방파제", V(0.72, GY, 0.25)],
     ],
     particles: [{ type: "bubble", count: 80, size: 0.03, rise: 0.05 }],
     plate: { text: "Sydney Opera House", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
@@ -2427,7 +2489,7 @@ function buildFinland() {
   for (const [x, z, hh] of [
     [-0.62, 0.2, 0.2],
     [-0.55, 0.36, 0.15],
-    [0.66, 0.12, 0.18],
+    [0.7, -0.06, 0.18],
     [-0.12, 0.62, 0.13],
     [-0.68, 0.02, 0.22],
   ])
@@ -2485,20 +2547,44 @@ function buildFinland() {
     }
   });
   for (const [x, z, r, ry] of [
-    [0.42, 0.14, 0.1, -0.7],
-    [0.6, -0.02, 0.08, -1.1],
+    [0.58, 0.27, 0.115, -0.45],
+    [-0.44, 0.5, 0.1, 0.4],
   ]) {
     const ig = new THREE.Group();
-    const mat = std(0xffffff, { map: blocks, roughness: 0.8 });
-    ig.add(mesh(new THREE.SphereGeometry(r, 40, 16, 0, TAU, 0, Math.PI / 2), mat));
-    const tun = mesh(new THREE.CylinderGeometry(r * 0.42, r * 0.42, r * 0.7, 20), mat, 0, 0, r * 0.95);
-    tun.rotation.x = Math.PI / 2;
-    ig.add(tun);
-    const hole = mesh(new THREE.CircleGeometry(r * 0.32, 20, 0, Math.PI), std(0x1a2236), 0, 0, r * 1.305);
-    ig.add(hole);
+    const wood = std(0x6a4a32, { roughness: 0.8 });
+    const frame = std(0x2a2e36, { metalness: 0.6, roughness: 0.35 });
+    ig.add(mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.08, r * 0.16, 40), wood, 0, r * 0.08, 0));
+    const warm = new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffb860, emissiveIntensity: 0.9 });
+    ig.add(mesh(new THREE.CylinderGeometry(r * 0.98, r * 0.98, 0.003, 40), warm, 0, r * 0.165, 0));
+    ig.add(mesh(new THREE.BoxGeometry(r * 0.9, r * 0.18, r * 0.6), std(0xf4f1ea, { roughness: 0.7 }), 0, r * 0.26, -r * 0.1));
+    ig.add(mesh(new THREE.BoxGeometry(r * 0.9, r * 0.3, r * 0.06), wood, 0, r * 0.32, -r * 0.42));
+    const glass = new THREE.MeshStandardMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide });
+    const dome = mesh(new THREE.SphereGeometry(r, 40, 16, 0, TAU, 0, Math.PI / 2), glass, 0, r * 0.16, 0);
+    dome.userData.noAO = true;
+    ig.add(dome);
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * TAU;
+      const pts = Array.from({ length: 9 }, (_, i) => {
+        const t = (i / 8) * (Math.PI / 2);
+        return V(Math.cos(a) * Math.cos(t) * r * 1.005, r * 0.16 + Math.sin(t) * r * 1.005, Math.sin(a) * Math.cos(t) * r * 1.005);
+      });
+      ig.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0016, 4, false), frame));
+    }
+    for (const t of [0.35, 0.75, 1.15]) ig.add(mesh(new THREE.TorusGeometry(Math.cos(t) * r * 1.005, 0.0016, 4, 40), frame, 0, r * 0.16 + Math.sin(t) * r * 1.005, 0).rotateX(Math.PI / 2));
+    const cap = mesh(new THREE.SphereGeometry(r * 1.01, 24, 6, 0, TAU, 0, 0.32), std(0xf6f9fd, { roughness: 0.95 }), 0, r * 0.16, 0);
+    ig.add(cap);
+    const ves = new THREE.Group();
+    ves.add(mesh(new THREE.BoxGeometry(r * 0.6, r * 0.62, r * 0.42), wood, 0, r * 0.31, 0));
+    ves.add(mesh(new THREE.BoxGeometry(r * 0.68, r * 0.08, r * 0.5), std(0xf6f9fd, { roughness: 0.95 }), 0, r * 0.66, 0));
+    ves.add(mesh(new THREE.BoxGeometry(r * 0.26, r * 0.44, 0.002), std(0x3a2618), 0, r * 0.22, r * 0.212));
+    ves.add(mesh(new THREE.SphereGeometry(r * 0.04, 8, 6), warm, r * 0.2, r * 0.5, r * 0.22));
+    ves.position.z = r * 0.95;
+    ig.add(ves);
     ig.position.set(x, GY, z);
     ig.rotation.y = ry;
-    ground.add(shade(ig));
+    shade(ig);
+    dome.castShadow = false;
+    ground.add(ig);
   }
   const fur = std(0x7a5232, { roughness: 0.9 });
   const deer = new THREE.Group();
@@ -2580,7 +2666,7 @@ function buildFinland() {
   return {
     sky,
     pieces: [
-      ["landmark", shade(village), "산타마을 통나무 오두막", V(0, 0, 0)],
+      ["landmark", shade(village), "산타마을 통나무 오두막·유리 이글루", V(0, 0, 0)],
       ["ground", ground, "설원 지면·침엽수", V(0, 0, 0)],
     ],
     particles: [
@@ -3399,7 +3485,7 @@ function treeColumn(h) {
   const trunk = new THREE.LatheGeometry(
     Array.from({ length: 9 }, (_, i) => {
       const t = i / 8;
-      return new THREE.Vector2(0.036 - t * 0.012 + (i === 0 ? 0.01 : 0), t * h * 0.6);
+      return new THREE.Vector2(0.052 - t * 0.014 + (i === 0 ? 0.012 : 0), t * h * 0.6);
     }),
     16,
   );
@@ -3412,17 +3498,17 @@ function treeColumn(h) {
   }
   trunk.computeVertexNormals();
   g.add(mesh(trunk, m));
-  const knot = mesh(new THREE.OctahedronGeometry(0.042, 0), std(0xc9a45c, { roughness: 0.35, metalness: 0.45, flatShading: true }), 0, h * 0.6, 0);
+  const knot = mesh(new THREE.OctahedronGeometry(0.056, 0), std(0xc9a45c, { roughness: 0.35, metalness: 0.45, flatShading: true }), 0, h * 0.6, 0);
   knot.scale.y = 1.45;
   knot.rotation.y = Math.PI / 4;
   g.add(knot);
-  for (const yy of [h * 0.6 - 0.058, h * 0.6 + 0.058]) g.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.008, 12), metal(0xc8a24a, 0.35), 0, yy, 0));
-  g.add(mesh(new THREE.TorusGeometry(0.03, 0.006, 8, 20), metal(0xc8a24a, 0.35), 0, h * 0.25, 0).rotateX(Math.PI / 2));
+  for (const yy of [h * 0.6 - 0.076, h * 0.6 + 0.076]) g.add(mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.009, 12), metal(0xc8a24a, 0.35), 0, yy, 0));
+  g.add(mesh(new THREE.TorusGeometry(0.046, 0.007, 8, 20), metal(0xc8a24a, 0.35), 0, h * 0.25, 0).rotateX(Math.PI / 2));
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * TAU + 0.3;
     const mid = V(Math.cos(a) * 0.05, h * 0.8, Math.sin(a) * 0.05);
-    g.add(seg(V(0, h * 0.62, 0), mid, 0.011, m));
-    for (const da of [-0.32, 0, 0.32]) g.add(seg(mid, V(Math.cos(a + da) * 0.1, h, Math.sin(a + da) * 0.1), 0.006, m));
+    g.add(seg(V(0, h * 0.62, 0), mid, 0.015, m));
+    for (const da of [-0.32, 0, 0.32]) g.add(seg(mid, V(Math.cos(a + da) * 0.1, h, Math.sin(a + da) * 0.1), 0.008, m));
   }
   return shade(g);
 }
@@ -3444,7 +3530,7 @@ function buildBarcelona() {
       noise(c, w, h, 2500, ["rgba(120,100,70,0.08)", "rgba(255,255,255,0.18)"], 4);
       const bays = 8;
       const bw = w / bays;
-      const hues = [0, 24, 46, 100, 160, 200, 222, 268];
+      const hues = [6, 22, 14, 30, 200, 150, 215, 165];
       const arch = (x, top, ww, bot) => {
         c.beginPath();
         c.moveTo(x, bot);
@@ -3504,7 +3590,8 @@ function buildBarcelona() {
         for (let yy = top - ww * 0.5; yy < bot; yy += cell)
           for (let xx = x; xx < x + ww; xx += cell) {
             const k = (yy - top) / (bot - top);
-            c.fillStyle = `hsl(${hue + (rnd() - 0.5) * 34},${80 + rnd() * 15}%,${62 - k * 18 + (rnd() - 0.5) * 12}%)`;
+            const bk = Math.floor((yy - top + ww) / 52) * 3 + Math.floor((xx - x) / (ww / 2.01));
+            c.fillStyle = `hsl(${hue + (((bk * 37) % 5) - 2) * 7},86%,${60 - k * 16 + (((bk * 13) % 3) - 1) * 6}%)`;
             c.fillRect(xx, yy, cell, cell);
           }
         c.strokeStyle = "rgba(40,30,20,0.8)";
@@ -3548,7 +3635,7 @@ function buildBarcelona() {
         c.lineWidth = 3;
         c.strokeStyle = "rgba(120,100,70,0.4)";
         c.stroke();
-        if (i % 2 === 0) rose(cx + bw / 2, h * 0.3, bw * 0.24, i === 4 || i === 6 ? 190 : hue, i === 4 || i === 6 ? 60 : 300);
+        if (i % 2 === 0) rose(cx + bw / 2, h * 0.3, bw * 0.24, i < 4 ? 0 : 150, i < 4 ? 40 : 70);
       }
       const by = h * 0.82;
       c.fillStyle = "#dccfb7";
@@ -3637,21 +3724,40 @@ function buildBarcelona() {
   cross.position.set(0, A + 0.12, -0.29);
   nave.add(cross);
   const gold = metal(0xd8b45a, 0.3);
-  const cz = -0.28;
-  const ctop = A + 0.21;
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * TAU + Math.PI / 6;
-    nave.add(seg(V(Math.cos(a) * 0.085, A, cz + Math.sin(a) * 0.07), V(Math.cos(a) * 0.085, ctop, cz + Math.sin(a) * 0.07), 0.0035, gold));
+  const cz = -0.27;
+  const ctop = A + 0.27;
+  const umb = new THREE.Group();
+  const cream = std(0xc8902e, { roughness: 0.4, metalness: 0.35, side: THREE.DoubleSide });
+  const umbG = new THREE.LatheGeometry(Array.from({ length: 10 }, (_, i) => {
+    const t = i / 9;
+    return new THREE.Vector2(0.006 + t * 0.12, 0.06 * (1 - t) ** 1.6);
+  }), 7);
+  umb.add(mesh(umbG, cream));
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * TAU;
+    umb.add(seg(V(Math.sin(a) * 0.126, 0, Math.cos(a) * 0.126), V(0, 0.06, 0), 0.0026, std(0x7a2a22, { roughness: 0.5 })));
+    const b = (k / 7 + 1 / 14) * TAU;
+    const tip = mesh(new THREE.ConeGeometry(0.012, 0.026, 4), gold, Math.sin(b) * 0.112, -0.016, Math.cos(b) * 0.112);
+    tip.rotation.x = Math.PI;
+    umb.add(tip);
+    umb.add(mesh(new THREE.SphereGeometry(0.0065, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff0b0, emissive: 0xffc040, emissiveIntensity: 2.4 }), Math.sin(a) * 0.126, -0.006, Math.cos(a) * 0.126));
+    const grape = mesh(new THREE.SphereGeometry(0.007, 8, 6), std(0x6a2a5a, { roughness: 0.4 }), Math.sin(b) * 0.09, -0.012, Math.cos(b) * 0.09);
+    grape.scale.y = 1.5;
+    umb.add(grape);
   }
-  const can = mesh(new THREE.CylinderGeometry(0.06, 0.11, 0.035, 6), gold, 0, ctop + 0.017, cz);
-  can.scale.z = 0.82;
-  const fringe = mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.018, 6, 1, true), std(0xb8322a, { roughness: 0.6, side: THREE.DoubleSide }), 0, ctop - 0.008, cz);
-  fringe.scale.z = 0.82;
-  nave.add(can, fringe, mesh(new THREE.SphereGeometry(0.014, 12, 8), gold, 0, ctop + 0.045, cz));
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * TAU;
-    nave.add(mesh(new THREE.SphereGeometry(0.006, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff0b0, emissive: 0xffc040, emissiveIntensity: 2.4 }), Math.cos(a) * 0.075, ctop - 0.03, cz + Math.sin(a) * 0.06));
+  umb.add(mesh(new THREE.CylinderGeometry(0.127, 0.127, 0.012, 7, 1, true), std(0xb8322a, { roughness: 0.6, side: THREE.DoubleSide }), 0, -0.004, 0));
+  umb.add(mesh(new THREE.SphereGeometry(0.014, 12, 8), gold, 0, 0.066, 0));
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * TAU;
+    umb.add(seg(V(Math.sin(a) * 0.05, 0.035, Math.cos(a) * 0.05), V(0, 0.3, 0), 0.0008, std(0x2a2a2a)));
   }
+  const hang = new THREE.Group();
+  hang.add(mesh(new THREE.BoxGeometry(0.005, 0.05, 0.004), gold), mesh(new THREE.BoxGeometry(0.03, 0.005, 0.004), gold, 0, 0.012, 0));
+  hang.position.set(0, -0.06, 0);
+  umb.add(hang, seg(V(0, -0.035, 0), V(0, 0, 0), 0.0006, std(0x2a2a2a)));
+  umb.position.set(0, ctop, cz);
+  umb.scale.setScalar(1.5);
+  nave.add(umb);
   for (const sx of [-1, 1])
     for (let r = 0; r < 3; r++) {
       const pew = new THREE.Group();
@@ -3665,12 +3771,16 @@ function buildBarcelona() {
   nave.position.y = GY;
   const cols = new THREE.Group();
   for (const [x, z] of [
-    [-0.5, -0.32],
-    [0.5, -0.32],
-    [-0.62, 0.02],
-    [0.62, 0.02],
-    [-0.42, 0.4],
-    [0.42, 0.4],
+    [-0.3, -0.5],
+    [0.3, -0.5],
+    [-0.54, -0.3],
+    [0.54, -0.3],
+    [-0.64, -0.02],
+    [0.64, -0.02],
+    [-0.58, 0.26],
+    [0.58, 0.26],
+    [-0.4, 0.45],
+    [0.4, 0.45],
   ]) {
     const t = treeColumn(0.88);
     t.position.set(x, GY, z);
@@ -3796,7 +3906,7 @@ function buildBarcelona() {
     for (let i = 0; i < bays; i++) {
       const x0 = i * bw;
       const cx = x0 + bw / 2;
-      const hue = (i / bays) * 330;
+      const hue = i < bays / 2 ? [200, 150, 215, 165, 190, 140][i] : [4, 24, 14, 32, 8, 20][i - bays / 2];
       if (!glow) {
         const pil = c.createLinearGradient(x0 - 10, 0, x0 + 10, 0);
         pil.addColorStop(0, "rgba(140,120,90,0.35)");
@@ -3809,7 +3919,7 @@ function buildBarcelona() {
       const ry = top + h * 0.15;
       for (let ring = 0; ring < 3; ring++)
         for (let k = 0; k < 12; k++) {
-          c.fillStyle = `hsl(${hue + k * 8 + ring * 25},90%,${58 + ring * 8}%)`;
+          c.fillStyle = `hsl(${hue + (k % 3) * 6 + ring * 8},88%,${56 + ring * 8}%)`;
           c.beginPath();
           c.moveTo(cx, ry);
           c.arc(cx, ry, rr * (1 - ring * 0.32), (k / 12) * TAU, ((k + 1) / 12) * TAU);
@@ -3848,7 +3958,8 @@ function buildBarcelona() {
         for (let yy = lt - lw; yy < lb; yy += 9)
           for (let xx = lx; xx < lx + lw; xx += 9) {
             const k = (yy - lt) / (lb - lt);
-            c.fillStyle = `hsl(${hue + k * 40 + (rnd() - 0.5) * 30},88%,${64 - k * 16 + (rnd() - 0.5) * 10}%)`;
+            const bk = Math.floor((yy - lt + lw) / 36);
+            c.fillStyle = `hsl(${hue + (((bk * 37) % 5) - 2) * 6},86%,${62 - k * 14 + (((bk * 13) % 3) - 1) * 6}%)`;
             c.fillRect(xx, yy, 9, 9);
           }
         if (!glow) {
