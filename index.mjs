@@ -560,8 +560,20 @@ let failed3d = false;
 const uses3d = (id) => !failed3d && HAS_3D.includes(id);
 const pending3d = () => uses3d(scene?.id);
 let hold3d = false;
+let moving = false;
+const PHONE = window.matchMedia("(pointer: coarse)").matches;
+function openFresh(id) {
+  if (moving) return;
+  moving = true;
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("landmark", SLUGS[id] || id);
+  const lang = new URLSearchParams(location.search).get("lang");
+  if (lang) url.searchParams.set("lang", lang);
+  trace("left");
+  location.replace(url);
+}
 function release3D() {
-  if (!hold3d) return;
+  if (!hold3d || moving) return;
   hold3d = false;
   show3D(scene.id);
 }
@@ -593,7 +605,8 @@ function show3D(id) {
       host3d.hidden = !next;
       view3d = next;
     })
-    .catch(() => {
+    .catch((e) => {
+      trace("error:" + String(e?.message || e).slice(0, 80));
       failed3d = true;
       host3d.hidden = true;
     });
@@ -716,6 +729,10 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && document.body.cl
 // 지구본에서 고를 때는 지구본이 줌인되며 걷히는 동안 그 뒤에서 바로 바뀜 (스노우볼끼리 겹쳐 보이는 디졸브는 생략)
 const pickFromGlobe = (id) => {
   trace("pick:" + id);
+  if (PHONE && uses3d(id)) {
+    if (hold3d || id !== scene.id) openFresh(id);
+    return;
+  }
   release3D();
   switchScene(id, { fade: false });
 };
@@ -1444,6 +1461,8 @@ loadWeather(PLACES, () => scene && showWeather());
     }
   }
   trace("start", "");
+  window.addEventListener("pagehide", () => trace("left"));
+  document.addEventListener("visibilitychange", () => trace(document.hidden ? "left" : "back"));
 }
 const startId = idFromUrl();
 const letter = readLetter();
@@ -1500,6 +1519,11 @@ showMusic();
 if (letter && startId) showLetter(letter, scene.id, undefined, { snapshot: sceneSnapshot });
 else if (!startId)
   openPicker(SCENES, scene.id, pickFromGlobe, () => {
+    if (moving) return;
+    if (PHONE && hold3d && uses3d(scene.id)) {
+      openFresh(scene.id);
+      return;
+    }
     release3D();
     maybeTutorial();
   });
