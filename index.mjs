@@ -585,7 +585,7 @@ function show3D(id) {
   import("./snowball3d.mjs")
     .then((m) => {
       if (want3d !== id) return;
-      const next = m.mount3D(host3d, id, { paused: covered });
+      const next = m.mount3D(host3d, id, { paused: covered, plate: platePin?.id === id ? platePin.text : "" });
       if (!next) failed3d = true;
       host3d.hidden = !next;
       view3d = next;
@@ -1458,7 +1458,16 @@ loadScene(startId || "korea");
 // 편지 링크는 새로고침해도 다시 열리게 주소를 그대로 둠
 if (startId && !letter) showInUrl(startId);
 else if (!startId && (location.search.includes("landmark=") || location.hash.length > 1)) showInUrl("korea");
-setupLetters({ currentId: () => scene.id, slugOf: (id) => SLUGS[id] || id });
+setupLetters({
+  currentId: () => scene.id,
+  slugOf: (id) => SLUGS[id] || id,
+  previewPlate: (text) => view3d?.setPlate(text),
+  drawPreview: (out) => {
+    if (!view3d) return false;
+    view3d.snapTo(out);
+    return true;
+  },
+});
 
 // 소리 켜기/끄기
 const soundButton = document.querySelector(".sound-toggle");
@@ -1468,6 +1477,7 @@ function showSound() {
   const t = off ? tr("소리 켜기", "Turn sound on") : tr("소리 끄기", "Turn sound off");
   soundButton.setAttribute("aria-label", t);
   soundButton.title = t;
+  soundButton.querySelector(".tool-label").textContent = off ? tr("소리 꺼짐", "Sound off") : tr("소리 켜짐", "Sound on");
 }
 soundButton.addEventListener("click", () => {
   sfx.setMuted(!sfx.isMuted());
@@ -1482,6 +1492,7 @@ function showMusic() {
   const t = on ? tr("배경음악 끄기", "Turn music off") : tr("배경음악 켜기", "Turn music on");
   musicButton.setAttribute("aria-label", t);
   musicButton.title = t;
+  musicButton.querySelector(".tool-label").textContent = on ? tr("음악 켜짐", "Music on") : tr("음악 꺼짐", "Music off");
 }
 musicButton.addEventListener("click", () => {
   sfx.setMusic(!sfx.isMusicOn());

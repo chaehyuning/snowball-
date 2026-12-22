@@ -11,7 +11,12 @@ const pickLang = () => {
     const saved = localStorage.getItem(KEY);
     if (saved === "en" || saved === "ko") return saved;
   } catch {}
-  return (navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en";
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || "ko"];
+  if (langs.some((l) => String(l).toLowerCase().startsWith("ko"))) return "ko";
+  try {
+    if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Seoul") return "ko";
+  } catch {}
+  return "en";
 };
 
 export const LANG = pickLang();

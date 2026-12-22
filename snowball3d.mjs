@@ -16,18 +16,10 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function ctex(w, h, draw, { flip = false, repeat = false } = {}) {
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   draw(c.getContext("2d"), w, h);
-  if (LITE && w * h >= 512 * 512) {
-    const s = document.createElement("canvas");
-    s.width = w >> 1;
-    s.height = h >> 1;
-    s.getContext("2d").drawImage(c, 0, 0, s.width, s.height);
-    c.width = c.height = 0;
-    c = s;
-  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = LITE ? 4 : 8;
@@ -794,35 +786,45 @@ function pedestal(trim, plateText, plateStyle) {
     }
     return { r: body2.x, slope: 0 };
   };
-  const pw = plateText.length > 8 ? 0.56 : 0.44;
-  const ph = 0.115;
-  const shape = new THREE.Shape();
-  const rr = 0.012;
-  shape.moveTo(-pw / 2 + rr, -ph / 2);
-  shape.lineTo(pw / 2 - rr, -ph / 2);
-  shape.quadraticCurveTo(pw / 2, -ph / 2, pw / 2, -ph / 2 + rr);
-  shape.lineTo(pw / 2, ph / 2 - rr);
-  shape.quadraticCurveTo(pw / 2, ph / 2, pw / 2 - rr, ph / 2);
-  shape.lineTo(-pw / 2 + rr, ph / 2);
-  shape.quadraticCurveTo(-pw / 2, ph / 2, -pw / 2, ph / 2 - rr);
-  shape.lineTo(-pw / 2, -ph / 2 + rr);
-  shape.quadraticCurveTo(-pw / 2, -ph / 2, -pw / 2 + rr, -ph / 2);
-  const face = std(0xffffff, { map: plateTexture(plateText, plateStyle, pw, ph), metalness: 0.85, roughness: 0.28, envMapIntensity: 1.5 });
-  const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 6 }), [face, metal((PLATES[plateStyle] || PLATES.gold).edge, 0.3)]);
   const y = -1.13;
   const at = radiusAt(y);
   const r = at.r + 0.004;
-  const holder = new THREE.Group();
-  holder.position.set(0, y, r);
-  holder.rotation.x = -Math.atan(at.slope);
-  holder.add(plate);
-  const rivetMat = new THREE.MeshStandardMaterial({ color: (PLATES[plateStyle] || PLATES.gold).edge, metalness: 0.85, roughness: 0.35 });
-  for (const sx of [-1, 1]) {
-    const rivet = mesh(new THREE.SphereGeometry(0.0065, 14, 8, 0, TAU, 0, Math.PI / 2), rivetMat, sx * (pw / 2 - 0.02), 0, 0.011);
-    rivet.rotation.x = Math.PI / 2;
-    holder.add(rivet);
-  }
+  const makePlate = (text) => {
+    const pw = text.length > 8 ? 0.56 : 0.44;
+    const ph = 0.115;
+    const shape = new THREE.Shape();
+    const rr = 0.012;
+    shape.moveTo(-pw / 2 + rr, -ph / 2);
+    shape.lineTo(pw / 2 - rr, -ph / 2);
+    shape.quadraticCurveTo(pw / 2, -ph / 2, pw / 2, -ph / 2 + rr);
+    shape.lineTo(pw / 2, ph / 2 - rr);
+    shape.quadraticCurveTo(pw / 2, ph / 2, pw / 2 - rr, ph / 2);
+    shape.lineTo(-pw / 2 + rr, ph / 2);
+    shape.quadraticCurveTo(-pw / 2, ph / 2, -pw / 2, ph / 2 - rr);
+    shape.lineTo(-pw / 2, -ph / 2 + rr);
+    shape.quadraticCurveTo(-pw / 2, -ph / 2, -pw / 2 + rr, -ph / 2);
+    const face = std(0xffffff, { map: plateTexture(text, plateStyle, pw, ph), metalness: 0.85, roughness: 0.28, envMapIntensity: 1.5 });
+    const plate = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 6 }), [face, metal((PLATES[plateStyle] || PLATES.gold).edge, 0.3)]);
+    const holder = new THREE.Group();
+    holder.position.set(0, y, r);
+    holder.rotation.x = -Math.atan(at.slope);
+    holder.add(plate);
+    const rivetMat = new THREE.MeshStandardMaterial({ color: (PLATES[plateStyle] || PLATES.gold).edge, metalness: 0.85, roughness: 0.35 });
+    for (const sx of [-1, 1]) {
+      const rivet = mesh(new THREE.SphereGeometry(0.0065, 14, 8, 0, TAU, 0, Math.PI / 2), rivetMat, sx * (pw / 2 - 0.02), 0, 0.011);
+      rivet.rotation.x = Math.PI / 2;
+      holder.add(rivet);
+    }
+    return holder;
+  };
+  let holder = makePlate(plateText);
   g.add(holder);
+  g.userData.setPlate = (text) => {
+    g.remove(holder);
+    disposeTree(holder);
+    holder = shade(makePlate(text));
+    g.add(holder);
+  };
   g.userData.plateAnchor = V(0, y, r + 0.01);
   return shade(g);
 }
@@ -5887,7 +5889,7 @@ function getEngine(host) {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 60);
   } catch {}
-  engine = { scene, renderer, draw, aim, VIS_H, gpu };
+  engine = { scene, renderer, camera, draw, aim, VIS_H, gpu };
   return engine;
 }
 
@@ -6027,7 +6029,7 @@ function gradeScene(root, light) {
   }
 }
 
-export function mount3D(host, id, { paused = () => false } = {}) {
+export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
   if (!BUILDERS[id]) return null;
   let E;
   trace("engine");
@@ -6055,7 +6057,9 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     o.renderOrder = o.material.isMeshBasicMaterial ? -11 : -10;
     skyMats.push(o.material);
   });
-  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), pedestal(spec.plate.trim, spec.plate.text, spec.plate.style), basePlate());
+  const plateBase = plate || spec.plate.text;
+  const ped = pedestal(spec.plate.trim, plateBase, spec.plate.style);
+  root.add(glass.domeGroup, pt.group, sky, glass.low, mountRing(spec.plate.ring), ped, basePlate());
   const still = new THREE.Group();
   for (const o of spec.still || []) still.add(o);
   root.add(still);
@@ -6133,6 +6137,16 @@ export function mount3D(host, id, { paused = () => false } = {}) {
   raf = requestAnimationFrame(frame);
   return {
     stir: (power) => pt.stir(power),
+    setPlate: (text) => ped.userData.setPlate(text || plateBase),
+    snapTo: (out) => {
+      E.renderer.render(E.scene, E.camera);
+      const src = E.renderer.domElement;
+      out.width = Math.round(src.width / 2);
+      out.height = Math.round(src.height / 2);
+      const g = out.getContext("2d");
+      g.clearRect(0, 0, out.width, out.height);
+      g.drawImage(src, 0, 0, out.width, out.height);
+    },
     spin: (dx, dy) => {
       const a = dx * 0.012;
       const b = dy * 0.008;
