@@ -2377,185 +2377,77 @@ body.zen .globe3d {
 
 .letter-flight {
   margin-top: 10px;
-  padding: 10px 6px 4px;
+}
+
+.flight-map {
+  position: relative;
+  overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(180deg, #dfe9f7, #f8f3e8);
+  background: #0d1626;
 }
 
-.letter-flight[hidden] {
-  display: none;
-}
-
-.flight-svg {
+.flight-map canvas {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 4 / 3;
 }
 
-.flight-track {
-  fill: none;
-  stroke: #b9a98c;
-  stroke-width: 2;
-  stroke-dasharray: 4 7;
-  stroke-linecap: round;
-}
-
-.flight-done {
-  fill: none;
-  stroke: #b0763a;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-.flight-plane path,
-.flight-plane rect,
-.flight-plane ellipse,
-.flight-plane circle {
-  stroke: #2a2130;
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-}
-
-.flight-body {
-  fill: #fbf6ec;
-}
-
-.flight-stripe {
-  fill: url(#flight-am);
-  stroke: none !important;
-}
-
-.flight-tail,
-.flight-wing {
-  fill: #c8363f;
-}
-
-.flight-stab {
-  fill: #a52a34;
-}
-
-.flight-nose {
-  fill: #2f5aa8;
-}
-
-.flight-cockpit {
-  fill: #8fb4dc;
-}
-
-.flight-wheel {
-  fill: #2a2130;
-}
-
-.flight-strut,
-.flight-string {
-  fill: none;
-}
-
-.flight-string {
-  stroke: #6b5a48 !important;
-  stroke-width: 0.6 !important;
-}
-
-.flight-prop {
-  fill: rgba(42, 33, 48, 0.45);
-  stroke: none !important;
-}
-
-.flight-env rect {
-  fill: #f4ead6;
-}
-
-.flight-env path {
-  fill: none;
-}
-
-.flight-seal {
-  fill: #a3243a;
-  stroke: none !important;
-}
-
-.flight-cloud {
-  fill: rgba(255, 255, 255, 0.85);
-}
-
-.flight-mark circle,
-.flight-mark path {
-  fill: none;
-  stroke: rgba(176, 118, 58, 0.55);
-  stroke-width: 1.2;
-}
-
-.flight-goal > path {
-  fill: #c8363f;
-}
-
-.flight-landed {
+.flight-stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 3px 12px;
+  border: 3px solid #e0574f;
+  border-radius: 6px;
+  background: rgba(13, 22, 38, 0.35);
+  color: #e0574f;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transform: rotate(-10deg) scale(1.8);
+  pointer-events: none;
 }
 
-.flight-goal.arrived .flight-landed {
-  opacity: 1;
+.landed .flight-stamp {
+  opacity: 0.95;
+  transform: rotate(-10deg);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 
-.flight-landed rect {
-  fill: #f4ead6;
-  stroke: #2a2130;
-  stroke-width: 0.9;
+.flight-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  color: #2a2130;
+  font-size: 14px;
 }
 
-.flight-landed path {
-  fill: none;
-  stroke: #2a2130;
-  stroke-width: 0.9;
+.flight-info p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
 }
 
-.flight-landed circle {
-  fill: #a3243a;
+.flight-info span {
+  color: #7a6e7c;
+  font-variant-numeric: tabular-nums;
 }
 
-.flight-ping {
-  fill: rgba(200, 54, 63, 0.25);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flight-ping 1.4s ease-out infinite;
-}
-
-@keyframes flight-ping {
-  from {
-    transform: scale(0.6);
-    opacity: 1;
-  }
-  to {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-.flight-puff {
-  fill: rgba(255, 255, 255, 0.95);
-  stroke: rgba(170, 160, 150, 0.4);
-  stroke-width: 0.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flight-puff 1s ease-out forwards;
-}
-
-@keyframes flight-puff {
-  from {
-    transform: scale(0.5);
-    opacity: 0.9;
-  }
-  to {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flight-ping {
-    animation: none;
-  }
+.flight-replay {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #d8ccb8;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2130;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 html,
@@ -2983,7 +2875,7 @@ body,
   }
 }
 
-.crash-note {
+.blocked-note {
   position: fixed;
   left: 8px;
   right: 8px;
