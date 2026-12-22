@@ -1,5 +1,8 @@
 import * as THREE from "./vendor/three.module.min.js";
 import { EffectComposer, RenderPass, GTAOPass, OutputPass } from "./vendor/three-post.mjs";
+import { trace } from "./trace.mjs";
+
+const LITE = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
 
 const GY = -0.55;
 const DISC_R = 0.82;
@@ -13,13 +16,21 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function ctex(w, h, draw, { flip = false, repeat = false } = {}) {
-  const c = document.createElement("canvas");
+  let c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   draw(c.getContext("2d"), w, h);
+  if (LITE && w * h >= 512 * 512) {
+    const s = document.createElement("canvas");
+    s.width = w >> 1;
+    s.height = h >> 1;
+    s.getContext("2d").drawImage(c, 0, 0, s.width, s.height);
+    c.width = c.height = 0;
+    c = s;
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = LITE ? 4 : 8;
   if (repeat || flip) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (flip) t.repeat.x = -1;
   return t;
@@ -5775,7 +5786,7 @@ function getEngine(host) {
   const canvas = document.createElement("canvas");
   canvas.className = "globe3d-gl";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  const lite = matchMedia("(pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 4;
+  const lite = LITE;
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -5783,7 +5794,7 @@ function getEngine(host) {
   renderer.toneMappingExposure = 1.12;
   renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.type = lite ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
   const scene = new THREE.Scene();
   scene.environment = envMap(renderer);
   scene.environmentIntensity = 0.7;
@@ -5870,7 +5881,13 @@ function getEngine(host) {
     }
     canvas.classList.add("on");
   };
-  engine = { scene, renderer, draw, aim, VIS_H };
+  let gpu = "";
+  try {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 60);
+  } catch {}
+  engine = { scene, renderer, draw, aim, VIS_H, gpu };
   return engine;
 }
 
@@ -6013,12 +6030,15 @@ function gradeScene(root, light) {
 export function mount3D(host, id, { paused = () => false } = {}) {
   if (!BUILDERS[id]) return null;
   let E;
+  trace("engine");
   try {
     E = getEngine(host);
   } catch {
     return null;
   }
+  trace("build:" + id, E.gpu);
   const spec = BUILDERS[id]();
+  trace("built");
   const lift = new THREE.Group();
   const root = new THREE.Group();
   lift.position.y = -1.52;
@@ -6102,7 +6122,13 @@ export function mount3D(host, id, { paused = () => false } = {}) {
     lift.scale.set(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7);
     pt.step(dt, now / 1000);
     E.draw();
+    if (drawn < 60) {
+      drawn++;
+      if (drawn === 1 || drawn === 30) trace("frame" + drawn);
+      if (drawn === 60) trace("ok");
+    }
   };
+  let drawn = 0;
   pt.stir(0.9);
   raf = requestAnimationFrame(frame);
   return {

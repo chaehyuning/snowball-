@@ -17,6 +17,7 @@ import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
 import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
+import { trace, lastCrash } from "./trace.mjs";
 import { applyStatic, tr, EN, setLang } from "./i18n.mjs";
 
 applyStatic();
@@ -580,6 +581,7 @@ function show3D(id) {
   }
   place3d();
   old?.dispose();
+  trace("load3d:" + id);
   import("./snowball3d.mjs")
     .then((m) => {
       if (want3d !== id) return;
@@ -691,6 +693,7 @@ window.addEventListener("keydown", (e) => e.key === "Escape" && document.body.cl
 
 // 지구본에서 고를 때는 지구본이 줌인되며 걷히는 동안 그 뒤에서 바로 바뀜 (스노우볼끼리 겹쳐 보이는 디졸브는 생략)
 const pickFromGlobe = (id) => {
+  trace("pick:" + id);
   release3D();
   switchScene(id, { fade: false });
 };
@@ -1435,6 +1438,18 @@ setupKeepsakes({ capture: capturePostcard });
 // 12곳의 지금 날씨를 받아 오면 유리구에 덧그리고 띠에 적음
 loadWeather(PLACES, () => scene && showWeather());
 
+{
+  const crash = lastCrash();
+  if (crash) {
+    const note = document.createElement("button");
+    note.type = "button";
+    note.className = "crash-note";
+    note.textContent = `지난 접속 멈춘 단계: ${crash.steps.join(" > ")} · ${crash.info || "-"} · 메모리 ${navigator.deviceMemory || "?"}GB · ${(navigator.userAgent.match(/(Chrome|Version)\/[\d.]+/) || [""])[0]}`;
+    note.addEventListener("click", () => note.remove());
+    document.body.append(note);
+  }
+  trace("start", "");
+}
 const startId = idFromUrl();
 const letter = readLetter();
 if (letter?.plate && startId) platePin = { id: startId, text: letter.plate };
