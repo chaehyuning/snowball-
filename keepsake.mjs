@@ -126,9 +126,9 @@ function openPostcard() {
         </label>
         <div class="postcard-preview"></div>
         <div class="help-actions">
-          <button type="button" class="help-replay postcard-make">${tr("미리 보기", "Preview")}</button>
-          <button type="button" class="help-replay postcard-share">${tr("공유", "Share")}</button>
-          <button type="button" class="help-close postcard-save" disabled>${tr("저장", "Save")}</button>
+          <button type="button" class="help-replay postcard-close">${tr("닫기", "Close")}</button>
+          <button type="button" class="help-replay postcard-save" disabled>${tr("저장", "Save")}</button>
+          <button type="button" class="help-close postcard-share" disabled>${tr("공유하기", "Share")}</button>
         </div>
       </div>`;
     document.body.append(postcard);
@@ -137,13 +137,18 @@ function openPostcard() {
     const preview = postcard.querySelector(".postcard-preview");
     const save = postcard.querySelector(".postcard-save");
     const share = postcard.querySelector(".postcard-share");
-    const makeBtn = postcard.querySelector(".postcard-make");
+    if (!navigator.share) {
+      share.hidden = true;
+      save.className = "help-close postcard-save";
+    }
     let busy = false;
-    const make = async () => {
-      if (busy) return;
+    let pending = null;
+    const make = () => (pending = run());
+    const run = async () => {
+      if (busy) return pending;
       busy = true;
       save.disabled = true;
-      makeBtn.disabled = true;
+      share.disabled = true;
       try {
         preview.textContent = tr("엽서를 만드는 중…", "Making your postcard…");
         lastBlob = await composePostcard(plate.value, from.value);
@@ -154,15 +159,23 @@ function openPostcard() {
         img.alt = tr("만든 엽서 미리 보기", "Postcard preview");
         preview.append(img);
         save.disabled = false;
+        share.disabled = false;
       } finally {
         busy = false;
-        makeBtn.disabled = false;
       }
     };
-    makeBtn.addEventListener("click", make);
+    postcard.remake = () => requestAnimationFrame(() => make());
+    let typing = 0;
     for (const input of [plate, from]) {
+      input.addEventListener("input", () => {
+        clearTimeout(typing);
+        typing = setTimeout(() => {
+          if (busy) pending.then(make);
+          else make();
+        }, 600);
+      });
       input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") make();
+        if (e.key === "Enter") input.blur();
         e.stopPropagation();
       });
     }
@@ -173,12 +186,12 @@ function openPostcard() {
       a.href = URL.createObjectURL(lastBlob);
       a.download = fileName();
       a.click();
+      setTimeout(close, 350);
     });
-    // 공유: 폰 기본 공유 시트로 엽서(사진·영상)를 바로 보냄(인스타그램 스토리·카카오톡·에어드롭 등).
-    // 파일 공유를 못 하는 브라우저는 링크만 공유하고, 공유 시트가 아예 없으면 링크를 복사함
     share.addEventListener("click", async () => {
       if (!lastBlob) await make();
       if (!lastBlob) return;
+      share.textContent = tr("공유하기", "Share");
       const u = new URL(location.href);
       for (const k of ["letter", "from", "to"]) u.searchParams.delete(k);
       const link = u.toString();
@@ -191,19 +204,23 @@ function openPostcard() {
           await navigator.share(data);
           return;
         } catch (e) {
-          if (e.name === "AbortError") return; // 사용자가 닫음
+          if (e.name === "AbortError") return;
+          if (e.name === "NotAllowedError") {
+            share.textContent = tr("한 번 더 눌러 주세요", "Tap again");
+            return;
+          }
         }
       }
       try {
         await navigator.clipboard.writeText(link);
         share.textContent = tr("링크 복사됨", "Link copied");
-        setTimeout(() => (share.textContent = tr("공유", "Share")), 1600);
+        setTimeout(() => (share.textContent = tr("공유하기", "Share")), 1600);
       } catch {
         window.prompt(tr("이 주소를 복사하세요", "Copy this link"), link);
       }
     });
-    const close = () => !busy && (postcard.hidden = true);
-    // 만드는 동안 버튼이 잠기면 포커스가 창 밖으로 빠지므로, Esc는 창 밖에서도 받음
+    const close = () => (postcard.hidden = true);
+    postcard.querySelector(".postcard-close").addEventListener("click", close);
     window.addEventListener("keydown", (e) => e.key === "Escape" && !postcard.hidden && close());
     postcard.addEventListener("click", (e) => e.target === postcard && close());
     postcard.addEventListener("keydown", (e) => {
@@ -213,7 +230,9 @@ function openPostcard() {
   }
   resetPostcard();
   postcard.hidden = false;
-  postcard.querySelector("input").focus();
+  postcard.querySelector(".postcard-card").setAttribute("tabindex", "-1");
+  postcard.querySelector(".postcard-card").focus();
+  postcard.remake();
 }
 
 // 엽서 창을 열 때마다, 그리고 나라를 바꿀 때마다 전에 만든 미리 보기를 지움 → 늘 지금 나라로 새로 만듦
@@ -222,6 +241,7 @@ function resetPostcard() {
   lastBlob = null;
   postcard.querySelector(".postcard-preview").innerHTML = "";
   postcard.querySelector(".postcard-save").disabled = true;
+  postcard.querySelector(".postcard-share").disabled = true;
 }
 
 export function setupKeepsakes(opts) {
