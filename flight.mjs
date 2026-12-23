@@ -254,6 +254,13 @@ export async function playFlight(box, sceneId, dest, { stamp = tr("봉인", "SEA
   const rings = await loadLand().catch(() => []);
   if (me !== run) return;
   const view = makeView(canvas, plan, rings);
+  const ends = [view.line[0], view.line.at(-1)];
+  const mark = box.querySelector(".flight-stamp");
+  const half = mark.offsetWidth / 2;
+  const room = (cx, cy) => Math.min(...ends.map(([x, y]) => Math.max(Math.abs(x - cx) - half - 34, Math.abs(y + 16 - cy) - 44)));
+  const corners = ["", "left", "top", "top left"].map((k) => [k, room(k.includes("left") ? 16 + half : view.w - 16 - half, k.includes("top") ? 36 : view.h - 36)]);
+  const spot = corners.find(([, d]) => d > 0) || corners.sort((p, q) => q[1] - p[1])[0];
+  mark.className = `flight-stamp ${spot[0]}`.trim();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     paint(view, plan, 1, 0);
     box.classList.add("landed");

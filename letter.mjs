@@ -62,11 +62,61 @@ export function readLetter() {
   return code ? decode(code) : null;
 }
 
+const UNSENT = "snowball-unsent";
+const KEEP_MS = 14 * 86400000;
+function unsent() {
+  try {
+    const list = JSON.parse(localStorage.getItem(UNSENT) || "[]");
+    return (Array.isArray(list) ? list : []).filter(
+      (v) => v && typeof v.link === "string" && v.link.startsWith(`${location.origin}/`) && PLACES[v.id] && isCountry(v.dest) && Date.now() - v.at < KEEP_MS
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveUnsent(list) {
+  let ok = true;
+  try {
+    localStorage.setItem(UNSENT, JSON.stringify(list.slice(-5)));
+  } catch {
+    ok = false;
+  }
+  showUnsent();
+  return ok;
+}
+const dropUnsent = (link) => saveUnsent(unsent().filter((v) => v.link !== link));
+
+let unsentBtn = null;
+function showUnsent() {
+  const list = unsent();
+  if (!list.length) {
+    unsentBtn?.remove();
+    unsentBtn = null;
+    return;
+  }
+  if (!unsentBtn) {
+    unsentBtn = document.createElement("button");
+    unsentBtn.type = "button";
+    unsentBtn.className = "unsent-toggle";
+    unsentBtn.addEventListener("click", () => {
+      const last = unsent().at(-1);
+      if (!last) return showUnsent();
+      openWriter();
+      sealed(last, true);
+    });
+    document.body.append(unsentBtn);
+  }
+  unsentBtn.textContent = tr(`안 보낸 편지 ${list.length}통`, `${list.length} unsent letter${list.length > 1 ? "s" : ""}`);
+}
+
+let sealed = null;
 let opts = null;
 let replyTo = null;
 export function setupLetters(options) {
   opts = options;
   document.querySelector(".letter-toggle")?.addEventListener("click", () => openWriter(replyTo === null ? {} : { to: replyTo }));
+  showUnsent();
 }
 
 let writer = null;
@@ -99,12 +149,14 @@ function openWriter(prefill = {}) {
           <div class="letter-flight"></div>
           <label class="postcard-field letter-link"><span>${tr("편지 링크", "Letter link")}</span><input name="link" type="text" readonly /></label>
           <p class="letter-done" aria-live="polite"></p>
+          <button type="button" class="letter-drop" hidden>${tr("이 편지 지우기", "Delete this letter")}</button>
         </div>
         <div class="help-actions">
           <button type="button" class="help-replay letter-cancel">${tr("닫기", "Close")}</button>
           <button type="button" class="help-close letter-send">${tr("봉하기", "Seal")}</button>
           <button type="button" class="help-close letter-copy" hidden>${tr("링크 복사", "Copy link")}</button>
           <button type="button" class="help-close letter-share" hidden>${tr("링크 공유하기", "Share link")}</button>
+          <button type="button" class="help-close letter-confirm" hidden>${tr("보냈어요", "I sent it")}</button>
         </div>
       </div>`;
     document.body.append(writer);
@@ -131,8 +183,12 @@ function openWriter(prefill = {}) {
         requestAnimationFrame(drawPreview);
       }, 250);
     });
+    const confirmBtn = $(".letter-confirm");
+    const dropBtn = $(".letter-drop");
+    let item = null;
+    let saved = false;
     const close = () => {
-      if (writer.classList.contains("sealed") && !writer.dataset.sent && !writer.dataset.warned) {
+      if (writer.classList.contains("sealed") && !saved && !writer.dataset.sent && !writer.dataset.warned) {
         writer.dataset.warned = "1";
         done.textContent = tr("아직 링크를 보내지 않았어요. 닫으면 이 편지는 사라져요.", "You haven't sent the link yet. Closing discards this letter.");
         done.className = "letter-done warn";
@@ -149,12 +205,40 @@ function openWriter(prefill = {}) {
       if (e.key === "Escape") close();
       e.stopPropagation();
     });
-    const sent = (msg) => {
-      writer.dataset.sent = "1";
+    const handed = (msg) => {
+      writer.dataset.handed = "1";
+      $(".letter-title").textContent = tr("한 단계 남았어요", "One step left");
+      $(".letter-where").textContent = tr("채팅창에서 전송을 눌러야 편지가 가요.", "Your letter goes once you press send in the chat.");
       done.textContent = msg;
-      done.className = "letter-done";
-      cancelBtn.textContent = tr("닫기", "Close");
+      done.className = "letter-done warn";
+      cancelBtn.textContent = tr("나중에", "Later");
+      confirmBtn.hidden = false;
+      confirmBtn.className = "help-close letter-confirm";
+      copyBtn.hidden = !!navigator.share;
+      copyBtn.className = "help-replay letter-copy";
+      shareBtn.className = "help-replay letter-share";
     };
+    const copied = () => handed(tr("링크만 복사됐어요. 카톡이나 DM 창에 붙여 넣고 전송해 주세요.", "Only the link was copied. Paste it into a chat or DM and send it."));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || writer.hidden || !writer.dataset.handed || writer.dataset.sent) return;
+      $(".letter-title").textContent = tr("편지를 보냈나요?", "Did you send it?");
+    });
+    confirmBtn.addEventListener("click", () => {
+      writer.dataset.sent = "1";
+      dropUnsent(item.link);
+      $(".letter-title").textContent = tr("편지를 보냈어요", "Letter sent");
+      $(".letter-where").textContent = tr("받는 사람이 링크를 누르면 편지가 열려요.", "It opens when they tap the link.");
+      done.textContent = "";
+      field("message").value = "";
+      for (const el of [confirmBtn, copyBtn, shareBtn, dropBtn]) el.hidden = true;
+      cancelBtn.textContent = tr("닫기", "Close");
+      cancelBtn.focus();
+    });
+    dropBtn.addEventListener("click", () => {
+      saved = true;
+      dropUnsent(item.link);
+      close();
+    });
     const copy = async () => {
       link.select();
       try {
@@ -168,17 +252,17 @@ function openWriter(prefill = {}) {
           return;
         }
       }
-      sent(tr("복사했어요. 카톡이나 문자 창에 붙여 넣으면 편지가 가요.", "Copied. Paste it into a chat to send the letter."));
+      copied();
       copyBtn.textContent = tr("복사됨", "Copied");
       setTimeout(() => (copyBtn.textContent = tr("링크 복사", "Copy link")), 1800);
     };
     copyBtn.addEventListener("click", copy);
     link.addEventListener("click", () => link.select());
-    link.addEventListener("copy", () => sent(tr("복사했어요. 카톡이나 문자 창에 붙여 넣으면 편지가 가요.", "Copied. Paste it into a chat to send the letter.")));
+    link.addEventListener("copy", copied);
     shareBtn.addEventListener("click", async () => {
       try {
         await navigator.share({ title: shareBtn.dataset.text, text: shareBtn.dataset.text, url: link.value });
-        sent(tr("공유 창으로 보냈어요.", "Sent from the share sheet."));
+        handed(tr("고른 앱에서 전송까지 눌렀다면 '보냈어요'를 눌러 주세요.", "If you pressed send in the app, tap “I sent it”."));
       } catch (e) {
         if (e.name !== "AbortError") copy();
       }
@@ -200,28 +284,48 @@ function openWriter(prefill = {}) {
       }
       data.r = dest;
       const id = opts.currentId();
-      link.value = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`;
-      shareBtn.dataset.text = tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`);
+      sealed({
+        link: `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`,
+        text: tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`),
+        id,
+        dest,
+        at: Date.now(),
+      });
+    });
+    sealed = (next, again = false) => {
+      item = next;
+      link.value = item.link;
+      shareBtn.dataset.text = item.text;
+      saved = again || saveUnsent([...unsent().filter((v) => v.link !== item.link), item]);
       writer.classList.add("sealed");
       $(".letter-card").classList.add("sealed");
       $(".letter-kicker").textContent = tr("봉인 완료", "SEALED");
-      $(".letter-title").textContent = tr("이제 링크를 보내세요", "Now send the link");
+      $(".letter-title").textContent = again ? tr("아직 안 보낸 편지예요", "This letter is unsent") : tr("이제 링크를 보내세요", "Now send the link");
       $(".letter-where").textContent = tr("아직 아무에게도 가지 않았어요. 링크를 보내야 편지가 도착해요.", "It hasn't gone to anyone yet. The letter arrives once you send the link.");
       $(".letter-form").hidden = true;
       $(".letter-sent").hidden = false;
       $(".letter-send").hidden = true;
       shareBtn.hidden = !navigator.share;
+      shareBtn.className = "help-close letter-share";
       copyBtn.hidden = false;
       copyBtn.className = navigator.share ? "help-replay letter-copy" : "help-close letter-copy";
+      confirmBtn.hidden = true;
+      dropBtn.hidden = !again;
+      if (again) {
+        confirmBtn.hidden = false;
+        confirmBtn.className = "help-replay letter-confirm";
+        if (navigator.share) copyBtn.hidden = true;
+      } else confirmBtn.className = "help-close letter-confirm";
       done.textContent = "";
       $(".letter-card").scrollTop = 0;
-      playFlight($(".letter-flight"), id, dest);
-    });
+      playFlight($(".letter-flight"), item.id, item.dest);
+    };
   }
   const $ = (sel) => writer.querySelector(sel);
   const city = placeName(opts.currentId());
   writer.classList.remove("sealed");
   delete writer.dataset.sent;
+  delete writer.dataset.handed;
   delete writer.dataset.warned;
   $(".letter-card").classList.remove("sealed");
   $(".letter-kicker").textContent = tr("항공 우편", "AIR MAIL");
@@ -234,6 +338,7 @@ function openWriter(prefill = {}) {
   $(".letter-send").hidden = false;
   $(".letter-share").hidden = true;
   $(".letter-copy").hidden = true;
+  $(".letter-confirm").hidden = true;
   $(".letter-cancel").textContent = tr("닫기", "Close");
   for (const n of writer.querySelectorAll(".letter-need")) n.hidden = true;
   for (const [name, value] of Object.entries(prefill)) $(`[name="${name}"]`).value = value;
