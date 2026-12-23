@@ -4403,50 +4403,6 @@ function buildParis() {
   tower.add(mesh(new THREE.CylinderGeometry(0.0015, 0.003, 0.08, 6), solid, 0, 1.05, 0));
   tower.add(mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf6dca8, emissive: 0xe8b866, emissiveIntensity: 2 }), 0, 0.985, 0));
   shade(tower);
-  const sp = [];
-  const onFace = (y, side) => {
-    const h = side / 2 + 0.004;
-    const t = (rnd() - 0.5) * side;
-    const f = Math.floor(rnd() * 4);
-    return f === 0 ? V(h, y, t) : f === 1 ? V(-h, y, t) : f === 2 ? V(t, y, h) : V(t, y, -h);
-  };
-  for (let i = 0; i < 600; i++) {
-    const r = rnd();
-    if (r < 0.32) {
-      const sx = rnd() < 0.5 ? -1 : 1;
-      const sz = rnd() < 0.5 ? -1 : 1;
-      const k = rnd();
-      const p = V(sx * (0.17 - 0.085 * k), 0.24 * k, sz * (0.17 - 0.085 * k));
-      p.x += sx * (0.03 + (rnd() - 0.5) * 0.02);
-      p.z += sz * (0.03 + (rnd() - 0.5) * 0.02);
-      sp.push(p);
-    } else if (r < 0.62) {
-      const k = rnd();
-      sp.push(onFace(0.26 + k * 0.24, 0.2 - k * 0.09));
-    } else {
-      const k = Math.sqrt(rnd());
-      sp.push(onFace(0.51 + k * 0.44, 0.1 - k * 0.065));
-    }
-  }
-  const spGeo = new THREE.BufferGeometry().setFromPoints(sp);
-  const spCol = new Float32Array(sp.length * 3);
-  spGeo.setAttribute("color", new THREE.BufferAttribute(spCol, 3));
-  const phase = sp.map(() => [rnd() * TAU, 4 + rnd() * 6]);
-  const glitter = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: sprite(true), size: 0.17, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glitter.userData.noAO = true;
-  glitter.frustumCulled = false;
-  glitter.onBeforeRender = () => {
-    const t = performance.now() / 1000;
-    for (let i = 0; i < phase.length; i++) {
-      const [ph, rate] = phase[i];
-      const v = 0.1 + 1.5 * Math.max(0, Math.sin(t * rate + ph)) ** 3;
-      spCol[i * 3] = v;
-      spCol[i * 3 + 1] = v * 0.84;
-      spCol[i * 3 + 2] = v * 0.58;
-    }
-    spGeo.attributes.color.needsUpdate = true;
-  };
-  tower.add(glitter);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower.add(contactAO(sx * 0.17, sz * 0.17, 0.06, { opacity: 0.6, y: 0.003 }));
   tower.add(contactAO(0, 0, 0.24, { opacity: 0.3, y: 0.002 }));
   tower.position.set(0, GY, -0.12);
