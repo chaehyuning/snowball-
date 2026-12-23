@@ -1297,3 +1297,97 @@ button:focus-visible,
     animation: none !important;
   }
 }
+
+.tools .tools-more-toggle {
+  border-color: #4b2a9c;
+  background:
+    radial-gradient(ellipse 58% 30% at 50% 22%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15) 90%, transparent),
+    radial-gradient(circle at 50% 82%, #e3b8ff, transparent 46%),
+    #7d4be0;
+}
+
+.tools-menu,
+.help:not(.keep-modal) .help-card,
+.meta {
+  border-image-source: url("./ui/win-purple.png");
+}
+
+.tools-menu,
+.help:not(.keep-modal) {
+  --navy: #3a1f7a;
+}
+
+.tools .tools-menu button + button,
+.help:not(.keep-modal) .help-list :is(dt, dd) {
+  border-color: #cdb8f5;
+}
+
+.tools .tools-menu button:hover {
+  background: #ece2ff;
+}
+
+.tour-bubble {
+  border-image-source: url("./ui/dialog-purple.png");
+}
+
+.tour-title {
+  color: #dcc8ff;
+}
+
+.help:not(.keep-modal) .help-title {
+  background:
+    linear-gradient(#4b2a9c, #4b2a9c) 0 100% / 100% 2px no-repeat,
+    linear-gradient(#b58cff, #8f5cf0 40%, #7442d6);
+  text-shadow: 1px 1px 0 #3c1d80;
+}
+
+.help:not(.keep-modal) .help-list dt {
+  color: #6a35c9;
+}
+
+.tour-actions button,
+.help:not(.keep-modal) .help-actions button {
+  border-image-source: url("./ui/lilac.png");
+  color: #3a1f7a;
+}
+
+.tour-actions button:active,
+.help:not(.keep-modal) .help-actions button:active {
+  border-image-source: url("./ui/lilac-down.png");
+}
+
+.tour-actions .tour-next,
+.help:not(.keep-modal) .help-actions .help-close {
+  border-image-source: url("./ui/purple.png");
+  color: #fff;
+  text-shadow: 1px 1px 0 #3c1d80;
+}
+
+.tour-actions .tour-next:active,
+.help:not(.keep-modal) .help-actions .help-close:active {
+  border-image-source: url("./ui/purple-down.png");
+}
+
+@media (max-width: 1180px) {
+  .meta .meta-more {
+    border-top-color: #d6c2ff;
+    box-shadow: 0 -4px 0 #8f5cf0, 0 -6px 0 #4b2a9c;
+  }
+
+  .sheet-grip::before {
+    background: #a98be6;
+  }
+}
+
+.meta-toggle {
+  border-image-source: url("./ui/lilac.png");
+  color: #3a1f7a;
+}
+
+.meta-toggle:active {
+  border-image-source: url("./ui/lilac-down.png");
+}
+
+.meta-text::after {
+  color: #8f5cf0;
+}
