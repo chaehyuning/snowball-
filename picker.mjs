@@ -1,3 +1,4 @@
+import { dotWipe, flyPlane, pixelIcon } from "./game.mjs";
 import { tr, sceneLabel } from "./i18n.mjs";
 // 지구본 선택창: 지구본을 돌려 나라를 고르는 캐릭터 선택 화면
 // 육지 윤곽은 Natural Earth 1:110m (world-atlas, 퍼블릭 도메인)을 0.5도 단위로 줄인 land.json
@@ -21,7 +22,6 @@ export const PLACES = {
 };
 
 const RAD = Math.PI / 180;
-const COARSE = matchMedia("(pointer: coarse)").matches;
 const MAX_TILT = 50;
 
 let landMask = null; // 경도 720 × 위도 360 칸마다 육지면 1
@@ -68,37 +68,21 @@ function buildUI() {
   root.setAttribute("aria-modal", "true");
   root.setAttribute("aria-label", tr("지구본에서 나라 고르기", "Choose a country on the globe"));
   root.innerHTML = `
-    <div class="picker-sky" aria-hidden="true">
-      <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
-      <span class="cloud c4"></span><span class="cloud c5"></span><span class="cloud c6"></span>
-    </div>
-    <button type="button" class="picker-close" aria-label="${tr("닫기", "Close")}">×</button>
-    <p class="picker-title">${tr("스노우볼 고르기", "Choose a snowball")}</p>
-    <canvas class="picker-globe"></canvas>
-    <div class="picker-card">
-      <button type="button" class="picker-step" data-step="-1" aria-label="${tr("이전 나라", "Previous country")}">‹</button>
-      <div class="picker-info">
-        <div class="picker-icon" aria-hidden="true"></div>
-        <div class="picker-text">
-          <p class="picker-country"></p>
-          <p class="picker-name"></p>
-        </div>
+    <div class="picker-frame">
+      <p class="picker-title">${tr("스노우볼 고르기", "Pick a snowball")}</p>
+      <button type="button" class="picker-close" aria-label="${tr("닫기", "Close")}">×</button>
+      <div class="picker-view">
+        <canvas class="picker-globe"></canvas>
+        <button type="button" class="picker-go"><span class="dot-plane" aria-hidden="true"></span><span class="picker-go-label">${tr("이 나라로", "Go here")}</span></button>
       </div>
-      <button type="button" class="picker-step" data-step="1" aria-label="${tr("다음 나라", "Next country")}">›</button>
+      <div class="picker-list" role="listbox" aria-label="${tr("나라 목록", "Countries")}"></div>
     </div>
-    <button type="button" class="picker-go">${tr("이 나라로", "Go here")}</button>
-    <p class="picker-where" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5Z" fill="currentColor" /></svg>
-      <span>${tr("어디로 갈까요?", "Where to?")}</span>
-    </p>
   `;
   document.body.append(root);
   return {
     root,
     canvas: root.querySelector(".picker-globe"),
-    icon: root.querySelector(".picker-icon"),
-    name: root.querySelector(".picker-name"),
-    country: root.querySelector(".picker-country"),
+    list: root.querySelector(".picker-list"),
     go: root.querySelector(".picker-go"),
     close: root.querySelector(".picker-close"),
   };
@@ -128,12 +112,9 @@ export async function openPicker(scenes, currentId, onSelect, onClose) {
     raf: 0,
   };
   ui.root.hidden = false;
-  // 구름이 걷히며 지구본이 떠오름: 열 때마다 처음부터 다시
-  ui.root.classList.remove("arrive");
-  void ui.root.offsetWidth;
-  ui.root.classList.add("arrive");
   document.body.style.overflow = "hidden";
   document.body.classList.add("picker-open");
+  fillList();
   setFocus(focusId);
   await loadLand();
   wire();
@@ -155,58 +136,32 @@ function closePicker() {
   state.onClose?.();
 }
 
-// 고르면: 지구본이 그 나라를 향해 줌인되며 창 전체가 서서히 걷히고, 그 뒤에서 스노우볼이 이미 바뀌어 있음
 let leaving = false;
-function choose(id) {
+async function choose(id) {
   if (leaving) return;
+  leaving = true;
   const onSelect = state.onSelect;
   setFocus(id);
   navigator.vibrate?.(30);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    closePicker();
-    onSelect(id);
-    return;
-  }
-  leaving = true;
-  flyPlane(PLACES[id].color);
-  ui.root.classList.add("leaving");
-  // 스노우볼이 다시 그려지도록 가림 표시를 먼저 풂
-  document.body.classList.remove("picker-open");
-  setTimeout(() => {
-    onSelect(id);
-    ui.root.classList.remove("leaving");
+  flyPlane();
+  try {
+    await dotWipe(() => {
+      closePicker();
+      onSelect(id);
+    });
+  } finally {
     leaving = false;
-    closePicker();
-  }, 560);
+  }
 }
 
-// 고른 나라로 떠나는 비행기: 화면 왼쪽 아래에서 오른쪽 위로 비행운을 남기며 가로지름.
-// 지구본 창이 걷히는 동안에도 보이도록 창 밖(body)에 붙였다가 다 날면 지움
-function flyPlane(color) {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const from = { x: -0.12 * w, y: 0.78 * h };
-  const to = { x: 1.12 * w, y: 0.12 * h };
-  const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-  const plane = document.createElement("div");
-  plane.className = "fly-plane";
-  plane.setAttribute("aria-hidden", "true");
-  plane.style.setProperty("--trail", color);
-  plane.innerHTML = `<span class="fly-trail"></span><svg viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5Z" fill="currentColor" /></svg>`;
-  document.body.append(plane);
-  const at = (p, s) => `translate(${p.x}px, ${p.y}px) rotate(${angle}deg) scale(${s})`;
-  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - 0.04 * h };
-  plane
-    .animate(
-      [
-        { transform: at(from, 0.8), opacity: 0 },
-        { transform: at(from, 0.8), opacity: 1, offset: 0.05 },
-        { transform: at(mid, 1.15), offset: 0.5 },
-        { transform: at(to, 0.7), opacity: 1 },
-      ],
-      { duration: 1400, easing: "cubic-bezier(0.45, 0, 0.35, 1)" },
-    )
-    .finished.finally(() => plane.remove());
+function fillList() {
+  ui.list.innerHTML = state.ids
+    .map((id) => {
+      const [country, ...rest] = sceneLabel(state.scenes.find((s) => s.id === id)).split(" · ");
+      return `<button type="button" role="option" data-id="${id}"><span class="picker-icon"></span><span class="picker-text"><span class="picker-name">${country}</span><span class="picker-country">${rest.join(" · ")}</span></span></button>`;
+    })
+    .join("");
+  for (const b of ui.list.children) b.querySelector(".picker-icon").append(pixelIcon(document.querySelector(`.scenes [data-scene="${b.dataset.id}"] svg`)));
 }
 
 function setFocus(id) {
@@ -218,14 +173,14 @@ function setFocus(id) {
   state.focus = id;
   const place = PLACES[id];
   state.target = { lon: place.lon, lat: Math.max(-MAX_TILT, Math.min(MAX_TILT, place.lat * 0.6)) };
-  const scene = state.scenes.find((s) => s.id === id);
-  const label = sceneLabel(scene);
-  const [country, ...rest] = label.split(" · ");
-  ui.country.textContent = rest.length ? country : "";
-  ui.name.textContent = rest.length ? rest.join(" · ") : label;
-  const svg = document.querySelector(`.scenes [data-scene="${id}"] svg`);
-  ui.icon.innerHTML = svg ? svg.outerHTML : "";
-  ui.icon.style.setProperty("--accent", place.color);
+  for (const b of ui.list.children) {
+    const on = b.dataset.id === id;
+    b.setAttribute("aria-selected", String(on));
+    if (!on) continue;
+    const { list } = ui;
+    list.scrollTo({ top: b.offsetTop - (list.clientHeight - b.offsetHeight) / 2, behavior: state.shown ? "smooth" : "auto" });
+  }
+  state.shown = true;
 }
 
 function step(dir) {
@@ -296,13 +251,19 @@ function wire() {
   });
   canvas.addEventListener("pointercancel", () => (state.dragging = false));
 
-  ui.root.querySelectorAll(".picker-step").forEach((b) => b.addEventListener("click", () => step(Number(b.dataset.step))));
+  ui.list.addEventListener("click", (e) => {
+    const id = e.target.closest("[data-id]")?.dataset.id;
+    if (id) setFocus(id);
+  });
   ui.go.addEventListener("click", () => choose(state.focus));
   ui.close.addEventListener("click", closePicker);
   ui.root.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closePicker();
-    if (e.key === "ArrowRight") step(1);
-    if (e.key === "ArrowLeft") step(-1);
+    const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (dir) {
+      e.preventDefault();
+      step(dir);
+    }
     if (e.key === "Enter" && e.target === ui.root) choose(state.focus);
     e.stopPropagation();
   });
@@ -328,9 +289,8 @@ function tick() {
 
 function draw() {
   const { canvas } = ui;
-  const dpr = Math.min(window.devicePixelRatio || 1, COARSE ? 1.25 : 1.5);
   const cssSize = canvas.getBoundingClientRect().width;
-  const size = Math.round(cssSize * dpr);
+  const size = Math.round(cssSize);
   if (canvas.width !== size) {
     canvas.width = canvas.height = size;
     state.image = null;
@@ -342,10 +302,13 @@ function draw() {
   const key = `${size}:${state.lon.toFixed(2)}:${state.lat.toFixed(2)}`;
   if (state.baseKey !== key) {
     state.baseKey = key;
-    paintBase(size, cx, cy, R);
+    const low = Math.round(size / 2);
+    paintBase(low, low / 2, low / 2, low * 0.4);
   }
   g.clearRect(0, 0, size, size);
-  g.drawImage(state.base, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(state.base, 0, 0, size, size);
+  g.imageSmoothingEnabled = true;
   drawPins(g, size, cx, cy, R);
 }
 
@@ -386,38 +349,32 @@ function paintBase(size, cx, cy, R) {
       const my = Math.min(359, Math.max(0, Math.floor((90 - lat) * 2)));
       const land = landMask[my * 720 + mx];
 
-      const light = 0.3 + 0.75 * Math.max(0, x * lx + y * ly + z * lz);
+      const lit = 0.55 + 0.6 * Math.max(0, x * lx + y * ly + z * lz);
+      const light = Math.floor(lit * 8 + (((pxi & 1) * 2 + (py & 1) * 3) % 4) / 4) / 8;
       let r;
       let gg;
       let b;
       if (land) {
         const a = Math.abs(lat);
-        if (a > 62) [r, gg, b] = [228, 236, 244];
-        else if (a < 32 && a > 12) [r, gg, b] = [196, 170, 110];
-        else [r, gg, b] = [92, 152, 96];
+        if (a > 62) [r, gg, b] = [240, 248, 255];
+        else if (a < 32 && a > 12) [r, gg, b] = [238, 214, 138];
+        else [r, gg, b] = [112, 200, 104];
       } else {
-        [r, gg, b] = [28, 84, 160];
+        [r, gg, b] = [40, 150, 236];
       }
       // 경위선: 30도마다 옅은 선
       const grid = Math.abs(((lat + 90) % 30) - 15) > 14.4 || Math.abs((((lon % 30) + 30) % 30) - 15) > 14.5;
-      const k = grid ? 1.25 : 1;
+      const k = grid ? 1.1 : 1;
       const i = (py * size + pxi) * 4;
       px[i] = Math.min(255, r * light * k);
       px[i + 1] = Math.min(255, gg * light * k);
       px[i + 2] = Math.min(255, b * light * k);
-      // 가장자리는 부드럽게
-      px[i + 3] = rr > 0.985 ? 255 * (1 - (rr - 0.985) / 0.015) : 255;
+      px[i + 3] = 255;
+      if (rr > 0.94) [px[i], px[i + 1], px[i + 2]] = [120, 200, 255];
     }
   }
   g.putImageData(img, 0, 0);
 
-  // 대기권 빛
-  const atmo = g.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.15);
-  atmo.addColorStop(0, "rgba(120,190,255,0)");
-  atmo.addColorStop(0.35, "rgba(120,190,255,0.35)");
-  atmo.addColorStop(1, "rgba(120,190,255,0)");
-  g.fillStyle = atmo;
-  g.fillRect(0, 0, size, size);
 }
 
 function drawPins(g, size, cx, cy, R) {

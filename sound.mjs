@@ -614,3 +614,21 @@ export function sealCrack() {
   o.stop(t + 0.18);
   grains(t + 0.06, { count: 10, spread: 0.25, lo: 3000, hi: 6500, dur: [0.006, 0.014], level: 0.06 });
 }
+
+export function blip(kind = "ok") {
+  if (!ensure() || muted) return;
+  const t = ac.currentTime;
+  const [a, b] = { ok: [880, 1318], back: [660, 440], move: [1046, 1046] }[kind];
+  for (const [f, at] of kind === "move" ? [[a, 0]] : [[a, 0], [b, 0.055]]) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "triangle";
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + at);
+    g.gain.linearRampToValueAtTime(0.16, t + at + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + at + 0.09);
+    o.connect(g).connect(master);
+    o.start(t + at);
+    o.stop(t + at + 0.1);
+  }
+}

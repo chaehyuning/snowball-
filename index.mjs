@@ -13,8 +13,8 @@ import { hongkong } from "./scene-hongkong.mjs";
 import { openPicker, PLACES } from "./picker.mjs";
 import { loadWeather, weatherLabel } from "./weather.mjs";
 import * as sfx from "./sound.mjs";
+import { dotWipe, pixelIcon, setupSky } from "./game.mjs";
 import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
-import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
 import { trace, lastCrash } from "./trace.mjs";
@@ -26,7 +26,7 @@ document.querySelector(".lang-toggle")?.addEventListener("click", () => setLang(
 const SCENES = [fuji, namsan, quebec, sydney, santa, forbidden, egypt, paris, istanbul, barcelona, uyuni, hongkong];
 
 const canvas = document.getElementById("globe");
-let ctx = canvas.getContext("2d"); // 엽서를 고해상도로 뜰 때 잠시 다른 캔버스로 바꿔 끼움
+let ctx = canvas.getContext("2d");
 
 const W = 400;
 const H = 600;
@@ -302,40 +302,6 @@ export function letItSnow() {
   rings.push({ x: pressPoint.x, y: pressPoint.y, start: now, power: 1.6 });
   rings.push({ x: pressPoint.x, y: pressPoint.y, start: now + 120, power: 2.2 });
   window.dispatchEvent(new CustomEvent("snowball:pop", { detail: { power: 1 } }));
-}
-
-// 엽서용 한 장면: 명판에 원하는 글을 새기고, 화면 해상도와 상관없이 3배(1200×1800)로 다시 그려 떠 옴.
-// 보통 화면(1배) PC에서도 글자와 입자가 깨지지 않음
-const POSTCARD_SCALE = 3;
-// scale: 엽서 사진은 3배, 영상은 프레임마다 다시 그려야 해서 2배.
-// 돌려주는 frame()을 부르면 지금 움직이는 입자 그대로 snap에 다시 그림 (영상 엽서용)
-export async function capturePostcard(text, scale = POSTCARD_SCALE) {
-  // "만드는 중" 글이 먼저 화면에 보이도록 한 프레임 쉬고 시작
-  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-  const original = scene.base;
-  if (text) scene.base = { ...original, plate: text, plateFont: PLATE_FONT };
-  const hiLayers = {};
-  for (const _ of buildSteps(scene, hiLayers, scale));
-  scene.base = original;
-  const snap = document.createElement("canvas");
-  snap.width = W * scale;
-  snap.height = H * scale;
-  const hctx = snap.getContext("2d");
-  hctx.scale(scale, scale);
-  const frame = () => {
-    const keepCtx = ctx;
-    const keepLayers = layers;
-    ctx = hctx;
-    layers = hiLayers;
-    try {
-      draw(performance.now());
-    } finally {
-      ctx = keepCtx;
-      layers = keepLayers;
-    }
-  };
-  frame();
-  return { snap, id: scene.id, frame };
 }
 
 export const currentSceneId = () => scene.id;
@@ -719,7 +685,27 @@ for (const button of document.querySelectorAll("[data-scene]")) {
 }
 
 // 지구본 선택창
-document.querySelector(".globe-open").addEventListener("click", () => openPicker(SCENES, scene.id, pickFromGlobe));
+let wiping = false;
+document.querySelector(".globe-open").addEventListener("click", async () => {
+  if (wiping) return;
+  wiping = true;
+  try {
+    await dotWipe(() => openPicker(SCENES, scene.id, pickFromGlobe));
+  } finally {
+    wiping = false;
+  }
+});
+
+setupSky();
+for (const sel of [".globe-open svg", ".letter-toggle svg"]) {
+  const svg = document.querySelector(sel);
+  svg?.replaceWith(pixelIcon(svg));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("button");
+  if (!b || b.matches(".wax-seal, .sound-toggle")) return;
+  sfx.blip(b.matches("[role=option]") ? "move" : b.matches(".picker-close, .help-replay, .tour-skip, .sheet-grip") ? "back" : "ok");
+});
 
 const phone = matchMedia("(max-width: 640px)");
 {
@@ -755,7 +741,7 @@ window.addEventListener("snowball:pop", markShaken);
   toggle.addEventListener("click", () => setOpen(menu.hidden));
   document.addEventListener("pointerdown", (e) => !menu.hidden && !e.target.closest(".tools") && setOpen(false));
   document.addEventListener("keydown", (e) => e.key === "Escape" && !menu.hidden && setOpen(false));
-  for (const sel of [".postcard-toggle", ".help-toggle"]) menu.querySelector(sel).addEventListener("click", () => setOpen(false));
+  menu.querySelector(".help-toggle").addEventListener("click", () => setOpen(false));
 }
 
 // 처음 방문이면 튜토리얼 (지구본 선택창이 떠 있으면 닫힌 뒤에)
@@ -1418,7 +1404,6 @@ function paintBaseFront(g) {
 // 주소에 나라가 없으면 한국부터. 있으면 주소를 ?landmark= 꼴로 맞춰 둠
 fillTicker(SCENES.map((s) => s.id));
 setupMetaToggle();
-setupKeepsakes({ capture: capturePostcard });
 // 12곳의 지금 날씨를 받아 오면 유리구에 덧그리고 띠에 적음
 loadWeather(PLACES, () => scene && showWeather());
 

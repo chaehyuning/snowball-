@@ -1,3 +1,4 @@
+import { typeOut } from "./game.mjs";
 import { tr, EN } from "./i18n.mjs";
 // 처음 방문할 때만 나오는 단계별 튜토리얼과, ? 버튼으로 여는 도움말 창
 
@@ -9,7 +10,6 @@ const HELP = EN
       ["Press and hold", "The longer you hold, the harder they burst."],
       ["Shake your phone", "Shake the phone itself and the particles swirl."],
       ["Letter", "Put a letter in this snowball and send it as a link. The recipient opens the envelope first."],
-      ["Postcard", "Engrave the plate and save or share this scene as an image."],
       ["Drag", "3D snowballs turn up, down and around. 2D snowballs wobble."],
       ["Globe", "Tap Choose on the globe, spin it and pick a country."],
       ["Sound · Music", "Turn sound effects and music on or off separately."],
@@ -20,7 +20,6 @@ const HELP = EN
       ["꾸욱 눌렀다 떼기", "오래 누를수록 세게 튕겨 나가요."],
       ["폰 흔들기", "휴대폰을 직접 흔들면 입자가 소용돌이쳐요."],
       ["편지", "지금 스노우볼에 편지를 담아 링크로 보내요. 받는 사람은 봉투부터 열어요."],
-      ["엽서", "명판에 문구를 새겨 지금 장면을 이미지로 저장하거나 공유해요."],
       ["끌기", "3D 스노우볼은 위아래·좌우로 돌아가고, 2D 스노우볼은 흔들려요."],
       ["지구본", "지구본에서 고르기를 눌러 돌려 가며 나라를 골라요."],
       ["소리 · 음악", "효과음과 배경음악을 따로 켜고 꺼요."],
@@ -53,7 +52,7 @@ const STEPS = [
   {
     target: ".tools-more-toggle",
     title: tr("설명은 언제든 여기서", "Help is always here"),
-    text: tr("···를 누르면 소리, 엽서, 조작법이 있어요.", "Tap ··· for sound, postcards and controls."),
+    text: tr("···를 누르면 소리와 조작법이 있어요.", "Tap ··· for sound and controls."),
   },
 ];
 
@@ -134,6 +133,7 @@ function show() {
     cleanup = () => window.removeEventListener(s.waitFor, handler);
   }
   place();
+  typeOut(ui.text);
 }
 
 function next() {

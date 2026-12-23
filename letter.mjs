@@ -1,6 +1,7 @@
 import { tr, EN } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
+import { dotWipe, pixelIcon, pixelSeal, typeOut } from "./game.mjs";
 import { sealCrack } from "./sound.mjs";
 import { countryOptions, isCountry, playFlight, stopFlight } from "./flight.mjs";
 
@@ -20,7 +21,6 @@ const CITY_KO = {
 };
 const cityName = (id) => (!EN && CITY_KO[id]) || sceneInfo(id).city || PLACES[id]?.landmark || "";
 const placeName = (id) => (EN ? cityName(id) : PLACES[id]?.landmark || cityName(id));
-const stampIcon = (id) => document.querySelector(`[data-scene="${id}"] svg`)?.outerHTML || "";
 const postDate = (iso) => {
   const d = iso ? new Date(`${iso}T12:00:00`) : new Date();
   if (!EN) return d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
@@ -262,81 +262,6 @@ function fitWriter() {
 window.visualViewport?.addEventListener("resize", fitWriter);
 window.visualViewport?.addEventListener("scroll", fitWriter);
 
-function waxSealSVG() {
-  const C = 50;
-  const N = 18;
-  const pts = [];
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const wobble = Math.sin(i * 2.7) * 2.4 + Math.sin(i * 5.3 + 1) * 1.6 + (i % 3 === 0 ? 2.2 : 0);
-    const r = 43 + wobble;
-    pts.push([C + Math.cos(a) * r, C + Math.sin(a) * r]);
-  }
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < N; i++) {
-    const p0 = pts[(i - 1 + N) % N];
-    const p1 = pts[i];
-    const p2 = pts[(i + 1) % N];
-    const p3 = pts[(i + 2) % N];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  let flake = "";
-  for (let k = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3 - Math.PI / 2;
-    const x = (r) => (C + Math.cos(a) * r).toFixed(1);
-    const y = (r) => (C + Math.sin(a) * r).toFixed(1);
-    flake += `M${C} ${C}L${x(19)} ${y(19)}`;
-    for (const side of [-1, 1]) {
-      const b = a + side * 0.75;
-      const bx = C + Math.cos(a) * 11;
-      const by = C + Math.sin(a) * 11;
-      flake += `M${bx.toFixed(1)} ${by.toFixed(1)}L${(bx + Math.cos(b) * 6).toFixed(1)} ${(by + Math.sin(b) * 6).toFixed(1)}`;
-    }
-  }
-  return `
-  <svg viewBox="0 0 100 100" aria-hidden="true">
-    <defs>
-      <radialGradient id="wax-body" cx="42%" cy="38%" r="65%">
-        <stop offset="0" stop-color="#e9cf86" />
-        <stop offset="0.45" stop-color="#c9a24e" />
-        <stop offset="0.85" stop-color="#9c7530" />
-        <stop offset="1" stop-color="#6e5020" />
-      </radialGradient>
-      <radialGradient id="wax-well" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#c39a48" />
-        <stop offset="1" stop-color="#a98235" />
-      </radialGradient>
-      <linearGradient id="wax-rim" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#fff0c2" stop-opacity="0.9" />
-        <stop offset="0.5" stop-color="#d4ae5c" stop-opacity="0.2" />
-        <stop offset="1" stop-color="#5e4114" stop-opacity="0.8" />
-      </linearGradient>
-      <linearGradient id="wax-well-edge" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#5e4114" stop-opacity="0.75" />
-        <stop offset="1" stop-color="#fff0c2" stop-opacity="0.8" />
-      </linearGradient>
-      <radialGradient id="wax-shine" cx="34%" cy="28%" r="30%">
-        <stop offset="0" stop-color="#fffbe8" stop-opacity="0.75" />
-        <stop offset="1" stop-color="#fffbe8" stop-opacity="0" />
-      </radialGradient>
-    </defs>
-    <path d="${d}" fill="url(#wax-body)" />
-    <path d="${d}" fill="none" stroke="#6e5020" stroke-opacity="0.5" stroke-width="1" />
-    <circle cx="${C}" cy="${C}" r="31" fill="none" stroke="url(#wax-rim)" stroke-width="5" />
-    <circle cx="${C}" cy="${C}" r="27.5" fill="url(#wax-well)" />
-    <circle cx="${C}" cy="${C}" r="27.5" fill="none" stroke="url(#wax-well-edge)" stroke-width="1.6" />
-    <circle cx="${C}" cy="${C}" r="23.5" fill="none" stroke="#7a5a22" stroke-opacity="0.35" stroke-width="0.8" stroke-dasharray="1.5 2" />
-    <g fill="none" stroke-linecap="round" stroke-width="2.6">
-      <path d="${flake}" stroke="#5e4114" stroke-opacity="0.55" transform="translate(0.7 0.9)" />
-      <path d="${flake}" stroke="#fff3cc" stroke-opacity="0.85" transform="translate(-0.6 -0.7)" />
-      <path d="${flake}" stroke="#c9a24e" />
-    </g>
-    <path d="${d}" fill="url(#wax-shine)" />
-  </svg>`;
-}
-
 function showArrival(letter, id) {
   const el = document.createElement("div");
   el.className = "flight-view";
@@ -351,9 +276,14 @@ function showArrival(letter, id) {
   const go = el.querySelector(".flight-go");
   title.textContent = letter.from ? tr(`${letter.from}님의 편지가 오고 있어요`, `A letter from ${letter.from} is on its way`) : tr("편지가 오고 있어요", "A letter is on its way");
   el.setAttribute("aria-label", title.textContent);
-  const close = () => {
-    stopFlight();
-    el.remove();
+  let closing = false;
+  const close = async () => {
+    if (closing) return;
+    closing = true;
+    await dotWipe(() => {
+      stopFlight();
+      el.remove();
+    });
     document.querySelector(".letter-open-btn")?.focus();
   };
   go.addEventListener("click", close);
@@ -394,25 +324,18 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
       <span class="letter-paper"></span>
       <span class="envelope-front">
         <span class="envelope-addr"></span>
-        <span class="stamp"><span class="stamp-art"></span><span class="stamp-label">${tr("스노우볼 우편", "SNOWBALL POST")}</span></span>
-        <svg class="postmark" viewBox="0 0 120 70" aria-hidden="true">
-          <circle cx="40" cy="35" r="26" fill="none" stroke="currentColor" stroke-width="2" />
-          <circle cx="40" cy="35" r="20" fill="none" stroke="currentColor" stroke-width="1" />
-          <text x="40" y="32" text-anchor="middle" class="pm-city"></text>
-          <text x="40" y="44" text-anchor="middle" class="pm-date"></text>
-          <path d="M70 22q6-4 12 0t12 0t12 0t12 0M70 35q6-4 12 0t12 0t12 0t12 0M70 48q6-4 12 0t12 0t12 0t12 0" fill="none" stroke="currentColor" stroke-width="2" />
-        </svg>
+        <span class="stamp"><span class="stamp-art"></span></span>
+        <span class="postmark" aria-hidden="true"></span>
       </span>
       <span class="envelope-flap-shadow"></span>
       <span class="envelope-flap"></span>
-      <button type="button" class="wax-seal" aria-label="${tr("밀랍 도장을 떼어 열기", "Peel the wax seal to open")}">${waxSealSVG()}</button>
+      <button type="button" class="wax-seal" aria-label="${tr("밀랍 도장을 떼어 열기", "Peel the wax seal to open")}"></button>
     </div>
     <button type="button" class="letter-open-btn">${tr("우편함에서 꺼내기", "click here to claim your mail")}</button>
     <p class="letter-hint" hidden>${tr("밀랍 도장을 떼도 열려요", "(or peel the wax seal)")}</p>
     <div class="letter-sheet" hidden>
       <p class="sheet-date"></p>
       <figure class="polaroid" hidden>
-        <svg class="polaroid-clip" viewBox="0 0 20 52" aria-hidden="true"><path d="M6 46V10a4 4 0 0 1 8 0v30a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0v34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
         <div class="polaroid-photo"></div>
         <figcaption class="polaroid-caption"></figcaption>
       </figure>
@@ -427,16 +350,21 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
   const $ = (sel) => el.querySelector(sel);
   $(".letter-sub").textContent = tr(letter.from ? `${letter.from}님이 ${city}에서 보낸 스노우볼` : `${city}에서 온 스노우볼`, `from ${letter.from || "a friend"} · a snowball from ${city}`);
   $(".envelope-addr").textContent = tr(letter.to ? `${letter.to}에게` : "당신에게", `To. ${letter.to || "you"}`);
-  $(".stamp-art").innerHTML = stampIcon(id);
-  $(".pm-city").textContent = city.toUpperCase().slice(0, 12);
-  $(".pm-date").textContent = EN ? date : date.replace(/\D+/g, ".").replace(/\.$/, "");
+  $(".stamp-art").append(pixelIcon(document.querySelector(`.scenes [data-scene="${id}"] svg`), 14));
+  $(".wax-seal").append(pixelSeal(color));
   $(".sheet-date").textContent = `${date} · ${city}`;
   if (snapshot) {
     try {
       const shot = snapshot();
       shot.setAttribute("role", "img");
       shot.setAttribute("aria-label", tr(`${city} 스노우볼`, `A snowball from ${city}`));
-      $(".polaroid-photo").append(shot);
+      const small = document.createElement("canvas");
+      small.width = small.height = 60;
+      const side = Math.min(shot.width, shot.height);
+      small.getContext("2d").drawImage(shot, (shot.width - side) / 2, (shot.height - side) / 2, side, side, 0, 0, 60, 60);
+      small.setAttribute("role", "img");
+      small.setAttribute("aria-label", shot.getAttribute("aria-label"));
+      $(".polaroid-photo").append(small);
       $(".polaroid-caption").textContent = `${city}, ${new Date(letter.date || Date.now()).getFullYear() || ""}`;
       $(".polaroid").hidden = false;
     } catch {
@@ -508,6 +436,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
       $(".letter-sheet").hidden = false;
       $(".letter-actions").hidden = false;
       el.classList.add("unfolded");
+      typeOut($(".paper-message"));
     }, 480);
   };
   const finish = () => {

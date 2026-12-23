@@ -1,3 +1,4 @@
+import { typeOut } from "./game.mjs";
 import { tr, EN } from "./i18n.mjs";
 // 디자인 포트폴리오처럼 화면 가장자리에 장면 정보를 싣는 부분
 import { PLACES } from "./picker.mjs";
@@ -336,6 +337,7 @@ export function setupMetaToggle() {
   button.addEventListener("click", () => {
     open = !open;
     apply();
+    if (open) typeOut(more.querySelector(".meta-text"));
     if (open && narrow()) more.querySelector(".sheet-grip")?.focus({ preventScroll: true });
   });
   backdrop.addEventListener("click", close);
@@ -376,7 +378,6 @@ export function setupMetaToggle() {
   apply();
 }
 
-// 엽서·여권에서 쓰는 장면 정보
 export function sceneInfo(id) {
   const info = INFO[id] || {};
   const travel = { ...(TRAVEL[id] || {}), ...(EN ? TRAVEL_EN[id] : {}) };

@@ -1413,25 +1413,6 @@ body.picker-open .zen-hint {
   font-size: 15px;
 }
 
-.postcard-preview {
-  display: grid;
-  place-items: center;
-  margin-top: 12px;
-  min-height: 20px;
-  font-size: 12px;
-  color: #7a6e7c;
-}
-
-.postcard-preview img {
-  width: min(200px, 60%);
-  border-radius: 8px;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-}
-
-.postcard-save:disabled {
-  opacity: 0.4;
-}
-
 .postcard-field textarea {
   padding: 10px 12px;
   border: 1px solid #d8ccb8;
