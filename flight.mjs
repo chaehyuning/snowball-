@@ -58,6 +58,7 @@ const COUNTRIES = {
 };
 
 const nameOf = (code) => COUNTRIES[code][EN ? 1 : 0];
+export const isCountry = (code) => typeof code === "string" && Object.hasOwn(COUNTRIES, code);
 export const countryOptions = () => Object.keys(COUNTRIES).map((code) => [code, nameOf(code)]);
 
 const RAD = Math.PI / 180;
@@ -222,26 +223,27 @@ export function stopFlight() {
   run++;
 }
 
-export async function playFlight(box, sceneId, dest) {
+export async function playFlight(box, sceneId, dest, { stamp = tr("봉인", "SEALED"), onLand } = {}) {
   const me = ++run;
   const plan = planFlight(sceneId, dest);
   const km = (n) => `${Math.round(n).toLocaleString("en-US")}km`;
   const path = plan.km ? `${plan.from.name} → ${plan.to.name}` : tr(`${plan.from.name} 안에서`, `Within ${plan.from.name}`);
   box.innerHTML = `
-    <div class="flight-map"><canvas role="img"></canvas><span class="flight-stamp" aria-hidden="true">${tr("봉인", "SEALED")}</span></div>
+    <div class="flight-map"><canvas role="img"></canvas><span class="flight-stamp" aria-hidden="true">${stamp}</span></div>
     <div class="flight-info"><p><b></b><span></span></p><button type="button" class="flight-replay">${tr("다시 보기", "Replay")}</button></div>`;
   const canvas = box.querySelector("canvas");
   const dist = box.querySelector(".flight-info span");
   canvas.setAttribute("aria-label", path);
   box.querySelector(".flight-info b").textContent = path;
   dist.textContent = plan.km ? km(plan.km) : "";
-  box.querySelector(".flight-replay").addEventListener("click", () => playFlight(box, sceneId, dest));
+  box.querySelector(".flight-replay").addEventListener("click", () => playFlight(box, sceneId, dest, { stamp, onLand }));
   const rings = await loadLand().catch(() => []);
   if (me !== run) return;
   const view = makeView(canvas, plan, rings);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     paint(view, plan, 1, 0);
     box.classList.add("landed");
+    onLand?.();
     return;
   }
   box.classList.remove("landed");
@@ -255,7 +257,10 @@ export async function playFlight(box, sceneId, dest) {
     const ping = f < 1 ? 0 : (now - t0 - dur) / 900;
     paint(view, plan, e, ping);
     if (plan.km) dist.textContent = f < 1 ? `${km(plan.km * e)} / ${km(plan.km)}` : km(plan.km);
-    if (f === 1) box.classList.add("landed");
+    if (f === 1 && !box.classList.contains("landed")) {
+      box.classList.add("landed");
+      onLand?.();
+    }
     if (ping < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
