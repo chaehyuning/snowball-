@@ -13,7 +13,6 @@
       },
       "continue": true
     },
-    { "src": "/", "has": [{ "type": "query", "key": "l" }], "dest": "/api/letter" },
     { "src": "/", "has": [{ "type": "query", "key": "letter" }], "dest": "/api/letter" },
     { "src": "/", "has": [{ "type": "query", "key": "landmark" }], "dest": "/api/letter" },
     { "handle": "filesystem" }
