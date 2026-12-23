@@ -1,4 +1,4 @@
-import { tr } from "./i18n.mjs";
+import { tr, EN } from "./i18n.mjs";
 // 랜선 여행 기념품: 엽서 저장
 import { sceneInfo } from "./editorial.mjs";
 
@@ -194,6 +194,7 @@ function openPostcard() {
       share.textContent = tr("공유하기", "Share");
       const u = new URL(location.href);
       for (const k of ["letter", "from", "to"]) u.searchParams.delete(k);
+      if (EN) u.searchParams.set("lang", "en");
       const link = u.toString();
       const file = new File([lastBlob], fileName(), { type: lastBlob.type });
       const tries = [];

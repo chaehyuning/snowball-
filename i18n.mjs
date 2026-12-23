@@ -52,6 +52,8 @@ export function setLang(lang) {
 export function applyStatic(root = document) {
   document.documentElement.lang = LANG;
   if (!EN) return;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", "Shake world landmark snow globes and send them as letters.");
+  document.querySelector('link[rel="manifest"]')?.setAttribute("href", "./manifest-en.webmanifest");
   for (const el of root.querySelectorAll("[data-en]")) el.textContent = el.dataset.en;
   for (const el of root.querySelectorAll("[data-en-label]")) {
     el.setAttribute("aria-label", el.dataset.enLabel);

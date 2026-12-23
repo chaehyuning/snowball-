@@ -1637,6 +1637,9 @@ body.picker-open .zen-hint {
   position: absolute;
   left: 9%;
   bottom: 8%;
+  max-width: 42%;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   font-family: var(--serif);
   font-style: italic;
   font-size: 18px;
@@ -2448,6 +2451,32 @@ body.zen .globe3d {
   font: inherit;
   font-size: 13px;
   cursor: pointer;
+}
+
+.letter-view:lang(ko) :is(.letter-arrive, .letter-sub, .letter-hint, .envelope-addr, .paper-to, .paper-from, .polaroid-caption) {
+  font-family: var(--story);
+  font-style: normal;
+}
+
+.letter-view:lang(ko) .letter-arrive {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.letter-view:lang(ko) .letter-sub {
+  margin-top: 0;
+  padding: 0 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.letter-view:lang(ko) .polaroid-caption {
+  font-size: 12px;
+}
+
+.letter-view:lang(ko) .sheet-date {
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .flight-view {
