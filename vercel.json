@@ -18,6 +18,6 @@
     { "handle": "filesystem" }
   ],
   "functions": {
-    "api/letter.js": { "includeFiles": "index.html" }
+    "api/letter.js": { "includeFiles": "{index.html,codec.js}" }
   }
 }
