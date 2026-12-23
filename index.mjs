@@ -18,7 +18,7 @@ import { setupKeepsakes } from "./keepsake.mjs";
 import { readLetter, setupLetters, showLetter } from "./letter.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
 import { trace, lastCrash } from "./trace.mjs";
-import { applyStatic, tr, EN, setLang } from "./i18n.mjs";
+import { applyStatic, tr, EN, setLang, sceneLabel } from "./i18n.mjs";
 
 applyStatic();
 document.querySelector(".lang-toggle")?.addEventListener("click", () => setLang(EN ? "ko" : "en"));
@@ -623,7 +623,7 @@ function loadScene(id) {
     return p;
   });
   stir = 0;
-  document.title = `Snowball · ${scene.title}`;
+  document.title = `Snowball · ${EN ? sceneLabel(scene).split(" · ").pop() : scene.title}`;
   for (const button of document.querySelectorAll("[data-scene]")) {
     button.setAttribute("aria-pressed", String(button.dataset.scene === scene.id));
   }

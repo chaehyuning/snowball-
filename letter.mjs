@@ -4,11 +4,26 @@ import { PLACES } from "./picker.mjs";
 import { sealCrack } from "./sound.mjs";
 import { countryOptions, isCountry, playFlight, stopFlight } from "./flight.mjs";
 
-const cityName = (id) => sceneInfo(id).city || PLACES[id]?.landmark || "";
+const CITY_KO = {
+  japan: "후지요시다",
+  korea: "서울",
+  canada: "퀘벡",
+  australia: "시드니",
+  finland: "로바니에미",
+  china: "베이징",
+  egypt: "기자",
+  france: "파리",
+  turkey: "이스탄불",
+  spain: "바르셀로나",
+  bolivia: "우유니",
+  taiwan: "타이베이",
+};
+const cityName = (id) => (!EN && CITY_KO[id]) || sceneInfo(id).city || PLACES[id]?.landmark || "";
 const placeName = (id) => (EN ? cityName(id) : PLACES[id]?.landmark || cityName(id));
 const stampIcon = (id) => document.querySelector(`[data-scene="${id}"] svg`)?.outerHTML || "";
 const postDate = (iso) => {
   const d = iso ? new Date(`${iso}T12:00:00`) : new Date();
+  if (!EN) return d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
 };
 
@@ -368,10 +383,10 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
   el.className = "letter-view";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
-  el.setAttribute("aria-label", "A snowball letter for you");
+  el.setAttribute("aria-label", tr("스노우볼 편지", "A snowball letter for you"));
   el.style.setProperty("--seal", color);
   el.innerHTML = `
-    <p class="letter-arrive">YOU GOT A MAIL!</p>
+    <p class="letter-arrive">${tr("편지가 왔어요!", "YOU GOT A MAIL!")}</p>
     <p class="letter-sub"></p>
     <div class="mail-slot" aria-hidden="true"><span></span></div>
     <div class="envelope">
@@ -379,7 +394,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
       <span class="letter-paper"></span>
       <span class="envelope-front">
         <span class="envelope-addr"></span>
-        <span class="stamp"><span class="stamp-art"></span><span class="stamp-label">SNOWBALL POST</span></span>
+        <span class="stamp"><span class="stamp-art"></span><span class="stamp-label">${tr("스노우볼 우편", "SNOWBALL POST")}</span></span>
         <svg class="postmark" viewBox="0 0 120 70" aria-hidden="true">
           <circle cx="40" cy="35" r="26" fill="none" stroke="currentColor" stroke-width="2" />
           <circle cx="40" cy="35" r="20" fill="none" stroke="currentColor" stroke-width="1" />
@@ -390,10 +405,10 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
       </span>
       <span class="envelope-flap-shadow"></span>
       <span class="envelope-flap"></span>
-      <button type="button" class="wax-seal" aria-label="Peel the wax seal to open">${waxSealSVG()}</button>
+      <button type="button" class="wax-seal" aria-label="${tr("밀랍 도장을 떼어 열기", "Peel the wax seal to open")}">${waxSealSVG()}</button>
     </div>
-    <button type="button" class="letter-open-btn">click here to claim your mail</button>
-    <p class="letter-hint" hidden>(or peel the wax seal)</p>
+    <button type="button" class="letter-open-btn">${tr("우편함에서 꺼내기", "click here to claim your mail")}</button>
+    <p class="letter-hint" hidden>${tr("밀랍 도장을 떼도 열려요", "(or peel the wax seal)")}</p>
     <div class="letter-sheet" hidden>
       <p class="sheet-date"></p>
       <figure class="polaroid" hidden>
@@ -406,30 +421,30 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
       <p class="paper-from"></p>
     </div>
     <div class="letter-actions" hidden>
-      <button type="button" class="letter-go">Shake the snowball</button>
-      <button type="button" class="letter-reply">Write back</button>
+      <button type="button" class="letter-go">${tr("스노우볼 흔들기", "Shake the snowball")}</button>
+      <button type="button" class="letter-reply">${tr("답장 쓰기", "Write back")}</button>
     </div>`;
   const $ = (sel) => el.querySelector(sel);
-  $(".letter-sub").textContent = `from ${letter.from || "a friend"} · a snowball from ${city}`;
-  $(".envelope-addr").textContent = `To. ${letter.to || "you"}`;
+  $(".letter-sub").textContent = tr(letter.from ? `${letter.from}님이 ${city}에서 보낸 스노우볼` : `${city}에서 온 스노우볼`, `from ${letter.from || "a friend"} · a snowball from ${city}`);
+  $(".envelope-addr").textContent = tr(letter.to ? `${letter.to}에게` : "당신에게", `To. ${letter.to || "you"}`);
   $(".stamp-art").innerHTML = stampIcon(id);
   $(".pm-city").textContent = city.toUpperCase().slice(0, 12);
-  $(".pm-date").textContent = date;
+  $(".pm-date").textContent = EN ? date : date.replace(/\D+/g, ".").replace(/\.$/, "");
   $(".sheet-date").textContent = `${date} · ${city}`;
   if (snapshot) {
     try {
       const shot = snapshot();
       shot.setAttribute("role", "img");
-      shot.setAttribute("aria-label", `A snowball from ${city}`);
+      shot.setAttribute("aria-label", tr(`${city} 스노우볼`, `A snowball from ${city}`));
       $(".polaroid-photo").append(shot);
       $(".polaroid-caption").textContent = `${city}, ${new Date(letter.date || Date.now()).getFullYear() || ""}`;
       $(".polaroid").hidden = false;
     } catch {
     }
   }
-  $(".paper-to").textContent = `Dear ${letter.to || "you"},`;
+  $(".paper-to").textContent = tr(letter.to ? `${letter.to}에게` : "당신에게", `Dear ${letter.to || "you"},`);
   $(".paper-message").textContent = letter.message;
-  $(".paper-from").textContent = letter.from ? `With love, ${letter.from}` : "With love";
+  $(".paper-from").textContent = letter.from ? tr(`마음을 담아, ${letter.from}`, `With love, ${letter.from}`) : tr("마음을 담아", "With love");
   document.body.append(el);
   document.body.classList.add("letter-open");
   if (letter.dest) showArrival(letter, id);
@@ -478,7 +493,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
     delivered = true;
     el.classList.add("delivered");
     navigator.vibrate?.(25);
-    btn.textContent = "tap the envelope to open it";
+    btn.textContent = tr("봉투를 눌러 열기", "tap the envelope to open it");
     $(".envelope").addEventListener("animationend", () => el.classList.add("landed"), { once: true });
     setTimeout(() => ($(".letter-hint").hidden = false), 2400);
   };
@@ -512,8 +527,8 @@ function showReplyFloat(from) {
   replyTo = from || "";
   const btn = document.querySelector(".letter-toggle");
   if (!btn) return;
-  const label = from ? `Write back to ${from}` : "Write back";
-  btn.querySelector(".tool-label").textContent = "Write back";
+  const label = from ? tr(`${from}님에게 답장 쓰기`, `Write back to ${from}`) : tr("답장 쓰기", "Write back");
+  btn.querySelector(".tool-label").textContent = tr("답장 쓰기", "Write back");
   btn.setAttribute("aria-label", label);
   btn.title = label;
 }

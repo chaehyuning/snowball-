@@ -96,12 +96,16 @@ module.exports = async (req, res) => {
   const place = (en ? PLACES_EN : PLACES)[slug];
   const image = SCENE[slug] ? `${origin}/og/${slug === "hongkong" ? "ximending" : slug}.jpg` : `${origin}/og/${slug ? "namsan" : "paris"}.jpg`;
   let html = page;
+  if (en)
+    html = html
+      .replace('<html lang="ko">', '<html lang="en">')
+      .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + "Shake world landmark snow globes and send them as letters." + b);
   if (code) {
     const letter = readLetter(code);
     const from = letter.from || "";
     const to = letter.to || "";
     const title = en
-      ? `${from ? `${from} sent you` : "You got"} ${place && /^[AEIOUÉ]/.test(place) ? "an" : "a"} ${place ? `${place} ` : ""}snowball letter`
+      ? `${from ? `${from} sent you` : "You got"} ${place && /^([AEIOUÉ]|N )/.test(place) ? "an" : "a"} ${place ? `${place} ` : ""}snowball letter`
       : `${from ? `${from}님이 보낸 ` : ""}${place ? `${place} ` : ""}스노우볼 편지가 도착했어요`;
     const desc = en ? `${to ? `To ${to} · ` : ""}Peel the wax seal to open your letter` : `${to ? `To. ${to} · ` : ""}봉투의 밀랍 도장을 떼고 편지를 열어 보세요`;
     html = html
