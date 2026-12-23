@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="세계 랜드마크 스노우볼을 흔들고, 편지로 보내는 랜선 여행" />
-    <meta name="theme-color" content="#0b0b0e" />
+    <meta name="theme-color" content="#060a1a" />
     <!-- 홈 화면에 추가하면 앱처럼 열리게 (PWA) -->
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
@@ -19,37 +19,15 @@
     <meta property="og:description" content="흔들면 눈이 내리는 세계 랜드마크 스노우볼. 편지로 보내 보세요." />
     <meta property="og:image" content="https://weatherball.vercel.app/og/paris.jpg" />
     <link rel="stylesheet" href="./fonts/gowun-batang.css" />
+    <link rel="stylesheet" href="./fonts/galmuri/galmuri.css" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./game.css" />
   </head>
 
   <body>
-    <!-- 배경: 어두운 바탕 위로 비단처럼 흐르는 빛줄기 -->
-    <div class="daylight" aria-hidden="true"></div>
-    <svg class="silk" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="silk-a" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" />
-          <stop offset="0.45" stop-color="#fff" stop-opacity="0.2" />
-          <stop offset="0.7" stop-color="#fff" stop-opacity="0.05" />
-          <stop offset="1" stop-color="#fff" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="silk-b" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" />
-          <stop offset="0.5" stop-color="#fff" stop-opacity="0.11" />
-          <stop offset="1" stop-color="#fff" stop-opacity="0" />
-        </linearGradient>
-        <filter id="silk-blur-lg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="38" /></filter>
-        <filter id="silk-blur-sm" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" /></filter>
-        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0" /></filter>
-      </defs>
-      <g class="silk-drift-a">
-        <path d="M-200 1050 C 300 900, 520 620, 820 480 S 1350 260, 1800 -80" stroke="url(#silk-a)" stroke-width="230" fill="none" filter="url(#silk-blur-lg)" />
-      </g>
-      <g class="silk-drift-b">
-        <path d="M480 980 C 260 760, 300 380, 640 250 S 1180 180, 1260 520 S 1040 980, 760 1000" stroke="url(#silk-b)" stroke-width="150" fill="none" filter="url(#silk-blur-lg)" />
-      </g>
-      <rect width="1600" height="1000" filter="url(#grain)" opacity="0.05" />
-    </svg>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="flakes" aria-hidden="true"><i></i><i></i></div>
+    <div class="deck" aria-hidden="true"></div>
 
 
     <header class="masthead">
@@ -62,7 +40,7 @@
     <p class="deco deco-right" aria-hidden="true"><span class="deco-script">W</span><span class="deco-sans">onders</span><span class="deco-sub">Fuji · Namsan · Québec · Sydney<br />Rovaniemi · Beijing · Giza · Paris<br />İstanbul · Barcelona · Uyuni<br />Taipei</span></p>
 
     <div id="app">
-      <!-- 도구: 편지 보내기만 꺼내 두고, 소리·음악·엽서·도움말은 ··· 메뉴 안에 -->
+      <!-- 도구: 편지 보내기만 꺼내 두고, 소리·음악·도움말은 ··· 메뉴 안에 -->
       <div class="tools" aria-label="설정" data-en-label="Settings">
         <button type="button" class="letter-toggle tool-primary" aria-label="스노우볼 편지 보내기" title="편지 보내기" data-en-label="Send a snowball letter" data-en-title="Send a letter">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.6" stroke-linejoin="round">
@@ -91,13 +69,6 @@
             <path class="music-off" d="M3 3l18 18" stroke="#ff8a8a" />
           </svg>
           <span class="tool-label" data-en="Music">음악</span>
-        </button>
-        <button type="button" class="postcard-toggle" aria-label="랜선 여행 엽서 저장" title="엽서 저장" data-en-label="Save a postcard" data-en-title="Save postcard">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.6" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="M12 8v8M15 9h3v3h-3zM5.5 10h4M5.5 13h4M5.5 16h4" />
-          </svg>
-          <span class="tool-label" data-en="Postcard">엽서</span>
         </button>
         <button type="button" class="help-toggle" aria-label="조작법 보기" title="조작법 보기" data-en-label="How to play">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ecebe8" stroke-width="1.8" stroke-linecap="round">

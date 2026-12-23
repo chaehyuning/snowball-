@@ -862,9 +862,15 @@ function basePlate() {
     g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 12), metal(0x9a9ea6, 0.35), Math.cos(a) * 0.955, -1.468, Math.sin(a) * 0.955));
   }
   shade(g);
-  const floor = mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.2 }), 0, -1.521, 0);
+  const spot = ctex(128, 128, (c) => {
+    const gr = c.createRadialGradient(64, 64, 40, 64, 64, 64);
+    gr.addColorStop(0, "rgba(10,34,92,0.5)");
+    gr.addColorStop(1, "rgba(10,34,92,0)");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 128, 128);
+  });
+  const floor = mesh(new THREE.PlaneGeometry(2.36, 2.36), new THREE.MeshBasicMaterial({ map: spot, transparent: true, depthWrite: false, toneMapped: false }), 0, -1.521, 0);
   floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
   floor.userData.noAO = true;
   g.add(floor);
   return g;
@@ -3208,7 +3214,7 @@ function buildSydney() {
   const tInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), steel, truss.length);
   const mtx = new THREE.Matrix4();
   truss.forEach(([a, b], i) => tInst.setMatrixAt(i, segMatrix(a, b, 0.0028, mtx)));
-  bridge.add(tInst, mesh(new THREE.BoxGeometry(1.42, 0.014, 0.09), steel, 0, deckY, 0));
+  bridge.add(tInst, mesh(new THREE.BoxGeometry(1.36, 0.014, 0.09), steel, 0, deckY, 0));
   const granite = ctex(64, 256, (c, w, h) => {
     c.fillStyle = "#cdb48a";
     c.fillRect(0, 0, w, h);
@@ -3238,9 +3244,8 @@ function buildSydney() {
       for (const dx of [-0.031, 0.031]) bridge.add(mesh(new THREE.BoxGeometry(0.002, 0.012, 0.02), std(0x3a3226), px + dx, 0.25, pz));
     }
     bridge.add(mesh(new THREE.BoxGeometry(0.05, 0.03, 0.1), gMat, px, 0.06, 0));
-    for (let k = 1; k <= 2; k++) bridge.add(mesh(new THREE.BoxGeometry(0.03, deckY, 0.06), gMat, sx * (span + 0.05 + k * 0.06), deckY / 2, 0));
   }
-  bridge.add(mesh(new THREE.BoxGeometry(1.5, 0.006, 0.095), std(0x3a3d44, { roughness: 0.8 }), 0, deckY + 0.01, 0));
+  bridge.add(mesh(new THREE.BoxGeometry(1.38, 0.006, 0.095), std(0x3a3d44, { roughness: 0.8 }), 0, deckY + 0.01, 0));
   const pole = std(0x666666);
   bridge.add(mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.07, 4), pole, 0, archTop + 0.035, 0));
   const flagTex = ctex(96, 48, (c, w, h) => {
@@ -3262,8 +3267,9 @@ function buildSydney() {
   bridge.add(mesh(new THREE.PlaneGeometry(0.044, 0.024), std(0xffffff, { map: flagTex, side: THREE.DoubleSide }), 0.022, archTop + 0.058, 0));
   bridge.add(mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.05, 4), pole, 0, archTop + 0.025, 0));
   shade(bridge);
-  bridge.position.set(0, GY, -0.42);
+  bridge.position.set(-0.121, GY, -0.392);
   bridge.rotation.y = 0.3;
+  bridge.scale.setScalar(0.9);
   return {
     sky,
     pieces: [
@@ -6375,7 +6381,7 @@ const GROW = {
   korea: { landmark: 1.25 },
   canada: { landmark: 1.35 },
   china: { landmark: 1.3 },
-  australia: { landmark: 1.35, bridge: 1.15 },
+  australia: { landmark: 1.35 },
   finland: { landmark: 1.2 },
   turkey: { landmark: 1.25 },
   france: { landmark: 1.2 },

@@ -102,6 +102,8 @@ async function loadLand() {
   return land;
 }
 
+const PX = 2.5;
+
 function makeView(canvas, plan, rings) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.clientWidth || 340;
@@ -117,24 +119,23 @@ function makeView(canvas, plan, rings) {
   const X = (lon) => w / 2 + (lon - lon0) * k;
   const Y = (lat) => h / 2 - (lat - lat0) * k;
   const base = document.createElement("canvas");
-  base.width = canvas.width;
-  base.height = canvas.height;
+  base.width = Math.round(w / PX);
+  base.height = Math.round(h / PX);
   const g = base.getContext("2d");
-  g.scale(dpr, dpr);
-  const sea = g.createLinearGradient(0, 0, 0, h);
-  sea.addColorStop(0, "#14223a");
-  sea.addColorStop(1, "#0d1626");
-  g.fillStyle = sea;
-  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#3aa6f0";
+  g.fillRect(0, 0, base.width, base.height);
+  g.fillStyle = "#4fb4f6";
+  for (let y = 0; y < base.height; y += 2) for (let x = (y / 2) % 2 ? 2 : 0; x < base.width; x += 4) g.fillRect(x, y, 1, 1);
+  g.scale(1 / PX, 1 / PX);
   const gap = span > 90 ? 30 : 10;
-  g.strokeStyle = "rgba(160,190,230,0.08)";
+  g.strokeStyle = "rgba(255,255,255,0.22)";
   g.beginPath();
   for (let lon = Math.floor((lon0 - span) / gap) * gap; lon < lon0 + span; lon += gap) g.moveTo(X(lon), 0), g.lineTo(X(lon), h);
   for (let lat = -90; lat <= 90; lat += gap) g.moveTo(0, Y(lat)), g.lineTo(w, Y(lat));
   g.stroke();
-  g.fillStyle = "#2b3a52";
-  g.strokeStyle = "rgba(200,220,255,0.12)";
-  g.lineWidth = 0.6;
+  g.fillStyle = "#f6edbd";
+  g.strokeStyle = "#2b7fc4";
+  g.lineWidth = 2;
   for (const shift of [-360, 0, 360])
     for (const ring of rings) {
       g.beginPath();
@@ -143,13 +144,17 @@ function makeView(canvas, plan, rings) {
       g.fill();
       g.stroke();
     }
-  return { g: canvas.getContext("2d"), base, dpr, w, h, line: plan.pts.map((p) => [X(p.lon), Y(p.lat)]) };
+  const low = document.createElement("canvas");
+  low.width = base.width;
+  low.height = base.height;
+  return { g: canvas.getContext("2d"), low, base, dpr, w, h, line: plan.pts.map((p) => [X(p.lon), Y(p.lat)]) };
 }
 
 const PLANE = new Path2D("M0 -7 L1.4 -2 L7 1.5 L7 3 L1.4 1.2 L1 5 L3 6.5 L3 7.5 L0 6.6 L-3 7.5 L-3 6.5 L-1 5 L-1.4 1.2 L-7 3 L-7 1.5 L-1.4 -2 Z");
 
 function paint(view, plan, t, ping) {
-  const { g, base, dpr, w, h, line } = view;
+  const { low, base, dpr, w, h, line } = view;
+  const g = low.getContext("2d");
   const last = line.length - 1;
   const at = t * last;
   const i = Math.min(last - 1, Math.floor(at));
@@ -157,50 +162,39 @@ function paint(view, plan, t, ping) {
   const y = line[i][1] + (line[i + 1][1] - line[i][1]) * (at - i);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(base, 0, 0);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
   g.lineCap = "round";
-  g.setLineDash([3, 5]);
-  g.strokeStyle = "rgba(255,214,140,0.45)";
-  g.lineWidth = 1.5;
+  g.setLineDash([5, 8]);
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 3;
   g.beginPath();
   for (const p of line) g.lineTo(p[0], p[1]);
   g.stroke();
   g.setLineDash([]);
-  g.strokeStyle = "#ffd27a";
-  g.lineWidth = 2.4;
+  g.strokeStyle = "#e8502a";
+  g.lineWidth = 4;
   g.beginPath();
   for (let k = 0; k <= i; k++) g.lineTo(line[k][0], line[k][1]);
   g.lineTo(x, y);
   g.stroke();
 
   const ends = plan.km ? [[line[0], plan.from.name, true], [line[last], plan.to.name, t >= 1]] : [[line[0], plan.from.name, true]];
-  g.font = "700 13px Pretendard, sans-serif";
-  g.textAlign = "center";
-  g.lineJoin = "round";
   const near = ends.length > 1 && Math.abs(ends[0][0][1] - ends[1][0][1]) < 34 && Math.abs(ends[0][0][0] - ends[1][0][0]) < 90;
   const upper = near && ends[0][0][1] > ends[1][0][1] ? 1 : 0;
   ends.forEach(([p, name, on], k) => {
-    g.fillStyle = on ? "#ffd27a" : "rgba(244,241,234,0.6)";
+    g.fillStyle = on ? "#e8502a" : "#ffffff";
     g.beginPath();
-    g.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
+    g.arc(p[0], p[1], 5.5, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = "rgba(255,210,122,0.35)";
+    g.strokeStyle = "#12407c";
     g.lineWidth = 3;
     g.beginPath();
     g.arc(p[0], p[1], 8, 0, Math.PI * 2);
     g.stroke();
-    const half = g.measureText(name).width / 2 + 8;
-    const tx = Math.max(half, Math.min(w - half, p[0]));
-    const ty = near && k === upper ? p[1] - 16 : p[1] + 26;
-    g.strokeStyle = "rgba(13,22,38,0.85)";
-    g.lineWidth = 4;
-    g.strokeText(name, tx, ty);
-    g.fillStyle = "#f4f1ea";
-    g.fillText(name, tx, ty);
   });
   if (ping > 0 && ping < 1) {
-    g.strokeStyle = `rgba(255,210,122,${0.9 * (1 - ping)})`;
-    g.lineWidth = 2;
+    g.strokeStyle = `rgba(255,255,255,${1 - ping})`;
+    g.lineWidth = 4;
     g.beginPath();
     g.arc(line[last][0], line[last][1], 8 + ping * 22, 0, Math.PI * 2);
     g.stroke();
@@ -209,13 +203,33 @@ function paint(view, plan, t, ping) {
     g.save();
     g.translate(x, y);
     g.rotate(Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0]) + Math.PI / 2);
-    g.scale(1.7, 1.7);
+    g.scale(2.6, 2.6);
+    g.strokeStyle = "#12407c";
+    g.lineWidth = 2;
+    g.stroke(PLANE);
     g.fillStyle = "#fff";
-    g.shadowColor = "rgba(0,0,0,0.5)";
-    g.shadowBlur = 6;
     g.fill(PLANE);
     g.restore();
   }
+
+  const o = view.g;
+  o.setTransform(1, 0, 0, 1, 0, 0);
+  o.imageSmoothingEnabled = false;
+  o.drawImage(low, 0, 0, o.canvas.width, o.canvas.height);
+  o.setTransform(dpr, 0, 0, dpr, 0, 0);
+  o.font = '700 12px Galmuri11, Pretendard, sans-serif';
+  o.textAlign = "center";
+  o.lineJoin = "round";
+  ends.forEach(([p, name], k) => {
+    const half = o.measureText(name).width / 2 + 8;
+    const tx = Math.max(half, Math.min(w - half, p[0]));
+    const ty = near && k === upper ? p[1] - 16 : p[1] + 26;
+    o.strokeStyle = "#ffffff";
+    o.lineWidth = 4;
+    o.strokeText(name, tx, ty);
+    o.fillStyle = "#12407c";
+    o.fillText(name, tx, ty);
+  });
 }
 
 let run = 0;
