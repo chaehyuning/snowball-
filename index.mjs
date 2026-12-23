@@ -15,10 +15,10 @@ import { loadWeather, weatherLabel } from "./weather.mjs";
 import * as sfx from "./sound.mjs";
 import { dotWipe, pixelIcon, setupSky } from "./game.mjs";
 import { showSceneInfo, fillTicker, setupMetaToggle } from "./editorial.mjs";
-import { readLetter, setupLetters, showLetter, showLost } from "./letter.mjs";
+import { readLetter, setupLetters, showLetter } from "./letter.mjs";
 import { startTutorial, tutorialDone, openHelp } from "./tutorial.mjs";
 import { trace, lastCrash } from "./trace.mjs";
-import { applyStatic, tr, EN, setLang, sceneLabel, pageQuery } from "./i18n.mjs";
+import { applyStatic, tr, EN, setLang, sceneLabel } from "./i18n.mjs";
 
 applyStatic();
 document.querySelector(".lang-toggle")?.addEventListener("click", () => setLang(EN ? "ko" : "en"));
@@ -629,7 +629,7 @@ const SLUGS = {
   taiwan: "ximending",
 };
 function idFromUrl(hashFirst = false) {
-  const query = pageQuery().get("landmark") || "";
+  const query = new URLSearchParams(location.search).get("landmark") || "";
   const hash = location.hash.slice(1);
   const want = (hashFirst ? hash || query : query || hash).toLowerCase();
   if (!want) return null;
@@ -1642,5 +1642,3 @@ function frame(t) {
 }
 
 requestAnimationFrame(frame);
-
-if (!letter) showLost();
