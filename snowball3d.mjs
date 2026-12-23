@@ -881,26 +881,6 @@ function shapeTex(kind) {
       c.bezierCurveTo(48, -30, 40, 40, 0, 56);
       c.bezierCurveTo(-40, 40, -48, -30, 0, -56);
       c.fill();
-    } else if (kind === "maple") {
-      const pts = [];
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i / 10) * TAU;
-        const r = i % 2 ? 22 : [58, 50, 34, 34, 50][i / 2];
-        pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-      }
-      pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-      c.closePath();
-      c.fill();
-      c.fillRect(-3, 20, 6, 40);
-      c.strokeStyle = "rgba(0,0,0,0.2)";
-      c.lineWidth = 2;
-      for (let i = 0; i < 5; i++) {
-        const a = -Math.PI / 2 + (i / 5) * TAU;
-        c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(Math.cos(a) * 44, Math.sin(a) * 44);
-        c.stroke();
-      }
     } else if (kind === "shard" || kind === "glint") {
       c.moveTo(0, -58);
       c.lineTo(34, -6);
@@ -915,44 +895,356 @@ function shapeTex(kind) {
         c.fillStyle = gg;
       }
       c.fill();
-    } else if (kind === "flake") {
-      c.strokeStyle = "#ffffff";
-      c.lineCap = "round";
-      c.lineWidth = 7;
-      for (let i = 0; i < 6; i++) {
-        c.save();
-        c.rotate((i / 6) * TAU);
-        c.beginPath();
-        c.moveTo(0, 0);
-        c.lineTo(0, -56);
-        c.moveTo(0, -30);
-        c.lineTo(-14, -44);
-        c.moveTo(0, -30);
-        c.lineTo(14, -44);
-        c.stroke();
-        c.restore();
-      }
-    } else {
-      c.moveTo(0, 40);
-      c.lineTo(-52, -26);
-      c.quadraticCurveTo(-30, -58, -4, -46);
-      c.lineTo(0, -34);
-      c.lineTo(4, -46);
-      c.quadraticCurveTo(30, -58, 52, -26);
-      c.closePath();
-      c.fill();
-      c.fillRect(-2, 36, 4, 24);
-      c.strokeStyle = "rgba(0,0,0,0.15)";
-      c.lineWidth = 1.5;
-      for (let i = -4; i <= 4; i++) {
-        c.beginPath();
-        c.moveTo(0, 38);
-        c.lineTo(i * 11, -40);
-        c.stroke();
-      }
     }
   });
 }
+
+function ginkgoTex() {
+  return ctex(256, 256, (c) => {
+    const ox = 128;
+    const oy = 178;
+    const edge = (u) => {
+      const a = -Math.PI / 2 + u * 1.2;
+      const notch = 46 * Math.exp(-((u / 0.075) ** 2));
+      const side = 12 * Math.exp(-(((Math.abs(u) - 0.52) / 0.05) ** 2));
+      const rad = 158 - 26 * u * u - notch - side + 3.5 * Math.sin(u * 27) + 2 * Math.sin(u * 61);
+      return [ox + Math.cos(a) * rad, oy + Math.sin(a) * rad];
+    };
+    const path = () => {
+      c.beginPath();
+      c.moveTo(ox - 3, oy + 4);
+      c.quadraticCurveTo(ox - 40, oy - 34, ...edge(-1));
+      for (let n = -59; n <= 60; n++) c.lineTo(...edge(n / 60));
+      c.quadraticCurveTo(ox + 40, oy - 34, ox + 3, oy + 4);
+      c.closePath();
+    };
+    c.lineCap = "round";
+    c.strokeStyle = "#c9c08a";
+    c.lineWidth = 7;
+    c.beginPath();
+    c.moveTo(ox, oy - 4);
+    c.quadraticCurveTo(ox + 2, oy + 40, ox + 20, oy + 70);
+    c.stroke();
+    const gr = c.createRadialGradient(ox, oy, 6, ox, oy, 164);
+    gr.addColorStop(0, "#b9c07a");
+    gr.addColorStop(0.3, "#d8d2a4");
+    gr.addColorStop(0.72, "#f4f0e2");
+    gr.addColorStop(0.93, "#ffffff");
+    gr.addColorStop(1, "#d8b89a");
+    path();
+    c.fillStyle = gr;
+    c.fill();
+    c.save();
+    c.clip();
+    for (let n = -13; n <= 13; n++) {
+      const u = n / 13;
+      const [x, y] = edge(u);
+      const mx = ox + (x - ox) * 0.42;
+      const my = oy + (y - oy) * 0.5;
+      c.strokeStyle = n % 2 ? "rgba(120,72,0,0.3)" : "rgba(120,72,0,0.44)";
+      c.lineWidth = 2.6;
+      c.beginPath();
+      c.moveTo(ox, oy);
+      c.quadraticCurveTo(mx, my, x, y);
+      c.stroke();
+      c.strokeStyle = "rgba(255,255,255,0.4)";
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(ox + 2.5, oy);
+      c.quadraticCurveTo(mx + 2.5, my, x + 3.5, y);
+      c.stroke();
+    }
+    const half = c.createLinearGradient(20, 0, 236, 0);
+    half.addColorStop(0, "rgba(120,70,0,0.14)");
+    half.addColorStop(0.46, "rgba(120,70,0,0)");
+    half.addColorStop(0.5, "rgba(120,70,0,0.26)");
+    half.addColorStop(0.62, "rgba(120,70,0,0.04)");
+    half.addColorStop(1, "rgba(120,70,0,0.16)");
+    c.fillStyle = half;
+    c.fillRect(0, 0, 256, 256);
+    path();
+    c.strokeStyle = "rgba(140,84,10,0.5)";
+    c.lineWidth = 6;
+    c.stroke();
+    c.restore();
+  });
+}
+
+function ginkgoGeo() {
+  const geo = new THREE.PlaneGeometry(1, 1, 10, 4);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) * 2;
+    const y = p.getY(i) * 2;
+    const up = Math.max(0, y + 0.4);
+    p.setZ(i, 0.16 * Math.abs(x) * up + 0.05 * Math.sin(x * 7) * up - 0.1 * up * up);
+  }
+  return geo;
+}
+
+function flakeTex(v) {
+  return ctex(256, 256, (c) => {
+    c.translate(128, 128);
+    c.lineCap = c.lineJoin = "round";
+    const hex = (rad, turn = 0) => {
+      c.beginPath();
+      for (let i = 0; i < 6; i++) c.lineTo(Math.sin((i / 6 + turn) * TAU) * rad, -Math.cos((i / 6 + turn) * TAU) * rad);
+      c.closePath();
+    };
+    const arms = (paint) => {
+      for (let i = 0; i < 6; i++) {
+        c.save();
+        c.rotate((i / 6) * TAU);
+        paint();
+        c.restore();
+      }
+    };
+    const twig = (y, len, w) => {
+      c.lineWidth = w;
+      c.beginPath();
+      for (const sx of [-1, 1]) {
+        c.moveTo(0, -y);
+        c.lineTo(sx * len * 0.866, -y - len * 0.5);
+      }
+      c.stroke();
+    };
+    const gem = (y, a, b) => {
+      c.beginPath();
+      c.moveTo(0, -y - b);
+      c.lineTo(a, -y);
+      c.lineTo(0, -y + b);
+      c.lineTo(-a, -y);
+      c.closePath();
+      c.fill();
+    };
+    const draw = () => {
+      const stem = (len, w) => {
+        c.lineWidth = w;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(0, -len);
+        c.stroke();
+      };
+      if (v === 0) {
+        arms(() => {
+          stem(114, 8);
+          for (const [y, l] of [[40, 24], [58, 34], [76, 28], [93, 17]]) twig(y, l, 6);
+        });
+        hex(24);
+        c.lineWidth = 5;
+        c.stroke();
+      } else if (v === 1) {
+        arms(() => {
+          stem(96, 9);
+          gem(100, 13, 20);
+          twig(56, 30, 7);
+          twig(74, 16, 6);
+        });
+        hex(44, 1 / 12);
+        c.lineWidth = 6;
+        c.stroke();
+        hex(24);
+        c.lineWidth = 5;
+        c.stroke();
+      } else {
+        arms(() => {
+          stem(110, 7);
+          gem(62, 15, 34);
+          twig(94, 18, 6);
+          c.beginPath();
+          c.arc(0, -112, 7, 0, TAU);
+          c.fill();
+        });
+        hex(20);
+        c.fill();
+      }
+    };
+    const ice = c.createRadialGradient(0, 0, 0, 0, 0, 70);
+    ice.addColorStop(0, "rgba(255,255,255,0.75)");
+    ice.addColorStop(1, "rgba(190,220,255,0.12)");
+    c.fillStyle = ice;
+    hex([40, 58, 44][v], v === 1 ? 1 / 12 : 0);
+    c.fill();
+    c.save();
+    c.translate(2.5, 3.5);
+    c.strokeStyle = c.fillStyle = "rgba(74,120,190,0.6)";
+    draw();
+    c.restore();
+    c.strokeStyle = c.fillStyle = "#ffffff";
+    draw();
+    c.strokeStyle = "rgba(120,170,230,0.55)";
+    c.lineWidth = 1.8;
+    arms(() => {
+      c.beginPath();
+      c.moveTo(0, -10);
+      c.lineTo(0, -98);
+      c.stroke();
+    });
+  });
+}
+
+const MAPLE = [
+  [0.03, 0.42], [0.3, 0.52], [0.27, 0.42], [0.62, 0.3], [0.54, 0.2], [0.94, -0.1], [0.8, -0.16], [0.86, -0.38], [0.6, -0.3],
+  [0.5, -0.2], [0.34, -0.12], [0.42, -0.5], [0.3, -0.46], [0.2, -0.66], [0.13, -0.64], [0, -1],
+];
+
+function mapleTex() {
+  return ctex(256, 256, (c) => {
+    c.translate(128, 138);
+    const S = 122;
+    const pts = [...MAPLE, ...MAPLE.slice(0, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x * S, y * S]);
+    const path = () => {
+      c.beginPath();
+      pts.forEach(([x, y], n) => {
+        if (!n) return c.moveTo(x, y);
+        const [px, py] = pts[n - 1];
+        const mx = (px + x) / 2;
+        const my = (py + y) / 2;
+        const pull = Math.hypot(x - px, y - py) > 16 ? 0.93 : 1;
+        c.quadraticCurveTo(mx * pull, my * pull, x, y);
+      });
+      c.closePath();
+    };
+    c.lineCap = c.lineJoin = "round";
+    c.strokeStyle = "#c89a7a";
+    c.lineWidth = 6;
+    c.beginPath();
+    c.moveTo(0, 0.36 * S);
+    c.quadraticCurveTo(3, 0.7 * S, 14, 0.94 * S);
+    c.stroke();
+    const gr = c.createRadialGradient(0, 0.3 * S, 4, 0, 0, 1.05 * S);
+    gr.addColorStop(0, "#fff0b8");
+    gr.addColorStop(0.3, "#ffdcae");
+    gr.addColorStop(0.65, "#ffffff");
+    gr.addColorStop(1, "#c89a90");
+    path();
+    c.fillStyle = gr;
+    c.fill();
+    c.save();
+    c.clip();
+    const half = c.createLinearGradient(-S, 0, S, 0);
+    half.addColorStop(0, "rgba(60,0,0,0.05)");
+    half.addColorStop(0.495, "rgba(60,0,0,0)");
+    half.addColorStop(0.505, "rgba(60,0,0,0.2)");
+    half.addColorStop(1, "rgba(60,0,0,0.1)");
+    c.fillStyle = half;
+    c.fillRect(-128, -138, 256, 256);
+    const base = 0.38 * S;
+    for (const [x, y, w] of [[0, -0.98, 5], [0.86, -0.12, 4.4], [-0.86, -0.12, 4.4], [0.6, 0.3, 3.4], [-0.6, 0.3, 3.4]]) {
+      const tx = x * S;
+      const ty = y * S;
+      const line = (x0, y0, x1, y1, lw) => {
+        for (const [col, o, k] of [["rgba(90,14,0,0.45)", 1.4, 1], ["rgba(255,236,190,0.85)", 0, 0.62]]) {
+          c.strokeStyle = col;
+          c.lineWidth = lw * k;
+          c.beginPath();
+          c.moveTo(x0 + o, y0 + o);
+          c.lineTo(x1 + o, y1 + o);
+          c.stroke();
+        }
+      };
+      line(0, base, tx, ty, w);
+      const a = Math.atan2(ty - base, tx);
+      const len = Math.hypot(tx, ty - base);
+      for (const t of [0.36, 0.54, 0.71, 0.85])
+        for (const sx of [-1, 1]) {
+          const px = Math.cos(a) * len * t;
+          const py = base + Math.sin(a) * len * t;
+          const q = len * 0.34 * (1.1 - t);
+          line(px, py, px + Math.cos(a + sx * 0.72) * q, py + Math.sin(a + sx * 0.72) * q, 2.2);
+        }
+    }
+    path();
+    c.strokeStyle = "rgba(70,8,0,0.45)";
+    c.lineWidth = 5;
+    c.stroke();
+    c.restore();
+  });
+}
+
+function mapleGeo() {
+  const geo = new THREE.PlaneGeometry(1, 1, 8, 8);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) * 2;
+    const y = p.getY(i) * 2;
+    const d = x * x + y * y;
+    p.setZ(i, 0.13 * Math.abs(x) - 0.12 * d + 0.05 * Math.sin(x * 6) * Math.sin(y * 5 + 1));
+  }
+  return geo;
+}
+
+function glitterTex() {
+  return ctex(128, 128, (c) => {
+    c.translate(64, 64);
+    const halo = c.createRadialGradient(0, 0, 0, 0, 0, 40);
+    halo.addColorStop(0, "rgba(255,255,255,0.6)");
+    halo.addColorStop(0.35, "rgba(255,255,255,0.18)");
+    halo.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = halo;
+    c.fillRect(-64, -64, 128, 128);
+    const ray = (a, len, w, o) => {
+      c.save();
+      c.rotate(a);
+      const g = c.createLinearGradient(-len, 0, len, 0);
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.5, `rgba(255,255,255,${o})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(-len, 0);
+      c.quadraticCurveTo(-w, -w * 0.4, 0, -w);
+      c.quadraticCurveTo(w, -w * 0.4, len, 0);
+      c.quadraticCurveTo(w, w * 0.4, 0, w);
+      c.quadraticCurveTo(-w, w * 0.4, -len, 0);
+      c.fill();
+      c.restore();
+    };
+    ray(0, 62, 6, 1);
+    ray(Math.PI / 2, 62, 6, 1);
+    ray(Math.PI / 4, 30, 4, 0.8);
+    ray(-Math.PI / 4, 30, 4, 0.8);
+    c.fillStyle = "#ffffff";
+    c.beginPath();
+    c.arc(0, 0, 6.5, 0, TAU);
+    c.fill();
+  });
+}
+
+function twinkle(obj, n) {
+  const ph = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    ph[i * 2] = rnd() * TAU;
+    ph[i * 2 + 1] = rnd() ** 2;
+  }
+  obj.geometry.setAttribute("aGlint", new THREE.BufferAttribute(ph, 2));
+  const time = (obj.userData.time = { value: 0 });
+  obj.material.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = time;
+    sh.vertexShader = `attribute vec2 aGlint;\nuniform float uTime;\nvarying vec2 vGlint;\n${sh.vertexShader}`.replace(
+      "#include <logdepthbuf_vertex>",
+      `float beat = pow(0.5 + 0.5 * sin(uTime * (1.6 + 2.2 * fract(aGlint.x * 3.7)) + aGlint.x), 3.0);
+      gl_PointSize *= (0.45 + 0.95 * aGlint.y) * (0.62 + 0.6 * beat);
+      vGlint = vec2(0.5 + 0.5 * beat, aGlint.x + uTime * 0.15);
+      #include <logdepthbuf_vertex>`,
+    );
+    sh.fragmentShader = `varying vec2 vGlint;\n${sh.fragmentShader}`
+      .replace(
+        "#include <map_particle_fragment>",
+        `float gs = sin(vGlint.y);
+        float gc = cos(vGlint.y);
+        vec2 guv = mat2(gc, gs, -gs, gc) * (gl_PointCoord - 0.5);
+        if (max(abs(guv.x), abs(guv.y)) > 0.5) discard;
+        vec4 glint = texture2D(map, guv + 0.5);
+        diffuseColor.a *= glint.a;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), smoothstep(0.8, 1.0, glint.a) * 0.7);`,
+      )
+      .replace("#include <opaque_fragment>", "diffuseColor.a *= vGlint.x;\n#include <opaque_fragment>");
+  };
+}
+
+const LEAF_TEX = { rose: roseTex, maple: mapleTex, ginkgo: ginkgoTex, flake0: () => flakeTex(0), flake1: () => flakeTex(1), flake2: () => flakeTex(2) };
+const LEAF_GEO = { rose: roseGeo, maple: mapleGeo, ginkgo: ginkgoGeo };
 
 function roseTex() {
   return ctex(128, 128, (c) => {
@@ -1100,6 +1392,48 @@ function flutterBody() {
   return geo;
 }
 
+function dropMat(alpha) {
+  const matcap = ctex(256, 256, (c) => {
+    c.translate(128, 128);
+    const ball = c.createRadialGradient(0, 0, 0, 0, 0, 128);
+    ball.addColorStop(0, "rgba(255,255,255,0.05)");
+    ball.addColorStop(0.6, "rgba(255,255,255,0.1)");
+    ball.addColorStop(0.78, "rgba(120,160,190,0.3)");
+    ball.addColorStop(0.87, "rgba(88,130,166,0.5)");
+    ball.addColorStop(0.92, "rgba(255,255,255,0.92)");
+    ball.addColorStop(1, "rgba(255,255,255,0.96)");
+    c.fillStyle = ball;
+    c.fillRect(-128, -128, 256, 256);
+    const top = c.createLinearGradient(0, -112, 0, 10);
+    top.addColorStop(0, "rgba(70,116,156,0.38)");
+    top.addColorStop(1, "rgba(70,116,156,0)");
+    c.fillStyle = top;
+    c.beginPath();
+    c.arc(0, 0, 112, 0, TAU);
+    c.fill();
+    const glow = c.createRadialGradient(30, 58, 0, 30, 58, 66);
+    glow.addColorStop(0, "rgba(255,255,255,0.95)");
+    glow.addColorStop(0.45, "rgba(255,255,255,0.5)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = glow;
+    c.beginPath();
+    c.arc(0, 0, 112, 0, TAU);
+    c.fill();
+    c.fillStyle = "#ffffff";
+    c.beginPath();
+    c.ellipse(-44, -52, 27, 16, -0.72, 0, TAU);
+    c.fill();
+    c.beginPath();
+    c.arc(-70, -16, 7, 0, TAU);
+    c.fill();
+  });
+  const m = new THREE.MeshMatcapMaterial({ matcap, transparent: true, opacity: alpha, depthWrite: false, toneMapped: false });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", "diffuseColor.a *= matcapColor.a;\n#include <opaque_fragment>");
+  };
+  return m;
+}
+
 function sprite(star) {
   return ctex(64, 64, (c) => {
     const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -1210,27 +1544,11 @@ function particles(kinds) {
         for (let i = 0; i < k.count; i++) col.set(pick(k.colors)).toArray(cols, i * 3);
         geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
       }
-      obj = new THREE.Points(geo, new THREE.PointsMaterial({ map: sprite(k.star), size: k.size, opacity: k.alpha, transparent: true, depthWrite: false, vertexColors: Boolean(k.colors), color: 0xffffff, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+      obj = new THREE.Points(geo, new THREE.PointsMaterial({ toneMapped: !k.glitter, map: k.glitter ? glitterTex() : sprite(k.star), size: k.size, opacity: k.alpha, transparent: true, depthWrite: false, vertexColors: Boolean(k.colors), color: 0xffffff, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+      if (k.glitter) twinkle(obj, k.count);
     } else if (k.type === "bubble") {
-      obj = new THREE.InstancedMesh(
-        new THREE.SphereGeometry(1, 20, 14),
-        new THREE.MeshMatcapMaterial({
-          matcap: ctex(128, 128, (c, w, h) => {
-            const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-            gr.addColorStop(0, "#f3f7fa");
-            gr.addColorStop(0.7, "#e6eef4");
-            gr.addColorStop(0.88, "#ffffff");
-            gr.addColorStop(1, "#ffffff");
-            c.fillStyle = gr;
-            c.fillRect(0, 0, w, h);
-          }),
-          transparent: true,
-          opacity: 0.72 * k.alpha,
-          depthWrite: false,
-          toneMapped: false,
-        }),
-        k.count,
-      );
+      obj = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 26, 18), dropMat(k.alpha), k.count);
+      for (const q of list) q.s = k.size * (0.38 + 1.05 * rnd() ** 1.8);
     } else if (k.shape === "butterfly") {
       obj = new THREE.InstancedMesh(wingGeo(), new THREE.MeshBasicMaterial({ map: wingTex(), alphaTest: 0.4, side: THREE.DoubleSide }), k.count * 2);
       const body = new THREE.InstancedMesh(flutterBody(), new THREE.MeshBasicMaterial({ color: 0x12324a }), k.count);
@@ -1247,8 +1565,7 @@ function particles(kinds) {
         obj.setColorAt(i * 2 + 1, col);
       });
     } else {
-      const rose = k.shape === "rose";
-      obj = new THREE.InstancedMesh(rose ? roseGeo() : new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rose ? roseTex() : shapeTex(k.shape), transparent: true, opacity: PARTICLE.opacity * k.alpha, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }), k.count);
+      obj = new THREE.InstancedMesh(LEAF_GEO[k.shape]?.() || new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: LEAF_TEX[k.shape]?.() || shapeTex(k.shape), transparent: true, opacity: PARTICLE.opacity * k.alpha, alphaTest: 0.04, toneMapped: !k.crystal, depthWrite: false, side: THREE.DoubleSide, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }), k.count);
       for (let i = 0; i < k.count; i++) obj.setColorAt(i, col.set(pick(k.colors)));
     }
     obj.frustumCulled = false;
@@ -1290,7 +1607,7 @@ function particles(kinds) {
         q.spin = 1 + rnd() * 3;
       }
   };
-  const step = (dt, t) => {
+  const step = (dt, t, yaw = 0) => {
     for (const { k, list, obj } of systems) {
       for (const q of list) {
         if (k.rise) q.v.y += k.rise * dt;
@@ -1336,7 +1653,8 @@ function particles(kinds) {
         const pos = obj.geometry.attributes.position.array;
         list.forEach((q, i) => q.p.toArray(pos, i * 3));
         obj.geometry.attributes.position.needsUpdate = true;
-        if (k.star) obj.material.size = k.size * (1 + Math.sin(t * 3) * 0.12);
+        if (k.glitter) obj.userData.time.value = t;
+        else if (k.star) obj.material.size = k.size * (1 + Math.sin(t * 3) * 0.12);
       } else if (k.shape === "butterfly") {
         list.forEach((q, i) => fly(q, i, obj, dt, t));
         obj.instanceMatrix.needsUpdate = true;
@@ -1353,7 +1671,14 @@ function particles(kinds) {
           dm.position.copy(q.p);
           if (k.type !== "bubble" && q.p.y < GY + 0.02) dm.rotation.set(-Math.PI / 2, 0, q.rot.z);
           else dm.rotation.copy(q.rot);
+          if (k.crystal && q.p.y >= GY + 0.02) dm.rotation.set(Math.sin(t * 0.8 + q.ph) * 0.6, Math.sin(t * 0.6 + q.ph * 2) * 0.7 - yaw, q.rot.z * 0.6, "YXZ");
+          else dm.rotation.order = "XYZ";
           dm.scale.setScalar(q.s);
+          if (k.type === "bubble") {
+            const w = Math.sin(t * 3.4 + q.ph * 5) * 0.05 + Math.min(0.22, Math.abs(q.v.y) * 0.3);
+            dm.rotation.set(0, 0, 0);
+            dm.scale.set(q.s * (1 - w * 0.5), q.s * (1 + w), q.s * (1 - w * 0.5));
+          }
           dm.updateMatrix();
           obj.setMatrixAt(i, dm.matrix);
         });
@@ -2006,8 +2331,8 @@ function buildSeoul() {
       ["ground", city, "서울 야경|한강 지면", V(0.76, GY - 0.02, 0.3)],
     ],
     particles: [
-      { type: "points", count: 130, size: 0.08, fall: 0.13, fade: [0.5, 0.55] },
-      { type: "points", count: 90, size: 0.09, star: true, additive: true, colors: ["#f2d08c", "#d4dcf2", "#ece8e0"], fall: 0.06, hover: 0.12, fade: [0.5, 0.5] },
+      { type: "points", count: 80, size: 0.05, fall: 0.13, colors: ["#fff6e0", "#ffe2ac", "#ffffff"], fade: [0.5, 0.6] },
+      { type: "points", count: 120, size: 0.17, star: true, glitter: true, additive: true, colors: ["#ffc04a", "#ffd888", "#ffb040", "#9cc4ff", "#ff9fc0", "#fff0cc"], fall: 0.06, hover: 0.12 },
     ],
     plate: { text: "N서울타워", style: "silver", trim: 0xb8bcc6, ring: 0xc4c8d0 },
   };
@@ -2327,7 +2652,7 @@ function buildQuebec() {
       ["ground", groundG, "뒤프랭 테라스·샹플랭 동상|단풍나무·언덕", V(-0.76, GY, 0.05)],
     ],
     particles: [
-      { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.1, colors: ["#7e2a22", "#a8462a", "#b8683a", "#c89a48", "#94381f"], fade: [0.4, 0.55] },
+      { type: "leaf", shape: "maple", count: 110, size: 0.065, fall: 0.1, colors: ["#c8281c", "#e0461e", "#ee7a24", "#f2a834", "#a81e1a"], fade: [0.3, 0.8] },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#ffe3a0", "#ffffff"], fall: 0.06, hover: 0.15 },
     ],
     plate: { text: "Château Frontenac", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -2549,7 +2874,7 @@ function buildBeijing() {
       ["ground", ground, "은행나무|전돌 마당", V(-0.76, GY, 0.1)],
     ],
     particles: [
-      { type: "leaf", shape: "ginkgo", count: 110, size: 0.06, fall: 0.1, colors: ["#e6bd3c", "#eecf64", "#d8a42c", "#f2dc8e"], fade: [0.4, 0.55], dimColors: ["#c99a3a", "#b8892e", "#d8b866"] },
+      { type: "leaf", shape: "ginkgo", count: 110, size: 0.058, fall: 0.1, colors: ["#f2bd1c", "#f8cf3c", "#e8a818", "#f6d868"], fade: [0.3, 0.8], dimColors: ["#d89a1c", "#c98c1a", "#e6b83c"] },
       { type: "points", count: 90, size: 0.07, star: true, additive: true, colors: ["#ffd76a", "#fff1b8"], fall: 0.06, hover: 0.15 },
     ],
     plate: { text: "故宫", style: "gold", trim: 0xc9a24e, ring: 0xb98a4a },
@@ -3446,7 +3771,7 @@ function buildFinland() {
       ["ground", ground, "설원 지면·침엽수", V(0, 0, 0)],
     ],
     particles: [
-      { type: "leaf", shape: "flake", count: 80, size: 0.06, fall: 0.09, colors: ["#f4f7fc", "#e2ebf8", "#d0ddf2"], fade: [0.45, 0.55] },
+      ...["flake0", "flake1", "flake2"].map((shape) => ({ type: "leaf", shape, crystal: true, count: 27, size: 0.042, fall: 0.09, colors: ["#ffffff", "#eef5ff", "#dceaff"], fade: [0.3, 0.75] })),
       { type: "points", count: 140, size: 0.07, fall: 0.12, fade: [0.5, 0.55] },
       { type: "points", count: 50, size: 0.08, star: true, additive: true, colors: ["#e8eef8", "#bfe8d8", "#d8d0f0"], fall: 0.06, hover: 0.12, fade: [0.5, 0.5] },
     ],
@@ -6362,7 +6687,7 @@ export function mount3D(host, id, { paused = () => false, plate = "" } = {}) {
     for (const m of skyMats) m.opacity = 1 - fade;
     lift.position.y = -1.52 - bob * (E.VIS_H / 600);
     lift.scale.set(1 - squash * 0.7, 1 + squash, 1 - squash * 0.7);
-    pt.step(dt, now / 1000);
+    pt.step(dt, now / 1000, yaw);
     E.draw();
     if (drawn < 60) {
       drawn++;
