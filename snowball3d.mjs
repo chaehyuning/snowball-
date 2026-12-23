@@ -901,16 +901,6 @@ function shapeTex(kind) {
         c.lineTo(Math.cos(a) * 44, Math.sin(a) * 44);
         c.stroke();
       }
-    } else if (kind === "butterfly") {
-      for (const sx of [-1, 1]) {
-        c.beginPath();
-        c.ellipse(sx * 26, -16, 28, 20, sx * 0.5, 0, TAU);
-        c.fill();
-        c.beginPath();
-        c.ellipse(sx * 20, 22, 18, 14, -sx * 0.4, 0, TAU);
-        c.fill();
-      }
-      c.fillRect(-3, -30, 6, 62);
     } else if (kind === "shard" || kind === "glint") {
       c.moveTo(0, -58);
       c.lineTo(34, -6);
@@ -962,6 +952,152 @@ function shapeTex(kind) {
       }
     }
   });
+}
+
+function roseTex() {
+  return ctex(128, 128, (c) => {
+    const path = () => {
+      c.beginPath();
+      c.moveTo(64, 122);
+      c.bezierCurveTo(44, 116, 6, 84, 7, 48);
+      c.bezierCurveTo(8, 18, 34, 4, 54, 9);
+      c.quadraticCurveTo(60, 11, 65, 15);
+      c.quadraticCurveTo(71, 9, 80, 8);
+      c.bezierCurveTo(104, 7, 122, 24, 121, 50);
+      c.bezierCurveTo(120, 86, 84, 116, 64, 122);
+      c.closePath();
+    };
+    const gr = c.createRadialGradient(64, 118, 4, 64, 70, 78);
+    gr.addColorStop(0, "#fff0d8");
+    gr.addColorStop(0.16, "#b08a8a");
+    gr.addColorStop(0.45, "#b4b4b4");
+    gr.addColorStop(0.8, "#dedede");
+    gr.addColorStop(1, "#ffffff");
+    path();
+    c.fillStyle = gr;
+    c.fill();
+    c.save();
+    c.clip();
+    const fold = c.createLinearGradient(20, 0, 108, 0);
+    fold.addColorStop(0, "rgba(255,255,255,0.3)");
+    fold.addColorStop(0.4, "rgba(255,255,255,0)");
+    fold.addColorStop(0.62, "rgba(0,0,0,0.2)");
+    fold.addColorStop(1, "rgba(255,255,255,0.12)");
+    c.fillStyle = fold;
+    c.fillRect(0, 0, 128, 128);
+    c.strokeStyle = "rgba(60,0,20,0.16)";
+    c.lineWidth = 1.4;
+    for (let i = -4; i <= 4; i++) {
+      c.beginPath();
+      c.moveTo(64 + i * 1.5, 118);
+      c.quadraticCurveTo(64 + i * 13, 76, 64 + i * 13.5, 20 + Math.abs(i) * 5);
+      c.stroke();
+    }
+    c.restore();
+    path();
+    c.strokeStyle = "rgba(255,255,255,0.75)";
+    c.lineWidth = 2.5;
+    c.stroke();
+  });
+}
+
+function roseGeo() {
+  const geo = new THREE.PlaneGeometry(1, 1, 6, 6);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) * 2;
+    const y = p.getY(i) * 2;
+    const lip = Math.max(0, y - 0.35);
+    p.setZ(i, 0.2 * x * x + 0.13 * y * y - 0.42 * lip * lip + 0.05 * Math.sin(x * 4 + 1) * lip);
+  }
+  return geo;
+}
+
+function wingTex() {
+  return ctex(128, 176, (c) => {
+    const U = 90;
+    c.translate(3, 92);
+    const fore = () => {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(0.12 * U, -0.5 * U, 0.72 * U, -1.02 * U, 1.22 * U, -0.94 * U);
+      c.bezierCurveTo(1.38 * U, -0.86 * U, 1.18 * U, -0.5 * U, 1.12 * U, -0.3 * U);
+      c.bezierCurveTo(1.02 * U, -0.04 * U, 0.6 * U, 0.12 * U, 0, 0.06 * U);
+      c.closePath();
+    };
+    const hind = () => {
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.bezierCurveTo(0.45 * U, -0.06 * U, 0.98 * U, 0.08 * U, 0.96 * U, 0.4 * U);
+      c.bezierCurveTo(0.94 * U, 0.6 * U, 0.76 * U, 0.68 * U, 0.66 * U, 0.7 * U);
+      c.bezierCurveTo(0.62 * U, 0.86 * U, 0.5 * U, 0.94 * U, 0.44 * U, 0.88 * U);
+      c.bezierCurveTo(0.42 * U, 0.76 * U, 0.12 * U, 0.7 * U, 0, 0.16 * U);
+      c.closePath();
+    };
+    for (const [path, a0, da, cy] of [[hind, 0.02, 0.24, 0.3], [fore, -1.02, 0.18, -0.34]]) {
+      const gr = c.createRadialGradient(0.1 * U, cy * 0.3 * U, 2, 0.35 * U, cy * U, 0.95 * U);
+      gr.addColorStop(0, "#f2fffb");
+      gr.addColorStop(0.35, "#7df0e6");
+      gr.addColorStop(0.72, "#2cc3d6");
+      gr.addColorStop(1, "#1479a8");
+      path();
+      c.fillStyle = gr;
+      c.fill();
+      c.save();
+      c.clip();
+      c.strokeStyle = "rgba(9,58,92,0.55)";
+      c.lineWidth = 2;
+      for (let k = 0; k < 6; k++) {
+        const a = a0 + k * da;
+        c.beginPath();
+        c.moveTo(0, 0.02 * U);
+        c.quadraticCurveTo(0.6 * U * Math.cos(a), 0.6 * U * Math.sin(a) - 0.05 * U, 1.5 * U * Math.cos(a), 1.5 * U * Math.sin(a));
+        c.stroke();
+      }
+      path();
+      c.strokeStyle = "#0c3f66";
+      c.lineWidth = 17;
+      c.stroke();
+      c.restore();
+    }
+    c.fillStyle = "#f4fffd";
+    for (const [x, y, q] of [[1.19, -0.84, 3.4], [1.13, -0.62, 3], [1.08, -0.42, 2.8], [1, -0.24, 2.4], [0.89, 0.32, 2.8], [0.84, 0.5, 2.8], [0.68, 0.61, 2.6]]) {
+      c.beginPath();
+      c.arc(x * U, y * U, q, 0, TAU);
+      c.fill();
+    }
+  });
+}
+
+function wingGeo() {
+  const geo = new THREE.PlaneGeometry(0.72, 0.99, 4, 1);
+  geo.translate(0.345, 0.025, 0);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 * Math.sin((Math.max(0, p.getX(i)) / 0.7) * Math.PI));
+  return geo;
+}
+
+function flutterBody() {
+  const body = new THREE.CapsuleGeometry(0.03, 0.4, 2, 6);
+  body.translate(0, -0.02, 0.01);
+  const parts = [body];
+  for (const sx of [-1, 1]) {
+    const feeler = new THREE.CylinderGeometry(0.012, 0.007, 0.28, 3);
+    feeler.translate(0, 0.14, 0);
+    feeler.rotateZ(-sx * 0.42);
+    feeler.translate(sx * 0.012, 0.2, 0.01);
+    parts.push(feeler);
+  }
+  const pos = [];
+  for (const q of parts) {
+    const flat = q.toNonIndexed();
+    pos.push(...flat.attributes.position.array);
+    q.dispose();
+    flat.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  return geo;
 }
 
 function sprite(star) {
@@ -1081,21 +1217,38 @@ function particles(kinds) {
         new THREE.MeshMatcapMaterial({
           matcap: ctex(128, 128, (c, w, h) => {
             const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-            gr.addColorStop(0, "#9fc8e6");
-            gr.addColorStop(0.78, "#b4d6ee");
-            gr.addColorStop(0.92, "#ffffff");
+            gr.addColorStop(0, "#f3f7fa");
+            gr.addColorStop(0.7, "#e6eef4");
+            gr.addColorStop(0.88, "#ffffff");
             gr.addColorStop(1, "#ffffff");
             c.fillStyle = gr;
             c.fillRect(0, 0, w, h);
           }),
           transparent: true,
-          opacity: 0.45 * k.alpha,
+          opacity: 0.72 * k.alpha,
           depthWrite: false,
+          toneMapped: false,
         }),
         k.count,
       );
+    } else if (k.shape === "butterfly") {
+      obj = new THREE.InstancedMesh(wingGeo(), new THREE.MeshBasicMaterial({ map: wingTex(), alphaTest: 0.4, side: THREE.DoubleSide }), k.count * 2);
+      const body = new THREE.InstancedMesh(flutterBody(), new THREE.MeshBasicMaterial({ color: 0x12324a }), k.count);
+      body.frustumCulled = false;
+      body.userData.noAO = true;
+      g.add(body);
+      obj.userData.body = body;
+      list.forEach((q, i) => {
+        q.yaw = rnd() * TAU;
+        q.tilt = 0.75 + rnd() * 0.5;
+        q.beat = rnd() * TAU;
+        col.set(pick(k.colors));
+        obj.setColorAt(i * 2, col);
+        obj.setColorAt(i * 2 + 1, col);
+      });
     } else {
-      obj = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shapeTex(k.shape), transparent: true, opacity: PARTICLE.opacity * k.alpha, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }), k.count);
+      const rose = k.shape === "rose";
+      obj = new THREE.InstancedMesh(rose ? roseGeo() : new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rose ? roseTex() : shapeTex(k.shape), transparent: true, opacity: PARTICLE.opacity * k.alpha, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide, blending: k.additive ? THREE.AdditiveBlending : THREE.NormalBlending }), k.count);
       for (let i = 0; i < k.count; i++) obj.setColorAt(i, col.set(pick(k.colors)));
     }
     obj.frustumCulled = false;
@@ -1103,6 +1256,29 @@ function particles(kinds) {
     g.add(obj);
     systems.push({ k, list, obj });
   }
+  const wing = new THREE.Matrix4();
+  const hinge = new THREE.Matrix4();
+  const fly = (q, i, obj, dt, t) => {
+    const low = q.p.y < GY + 0.02;
+    const speed = Math.hypot(q.v.x, q.v.z);
+    if (!low) {
+      const turn = speed > 0.03 ? wrap(Math.atan2(-q.v.x, -q.v.z) - q.yaw) * Math.min(1, dt * 2.5) : 0;
+      q.yaw += turn + Math.sin(t * 0.7 + q.ph) * 0.5 * dt;
+    }
+    q.beat += (low ? 1.6 : 8 + Math.min(9, q.v.length() * 14)) * dt;
+    const lift = (low ? 0.75 : 0.45) + (low ? 0.4 : 0.8) * Math.sin(q.beat);
+    dm.position.copy(q.p);
+    if (low) dm.position.y += q.s * 0.05;
+    dm.rotation.set(-Math.PI / 2 + (low ? 0.15 : q.tilt), q.yaw, low ? 0 : Math.sin(t * 1.3 + q.ph) * 0.3, "YXZ");
+    dm.scale.setScalar(q.s);
+    dm.updateMatrix();
+    obj.userData.body.setMatrixAt(i, dm.matrix);
+    for (let e = 0; e < 2; e++) {
+      hinge.makeRotationY(-lift);
+      if (e) hinge.premultiply(wing.makeScale(-1, 1, 1));
+      obj.setMatrixAt(i * 2 + e, wing.multiplyMatrices(dm.matrix, hinge));
+    }
+  };
   const stir = (power) => {
     for (const s of systems)
       for (const q of s.list) {
@@ -1161,7 +1337,12 @@ function particles(kinds) {
         list.forEach((q, i) => q.p.toArray(pos, i * 3));
         obj.geometry.attributes.position.needsUpdate = true;
         if (k.star) obj.material.size = k.size * (1 + Math.sin(t * 3) * 0.12);
+      } else if (k.shape === "butterfly") {
+        list.forEach((q, i) => fly(q, i, obj, dt, t));
+        obj.instanceMatrix.needsUpdate = true;
+        obj.userData.body.instanceMatrix.needsUpdate = true;
       } else {
+        dm.rotation.order = "XYZ";
         list.forEach((q, i) => {
           if (k.type !== "bubble") {
             const sp = q.v.length() * q.spin * PARTICLE.spin;
@@ -3747,7 +3928,7 @@ function buildIstanbul() {
       ["court", court],
     ],
     particles: [
-      { type: "leaf", shape: "butterfly", count: 60, size: 0.042, fall: 0.05, colors: ["#5fe6e0", "#8ff2ea", "#3cc8d8", "#b8fff6"], glow: 0.6 },
+      { type: "leaf", shape: "butterfly", count: 60, size: 0.05, fall: 0.05, colors: ["#ffffff", "#e2fff6", "#d6ecff", "#f0e6ff"] },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#bff8f2", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
     plate: { text: "Sultanahmet Camii", style: "teal", trim: 0x3aa6a0, ring: 0x2e7f7c },
@@ -4018,7 +4199,7 @@ function buildParis() {
       ["ground", ground],
     ],
     particles: [
-      { type: "leaf", shape: "petal", count: 120, size: 0.038, fall: 0.1, colors: ["#8e1a32", "#a82a44", "#c45a72", "#d97a8e", "#e898a8"], fade: [0.4, 0.55] },
+      { type: "leaf", shape: "rose", count: 120, size: 0.04, fall: 0.1, colors: ["#c8143c", "#e0294f", "#a80f30", "#ee5877", "#f58aa0"], fade: [0.3, 0.75] },
       { type: "points", count: 50, size: 0.07, star: true, additive: true, colors: ["#ffe2b0", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
     plate: { text: "Tour Eiffel", style: "copper", trim: 0xc07a5a, ring: 0x8a5a44 },
