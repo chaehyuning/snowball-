@@ -998,18 +998,18 @@ button:focus-visible,
 
 .fly-plane {
   z-index: 91;
-  width: 160px;
-  height: 104px;
+  width: 188px;
+  height: 120px;
   margin: 0;
-  background: url("./ui/plane.png") 0 0 / 100% 100%;
+  background: url("./ui/plane-fly.png") 0 0 / 100% 100%;
   filter: none;
 }
 
 .fly-plane::before {
   content: "";
   position: absolute;
-  right: 98%;
-  top: 48%;
+  right: 99%;
+  top: 52%;
   width: 60vw;
   height: 8px;
   background: repeating-linear-gradient(90deg, #fff 0 8px, transparent 8px 24px);
@@ -1390,4 +1390,15 @@ button:focus-visible,
 
 .meta-text::after {
   color: #8f5cf0;
+}
+
+.fly-plane::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: #ff4a3a;
+  animation: blink 0.4s steps(2, jump-none) infinite;
 }

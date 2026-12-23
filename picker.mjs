@@ -92,6 +92,7 @@ const shortest = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 export async function openPicker(scenes, currentId, onSelect, onClose) {
   if (!ui) ui = buildUI();
+  new Image().src = "./ui/plane-fly.png";
   const ids = scenes.map((s) => s.id).filter((id) => PLACES[id]);
   const focusId = ids.includes(currentId) ? currentId : ids[0];
   const start = PLACES[focusId];
