@@ -1,5 +1,9 @@
 const fs = require("fs");
 const path = require("path");
+let codec = null;
+try {
+  codec = require("../codec.js");
+} catch {}
 
 const PLACES_EN = {
   fuji: "Mount Fuji",
@@ -59,8 +63,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 function readLetter(code) {
   if (String(code).length > MAX_CODE) return {};
   try {
-    const json = Buffer.from(String(code).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-    const d = JSON.parse(json);
+    const d = code[0] === "2" ? codec.unpack(code) : JSON.parse(Buffer.from(code.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
     if (!d || typeof d !== "object" || Array.isArray(d)) return {};
     const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
     return {

@@ -1,3 +1,4 @@
+import "./codec.js";
 import { tr, EN } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
@@ -28,19 +29,15 @@ const postDate = (iso) => {
 };
 
 const MAX_MESSAGE = 200;
-function encode(data) {
-  const bytes = new TextEncoder().encode(JSON.stringify(data));
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+function decodeOld(code) {
+  const bin = atob(code.replaceAll("-", "+").replaceAll("_", "/"));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
 }
 
 function decode(code) {
   if (code.length > 4000) return null;
   try {
-    const bin = atob(code.replaceAll("-", "+").replaceAll("_", "/"));
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    const data = JSON.parse(new TextDecoder().decode(bytes));
+    const data = code[0] === "2" ? globalThis.letterCodec.unpack(code) : decodeOld(code);
     if (!data || typeof data !== "object" || Array.isArray(data)) return null;
     const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
     if (!clip(data.m, MAX_MESSAGE).trim()) return null;
@@ -285,7 +282,7 @@ function openWriter(prefill = {}) {
       data.r = dest;
       const id = opts.currentId();
       sealed({
-        link: `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`,
+        link: `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${globalThis.letterCodec.pack(data)}`,
         text: tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`),
         id,
         dest,

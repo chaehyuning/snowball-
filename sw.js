@@ -1,6 +1,6 @@
 // 오프라인에서도 열리게 하는 서비스 워커.
 // 온라인이면 늘 새 파일을 받아 쓰고(배포하면 바로 반영), 받은 파일은 저장해 두었다가 오프라인일 때 꺼내 씀
-const CACHE = "snowball-v3";
+const CACHE = "snowball-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const SHELL = [
   "./game.mjs",
   "./fonts/galmuri/galmuri.css",
   "./index.mjs",
+  "./codec.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
