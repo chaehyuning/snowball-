@@ -692,7 +692,7 @@ function switchScene(id, { fade = true } = {}) {
 }
 
 // 멍때리기 모드: 버튼·글자·스노우볼이 아닌 빈 곳을 톡 치면 UI를 모두 숨기고, 다시 치면 보여 줌
-const UI_PARTS = "button, a, input, textarea, canvas, label, .meta, .tools, .scenes, .picker, .help, .letter-view, .keep-modal, .tour-bubble, .tour-spot, .sheet-backdrop";
+const UI_PARTS = "button, a, input, textarea, canvas, label, .meta, .tools, .scenes, .picker, .help, .letter-view, .flight-view, .keep-modal, .tour-bubble, .tour-spot, .sheet-backdrop";
 document.addEventListener("click", (e) => {
   if (document.body.classList.contains("zen")) {
     // 스노우볼을 톡톡 치며 노는 건 그대로 두고, 그 밖을 치면 돌아옴

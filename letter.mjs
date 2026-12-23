@@ -2,7 +2,7 @@ import { tr, EN } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
 import { sealCrack } from "./sound.mjs";
-import { countryOptions, playFlight, stopFlight } from "./flight.mjs";
+import { countryOptions, isCountry, playFlight, stopFlight } from "./flight.mjs";
 
 const cityName = (id) => sceneInfo(id).city || PLACES[id]?.landmark || "";
 const placeName = (id) => (EN ? cityName(id) : PLACES[id]?.landmark || cityName(id));
@@ -34,6 +34,7 @@ function decode(code) {
       from: clip(data.f, 20),
       message: clip(data.m, MAX_MESSAGE),
       plate: clip(data.p, 20),
+      dest: isCountry(data.r) ? data.r : "",
       date: /^\d{4}-\d{2}-\d{2}$/.test(data.d) ? data.d : "",
     };
   } catch {
@@ -182,6 +183,7 @@ function openWriter(prefill = {}) {
         field(dest ? "message" : "dest").focus();
         return;
       }
+      data.r = dest;
       const id = opts.currentId();
       link.value = `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`;
       shareBtn.dataset.text = tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`);
@@ -320,6 +322,43 @@ function waxSealSVG() {
   </svg>`;
 }
 
+function showArrival(letter, id) {
+  const el = document.createElement("div");
+  el.className = "flight-view";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.innerHTML = `
+    <p class="flight-kicker">${tr("항공 우편", "AIR MAIL")}</p>
+    <p class="flight-title" aria-live="polite"></p>
+    <div class="letter-flight"></div>
+    <button type="button" class="flight-go">${tr("건너뛰기", "Skip")}</button>`;
+  const title = el.querySelector(".flight-title");
+  const go = el.querySelector(".flight-go");
+  title.textContent = letter.from ? tr(`${letter.from}님의 편지가 오고 있어요`, `A letter from ${letter.from} is on its way`) : tr("편지가 오고 있어요", "A letter is on its way");
+  el.setAttribute("aria-label", title.textContent);
+  const close = () => {
+    stopFlight();
+    el.remove();
+    document.querySelector(".letter-open-btn")?.focus();
+  };
+  go.addEventListener("click", close);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    e.stopPropagation();
+  });
+  document.body.append(el);
+  go.focus();
+  playFlight(el.querySelector(".letter-flight"), id, letter.dest, {
+    stamp: tr("도착", "ARRIVED"),
+    onLand: () => {
+      title.textContent = tr("편지가 도착했어요", "Your letter has arrived");
+      go.textContent = tr("편지 받기", "Get your letter");
+      go.classList.add("ready");
+      navigator.vibrate?.(25);
+    },
+  });
+}
+
 export function showLetter(letter, id, onDone, { snapshot } = {}) {
   const info = sceneInfo(id);
   const color = info.color || "#c8343a";
@@ -393,6 +432,7 @@ export function showLetter(letter, id, onDone, { snapshot } = {}) {
   $(".paper-from").textContent = letter.from ? `With love, ${letter.from}` : "With love";
   document.body.append(el);
   document.body.classList.add("letter-open");
+  if (letter.dest) showArrival(letter, id);
 
   const seal = $(".wax-seal");
   let start = null;

@@ -2450,6 +2450,81 @@ body.zen .globe3d {
   cursor: pointer;
 }
 
+.flight-view {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow-y: auto;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, #1b1b1f, #0b0b0e 70%);
+  color: var(--ink);
+}
+
+.flight-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #c9a24e;
+}
+
+.flight-title {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.flight-view .letter-flight {
+  width: min(520px, 100%);
+}
+
+.flight-view .flight-info {
+  color: var(--ink);
+}
+
+.flight-view .flight-info span {
+  color: var(--ink-dim);
+}
+
+.flight-view .flight-replay {
+  border-color: rgba(236, 235, 232, 0.25);
+  background: transparent;
+  color: var(--ink);
+}
+
+.flight-go {
+  min-width: 160px;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 24px;
+  border: 1px solid rgba(236, 235, 232, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flight-go.ready {
+  border-color: transparent;
+  background: #c9a24e;
+  color: #1b1408;
+}
+
+.flight-go:focus-visible,
+.flight-replay:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
 html,
 body,
 #app,
