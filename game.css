@@ -1524,3 +1524,18 @@ button:focus-visible,
     font-size: 14px;
   }
 }
+
+.brand {
+  position: relative;
+}
+
+.brand .credit {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  font: 400 12px/1.3 var(--small);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: #c9dcff;
+}
