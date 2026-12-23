@@ -1402,3 +1402,125 @@ button:focus-visible,
   background: #ff4a3a;
   animation: blink 0.4s steps(2, jump-none) infinite;
 }
+
+.unsent-toggle {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 11;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-image: url("./ui/coral.png") 32 fill / 16px;
+  background: none;
+  color: #58200a;
+  font: 400 14px/1.2 var(--sans);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.unsent-toggle:active {
+  border-image-source: url("./ui/coral-down.png");
+}
+
+@media (max-width: 640px) {
+  .letter-modal .letter-done.warn {
+    color: #ffd84a;
+  }
+}
+
+.letter-drop {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 14px/1.2 var(--sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.letter-drop[hidden] {
+  display: none;
+}
+
+.flight-stamp.top {
+  top: 16px;
+  bottom: auto;
+}
+
+.flight-stamp.left {
+  right: auto;
+  left: 16px;
+}
+
+.picker-open .unsent-toggle {
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: max(30px, calc(50% - 430px));
+  z-index: 23;
+  transform: none;
+}
+
+.letter-drop {
+  min-height: 32px;
+}
+
+@media (max-width: 370px) {
+  body:not(.picker-open) .unsent-toggle {
+    left: auto;
+    right: 60px;
+    padding: 0 6px;
+    font: 700 12px/1.2 var(--small);
+    transform: none;
+  }
+
+  :lang(en) .scenes .scene-grid :is(.globe-open, .letter-toggle) {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+
+  :lang(en) .scenes .scene-grid :is(.globe-open, .letter-toggle) .pixel-icon {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) {
+  .letter-modal .letter-card.sealed .flight-map {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+
+  .letter-modal .letter-card .help-actions {
+    position: sticky;
+    bottom: 0;
+    background: #f4faff;
+  }
+}
+
+.letter-sent .letter-done:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.letter-modal .help-actions button {
+  white-space: nowrap;
+}
+
+.letter-link,
+.letter-link input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 370px) {
+  .flight-stamp {
+    padding: 2px 8px;
+    font-size: 16px;
+  }
+
+  .letter-modal .help-actions button {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
