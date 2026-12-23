@@ -1,4 +1,4 @@
-import { tr, EN } from "./i18n.mjs";
+import { tr, EN, pageQuery } from "./i18n.mjs";
 import { sceneInfo } from "./editorial.mjs";
 import { PLACES } from "./picker.mjs";
 import { dotWipe, pixelIcon, pixelSeal, typeOut } from "./game.mjs";
@@ -58,8 +58,53 @@ function decode(code) {
 }
 
 export function readLetter() {
-  const code = new URLSearchParams(location.search).get("letter");
+  const code = pageQuery().get("letter");
   return code ? decode(code) : null;
+}
+
+const shortened = new Map();
+async function shorten(landmark, letter) {
+  const long = `${location.origin}/?landmark=${landmark}${EN ? "&lang=en" : ""}&letter=${letter}`;
+  if (shortened.has(long)) return shortened.get(long);
+  try {
+    const res = await fetch("/api/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ landmark, lang: EN ? "en" : "ko", letter }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const { id } = await res.json();
+    if (!res.ok || !/^[A-Za-z0-9]{10}$/.test(id)) return long;
+    shortened.set(long, `${location.origin}/?l=${id}`);
+    return shortened.get(long);
+  } catch {
+    return long;
+  }
+}
+
+export function showLost() {
+  if (!new URLSearchParams(location.search).has("l")) return;
+  const missing = pageQuery().has("missing");
+  const box = document.createElement("div");
+  box.className = "help keep-modal letter-lost";
+  box.setAttribute("role", "alertdialog");
+  box.setAttribute("aria-modal", "true");
+  box.innerHTML = `
+    <div class="help-card">
+      <p class="help-title">${missing ? tr("편지를 찾을 수 없어요", "Letter not found") : tr("편지를 불러오지 못했어요", "Couldn't load the letter")}</p>
+      <p>${missing ? tr("링크가 잘렸을 수 있어요. 보낸 사람에게 다시 받아 주세요.", "The link may be cut off. Ask the sender for it again.") : tr("잠시 뒤에 다시 열어 주세요.", "Please try again in a moment.")}</p>
+      <div class="help-actions">
+        <button type="button" class="help-replay lost-close">${tr("닫기", "Close")}</button>
+        <button type="button" class="help-close lost-retry"${missing ? " hidden" : ""}>${tr("다시 열기", "Try again")}</button>
+      </div>
+    </div>`;
+  box.querySelector(".lost-close").addEventListener("click", () => {
+    box.remove();
+    if (new URLSearchParams(location.search).has("l")) history.replaceState(null, "", location.pathname);
+  });
+  box.querySelector(".lost-retry").addEventListener("click", () => location.reload());
+  document.body.append(box);
+  box.querySelector(missing ? ".lost-close" : ".lost-retry").focus();
 }
 
 const UNSENT = "snowball-unsent";
@@ -267,7 +312,7 @@ function openWriter(prefill = {}) {
         if (e.name !== "AbortError") copy();
       }
     });
-    $(".letter-send").addEventListener("click", () => {
+    $(".letter-send").addEventListener("click", async () => {
       const data = {
         t: field("to").value.trim(),
         m: field("message").value.trim(),
@@ -284,8 +329,15 @@ function openWriter(prefill = {}) {
       }
       data.r = dest;
       const id = opts.currentId();
+      const sendBtn = $(".letter-send");
+      sendBtn.disabled = true;
+      sendBtn.textContent = tr("봉하는 중…", "Sealing…");
+      const link = await shorten(opts.slugOf(id), encode(data));
+      sendBtn.disabled = false;
+      sendBtn.textContent = tr("봉하기", "Seal");
+      if (writer.hidden) return;
       sealed({
-        link: `${location.origin}${location.pathname}?landmark=${opts.slugOf(id)}${EN ? "&lang=en" : ""}&letter=${encode(data)}`,
+        link,
         text: tr(`${data.f || "친구"}님이 보낸 스노우볼 편지`, `A snowball letter from ${data.f || "a friend"}`),
         id,
         dest,

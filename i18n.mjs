@@ -1,6 +1,13 @@
 const KEY = "snowball-lang";
+export const pageQuery = () => {
+  const own = new URLSearchParams(location.search);
+  if (!own.has("l")) return own;
+  const q = new URLSearchParams(document.querySelector('meta[name="letter-query"]')?.content || "down");
+  if (own.has("lang")) q.set("lang", own.get("lang"));
+  return q;
+};
 const pickLang = () => {
-  const q = new URLSearchParams(location.search).get("lang");
+  const q = pageQuery().get("lang");
   if (q === "en" || q === "ko") {
     try {
       localStorage.setItem(KEY, q);
@@ -45,7 +52,8 @@ export function setLang(lang) {
     localStorage.setItem(KEY, lang);
   } catch {}
   const u = new URL(location.href);
-  u.searchParams.delete("lang");
+  if (u.searchParams.has("l")) u.searchParams.set("lang", lang);
+  else u.searchParams.delete("lang");
   location.replace(u.toString());
 }
 

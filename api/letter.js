@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { pipeline, readLetter, isId } = require("./_store.js");
 
 const PLACES_EN = {
   fuji: "Mount Fuji",
@@ -38,7 +39,6 @@ const SCENE = {
 };
 
 const PROD = "https://weatherball.vercel.app";
-const MAX_CODE = 4000;
 const SECURITY = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.open-meteo.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
   "X-Content-Type-Options": "nosniff",
@@ -56,22 +56,6 @@ const originOf = (host) => {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-function readLetter(code) {
-  if (String(code).length > MAX_CODE) return {};
-  try {
-    const json = Buffer.from(String(code).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-    const d = JSON.parse(json);
-    if (!d || typeof d !== "object" || Array.isArray(d)) return {};
-    const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
-    return {
-      from: clip(d.f, 20),
-      to: clip(d.t, 20),
-    };
-  } catch {
-    return {};
-  }
-}
-
 let page = null;
 module.exports = async (req, res) => {
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
@@ -82,7 +66,22 @@ module.exports = async (req, res) => {
   }
   const origin = originOf(req.headers.host);
   const url = new URL(req.url, origin);
-  const q = url.searchParams;
+  let q = url.searchParams;
+  const short = q.has("l");
+  let stored = "";
+  if (short) {
+    const id = q.get("l");
+    try {
+      stored = (isId(id) && (await pipeline([["GET", `letter:${id}`]]))[0]) || "missing";
+    } catch {
+      stored = "down";
+    }
+    if (stored !== "missing" && stored !== "down") {
+      const lang = q.get("lang");
+      q = new URLSearchParams(stored);
+      if (lang) q.set("lang", lang);
+    }
+  }
   try {
     page ??= fs.readFileSync(path.join(process.cwd(), "index.html"), "utf8");
   } catch {
@@ -101,7 +100,7 @@ module.exports = async (req, res) => {
       .replace('<html lang="ko">', '<html lang="en">')
       .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + "Shake world landmark snow globes and send them as letters." + b);
   if (code) {
-    const letter = readLetter(code);
+    const letter = readLetter(code) || {};
     const from = letter.from || "";
     const to = letter.to || "";
     const title = en
@@ -128,8 +127,9 @@ module.exports = async (req, res) => {
         `    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n` +
         `    <meta name="twitter:card" content="summary_large_image" />\n  </head>`,
     );
+  if (short) html = html.replace("</head>", () => `    <meta name="letter-query" content="${esc(stored)}" />\n  </head>`);
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300");
+  res.setHeader("Cache-Control", short ? "private, no-store" : "public, max-age=0, s-maxage=300");
   res.end(html);
 };
