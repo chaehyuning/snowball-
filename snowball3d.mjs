@@ -3928,7 +3928,7 @@ function buildIstanbul() {
       ["court", court],
     ],
     particles: [
-      { type: "leaf", shape: "butterfly", count: 60, size: 0.05, fall: 0.05, colors: ["#ffffff", "#e2fff6", "#d6ecff", "#f0e6ff"] },
+      { type: "leaf", shape: "butterfly", count: 32, size: 0.05, fall: 0.05, colors: ["#ffffff", "#e2fff6", "#d6ecff", "#f0e6ff"] },
       { type: "points", count: 70, size: 0.07, star: true, additive: true, colors: ["#bff8f2", "#ffffff"], fall: 0.05, hover: 0.12 },
     ],
     plate: { text: "Sultanahmet Camii", style: "teal", trim: 0x3aa6a0, ring: 0x2e7f7c },
